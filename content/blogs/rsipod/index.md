@@ -9,13 +9,13 @@ draft = false
 math = true
 contentClass = "post-content-justified"
 aliases = ["/blogs/fastrsi/"]
-summary = "Improving AI systems through recursive self-improvement (RSI) is bottlenecked by evaluation: agents spend 60% to 95% of their wall-clock time waiting for GPU tests to finish. Today, testing even a one-line code change in a GPU engine like vLLM requires killing the process and booting the entire system from scratch, waiting several minutes to reload model weights and re-initialize the GPUs before a single test prompt can run. We introduce RSIBox, a live-editable GPU sandbox environment that keeps heavy GPU state alive in memory and hot-reloads only the small piece of the system that an edit actually changed, while isolating and rolling back faulty mutations in milliseconds. Paired with rapid targeted testing, RSIBox shrinks the time to test an edit in vLLM from 228 s to 2.4 s (95x faster), lets an agent reach a 6-hour vLLM optimization target 2.3x sooner, and generalizes across six major AI engines (vLLM, SGLang, Megatron-LM, FastVideo, veRL, and Miles) to deliver up to 1.52x end-to-end workload speedups with near-zero cold restarts."
+summary = "Improving AI systems through recursive self-improvement (RSI) is bottlenecked by evaluation: agents spend 60% to 95% of their wall-clock time waiting for GPU tests to finish. Today, testing even a one-line code change in a GPU engine like vLLM requires killing the process and booting the entire system from scratch, waiting several minutes to reload model weights and re-initialize the GPUs before a single test prompt can run. We introduce RSIPod, a live-editable GPU sandbox environment that keeps heavy GPU state alive in memory and hot-reloads only the small piece of the system that an edit actually changed, while isolating and rolling back faulty mutations in milliseconds. Paired with rapid targeted testing, RSIPod shrinks the time to test an edit in vLLM from 228 s to 2.4 s (95x faster), lets an agent reach a 6-hour vLLM optimization target 2.3x sooner, and generalizes across six major AI engines (vLLM, SGLang, Megatron-LM, FastVideo, veRL, and Miles) to deliver up to 1.52x end-to-end workload speedups with near-zero cold restarts."
 
 [cover]
-  image = "/img/rsibox/cover.png"
+  image = "/img/rsipod/cover.png"
   relative = false
-  alt = "Cold restart every check vs. RSIBox live hot reload"
-  caption = "Testing a one-line vLLM edit: cold restart vs. RSIBox live hot reload."
+  alt = "Cold restart every check vs. RSIPod live hot reload"
+  caption = "Testing a one-line vLLM edit: cold restart vs. RSIPod live hot reload."
   hidden = true
 
 [socialIcons]
@@ -25,20 +25,20 @@ summary = "Improving AI systems through recursive self-improvement (RSI) is bott
 +++
 
 <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 4px 0 18px;">
-  <a href="https://github.com/hao-ai-lab/rsibox" target="_blank" rel="noopener noreferrer" style="text-decoration: none;">
-    <img src="https://img.shields.io/badge/GitHub-RSIBox-181717?style=for-the-badge&logo=github&logoColor=white" alt="GitHub: RSIBox" style="height: 28px; margin: 0;">
+  <a href="https://github.com/hao-ai-lab/rsipod" target="_blank" rel="noopener noreferrer" style="text-decoration: none;">
+    <img src="https://img.shields.io/badge/GitHub-RSIPod-181717?style=for-the-badge&logo=github&logoColor=white" alt="GitHub: RSIPod" style="height: 28px; margin: 0;">
   </a>
   <a href="https://x.com/haoailab" target="_blank" rel="noopener noreferrer" style="text-decoration: none;">
     <img src="https://img.shields.io/badge/Follow-@haoailab-000000?style=for-the-badge&logo=x&logoColor=white" alt="X: @haoailab" style="height: 28px; margin: 0;">
   </a>
 </div>
 
-{{< image src="/img/rsibox/cover.png" alt="Cold restart every check vs. RSIBox live hot reload" width="100%" title="Cover Figure. Testing a one-line vLLM scheduler edit. Left: a cold restart rebuilds tuned kernels, model weights, CUDA graphs, and the engine process before every test, 228 s in total, while RSIBox keeps that GPU state warm inside a live-editable sandbox and swaps the one function, finishing a targeted test in 2.4 s (95x). Right: with the faster test, the agent reaches the same speedup 2.3x sooner in a 6-hour vLLM optimization run." >}}
+{{< image src="/img/rsipod/cover.png" alt="Cold restart every check vs. RSIPod live hot reload" width="100%" title="Cover Figure. Testing a one-line vLLM scheduler edit. Left: a cold restart rebuilds tuned kernels, model weights, CUDA graphs, and the engine process before every test, 228 s in total, while RSIPod keeps that GPU state warm inside a live-editable sandbox and swaps the one function, finishing a targeted test in 2.4 s (95x). Right: with the faster test, the agent reaches the same speedup 2.3x sooner in a 6-hour vLLM optimization run." >}}
 
 
 **TL;DR.** Improving AI systems through recursive self-improvement (RSI) is bottlenecked by evaluation: agents spend 60% to 95% of their wall-clock time waiting for GPU tests to finish. Today, testing even a one-line code change in a GPU engine like vLLM requires killing the process and booting the entire system from scratch, waiting several minutes to reload model weights and re-initialize the GPUs before a single test prompt can run.
 
-We introduce **RSIBox**, a runtime sandbox and execution environment that makes GPU systems **live-editable**. Instead of restarting the engine on every edit, RSIBox keeps the heavy GPU state alive inside a fault-isolated sandbox, hot-reloads only the small piece of the system that the edit actually changed, and rolls back or recovers from broken edits without losing warm GPU state. Paired with rapid targeted testing, RSIBox shrinks the time to test an edit in **vLLM** from `228 s` to `2.4 s` (**up tp 95x faster**), lets an agent reach a 6-hour vLLM optimization target **2.3x sooner**, and generalizes across six major AI engines (**vLLM**, **SGLang**, **Megatron-LM**, **FastVideo**, **veRL**, and **Miles**) to deliver up to **1.52x** end-to-end workload speedups with near-zero cold restarts.
+We introduce **RSIPod**, a runtime sandbox and execution environment that makes GPU systems **live-editable**. Instead of restarting the engine on every edit, RSIPod keeps the heavy GPU state alive inside a fault-isolated sandbox, hot-reloads only the small piece of the system that the edit actually changed, and rolls back or recovers from broken edits without losing warm GPU state. Paired with rapid targeted testing, RSIPod shrinks the time to test an edit in **vLLM** from `228 s` to `2.4 s` (**up tp 95x faster**), lets an agent reach a 6-hour vLLM optimization target **2.3x sooner**, and generalizes across six major AI engines (**vLLM**, **SGLang**, **Megatron-LM**, **FastVideo**, **veRL**, and **Miles**) to deliver up to **1.52x** end-to-end workload speedups with near-zero cold restarts.
 
 ---
 
@@ -67,7 +67,7 @@ In a standard agentic workflow, each code change is evaluated by running a pre-d
 
 Repeating this initialization sequence before running the `~28 s` test suite means evaluating a single one-line scheduler edit takes **228 s**, nearly **90%** of which is pure system reload overhead.
 
-{{< image src="img/fig2-vllm-ladder.png" alt="Breakdown of testing a one-line edit in vLLM: cold restart vs. RSIBox" width="100%" title="Figure 2a. Where time goes when testing a one-line vLLM scheduler edit on 1x NVIDIA GB200. Roughly 200 s (nearly 90%) is reload overhead that the scheduler edit never invalidates." >}}
+{{< image src="img/fig2-vllm-ladder.png" alt="Breakdown of testing a one-line edit in vLLM: cold restart vs. RSIPod" width="100%" title="Figure 2a. Where time goes when testing a one-line vLLM scheduler edit on 1x NVIDIA GB200. Roughly 200 s (nearly 90%) is reload overhead that the scheduler edit never invalidates." >}}
 
 This is not specific to vLLM. Timing one check phase by phase on six systems shows the same pattern: engine start-up is **77% to 91%** of the wall time, and none of it depends on the edit being tested (Figure 2b).
 
@@ -92,7 +92,7 @@ In a production system like vLLM, however, changing a function in place immediat
 3. **Multi-process and multi-node distributed workers:** What if the system runs across multiple processes or distributed worker nodes over a network (across tensor-, pipeline-, or expert-parallel ranks, or remote Ray actors)? If rank 0 updates a collective call mid-step while rank 1 runs the old version, the cluster deadlocks.
 4. **System-breaking faults and state contamination:** What if a submitted edit crashes the process, triggers an illegal GPU memory access that corrupts the CUDA context, or silently mutates model weights, KV caches, or random seeds so that every subsequent test runs on contaminated state (or never even executes the edited path)? How do we recover from fault states?
 
-Existing process checkpointing tools (`CRIU`, `cuda-checkpoint`) and inference memory/snapshot systems such as NVIDIA Dynamo already make great strides on accelerating inference startup and unchanged-code recovery. For LLM inference, RSIBox builds directly on top of them—and adds a standalone application-layer runtime for training, diffusion, and RL—separating persistent GPU state (loaded weights, communication groups, KV pools, and unaffected CUDA graphs) from mutable execution layers so code edits take effect in milliseconds without restarting the engine.
+Existing process checkpointing tools (`CRIU`, `cuda-checkpoint`) and inference memory/snapshot systems such as NVIDIA Dynamo already make great strides on accelerating inference startup and unchanged-code recovery. For LLM inference, RSIPod builds directly on top of them—and adds a standalone application-layer runtime for training, diffusion, and RL—separating persistent GPU state (loaded weights, communication groups, KV pools, and unaffected CUDA graphs) from mutable execution layers so code edits take effect in milliseconds without restarting the engine.
 
 ### Reloading Only What Changed
 
@@ -253,22 +253,22 @@ Because live reload and targeted testing drop per-check GPU evaluation from near
 
 ---
 
-## RSIBox: Turning AI Systems into Live-Editable Sandboxes
+## RSIPod: Turning AI Systems into Live-Editable Sandboxes
 
-So far, we built live editability specifically for vLLM. Next, we show how we design **RSIBox** to generalize live editability to other AI systems, including **SGLang**, **FastVideo**, **Megatron-LM**, **veRL**, and **Miles**. We observe that generalizing across codebases mostly requires answering two questions: **what uniform interface should a live-editable sandbox expose**, and **how do we wire those application-level hooks into a new repository automatically?**
+So far, we built live editability specifically for vLLM. Next, we show how we design **RSIPod** to generalize live editability to other AI systems, including **SGLang**, **FastVideo**, **Megatron-LM**, **veRL**, and **Miles**. We observe that generalizing across codebases mostly requires answering two questions: **what uniform interface should a live-editable sandbox expose**, and **how do we wire those application-level hooks into a new repository automatically?**
 
 ### Design
 
-To support live editing of AI applications rather than forcing a cold restart on every shell command, **RSIBox** wraps a warm GPU process behind a minimal four-operation protocol that abstracts the reload, verification, and rollback mechanisms from Section 3:
+To support live editing of AI applications rather than forcing a cold restart on every shell command, **RSIPod** wraps a warm GPU process behind a minimal four-operation protocol that abstracts the reload, verification, and rollback mechanisms from Section 3:
 
 - **`install(patch)`:** Applies a candidate diff at the narrowest valid reload boundary without restarting the engine.
 - **`check(probe)`:** Runs a targeted probe on the warm process and returns live execution counts, numerical parity, and latency.
 - **`reset()`:** Restores volatile application state after a test so the next trial starts from an identical baseline.
 - **`uninstall()`:** Reverts a rejected edit cleanly (or triggers a warm worker respawn if the edit faulted the GPU context).
 
-{{< image src="img/fig4a-rsibox-agent-loop.png" alt="RSIBox architecture: offline Toolsmith builds the live-editable sandbox, and a coding agent optimizes inside it" width="100%" title="Figure 4a. The RSIBox architecture. (a) Offline: a Toolsmith agent scans a target repository, wires shared reload primitives into a warm RSIBox sandbox exposing install, check, reset, and uninstall, and verifies parity against a fresh cold run. (b) At run time: a standard coding agent (e.g., Codex or Claude) runs its edit-and-test loop against the sandbox API, while the Toolsmith stays on call if an edit hits an unhooked path." >}}
+{{< image src="img/fig4a-rsipod-agent-loop.png" alt="RSIPod architecture: offline Toolsmith builds the live-editable sandbox, and a coding agent optimizes inside it" width="100%" title="Figure 4a. The RSIPod architecture. (a) Offline: a Toolsmith agent scans a target repository, wires shared reload primitives into a warm RSIPod sandbox exposing install, check, reset, and uninstall, and verifies parity against a fresh cold run. (b) At run time: a standard coding agent (e.g., Codex or Claude) runs its edit-and-test loop against the sandbox API, while the Toolsmith stays on call if an edit hits an unhooked path." >}}
 
-**(a) Offline: constructing a sandbox for a new repository.** Implementing `install`, `check`, `reset`, and `uninstall` inside each codebase is an engine-specific task because every AI system has its own step loop and mutable state. To generalize live editability across diverse codebases without hand-coding every adapter, RSIBox pairs the sandbox with an automated **Toolsmith agent** (Figure 4a, left). As a one-time offline step, the Toolsmith scans the target repository and past PRs (`Mine`), wires our shared primitives from Section 3 into the four sandbox hooks (`Build`), and verifies on physical GPUs that hot-reloaded edits match a fresh cold-process ground truth (`Verify`).
+**(a) Offline: constructing a sandbox for a new repository.** Implementing `install`, `check`, `reset`, and `uninstall` inside each codebase is an engine-specific task because every AI system has its own step loop and mutable state. To generalize live editability across diverse codebases without hand-coding every adapter, RSIPod pairs the sandbox with an automated **Toolsmith agent** (Figure 4a, left). As a one-time offline step, the Toolsmith scans the target repository and past PRs (`Mine`), wires our shared primitives from Section 3 into the four sandbox hooks (`Build`), and verifies on physical GPUs that hot-reloaded edits match a fresh cold-process ground truth (`Verify`).
 
 For example, when pointed at **FastVideo**, the Toolsmith scans the codebase and commit history (`Mine`), identifying the 3D diffusion denoising loop and its Triton sparse-attention kernels as the primary hotspots while noting that loading the multi-stage checkpoints from disk takes ~8.5 minutes. It then wires our shared primitives into the four sandbox hooks (`Build`): keeping the foundation weights in an out-of-process CUDA IPC sentinel, attaching `install` and `uninstall` at the denoising step boundary, configuring `check` to run a short video probe with frame and audio parity checks, and configuring `reset` to clear latent buffers and restore the noise seed (`Verify`).
 
@@ -276,9 +276,9 @@ For example, when pointed at **FastVideo**, the Toolsmith scans the codebase and
 
 ### Generalization to different systems
 
-To see why case-by-case adaptation matters, we applied RSIBox across six production systems spanning four distinct workload domains (**requiring zero upstream source changes** across vLLM, SGLang, veRL, and Miles):
+To see why case-by-case adaptation matters, we applied RSIPod across six production systems spanning four distinct workload domains (**requiring zero upstream source changes** across vLLM, SGLang, veRL, and Miles):
 
-| System | Workload Domain | Case-by-Case Live-Edit Challenge Solved in RSIBox |
+| System | Workload Domain | Case-by-Case Live-Edit Challenge Solved in RSIPod |
 | --- | --- | --- |
 | **vLLM** | LLM inference serving | Coordinating in-place Python and Triton kernel rebuilds across transitive inlined callers alongside selective piecewise CUDA graph recapture. |
 | **SGLang** | LLM inference serving | Selectively recapturing decode CUDA graphs in `0.84 s` inside an asynchronous scheduler event loop across tensor-parallel workers. |
@@ -287,17 +287,17 @@ To see why case-by-case adaptation matters, we applied RSIBox across six product
 | **veRL** | RL | Rebinding live remote Ray actor instances in place across a distributed RL cluster and resetting coupled trainer and rollout weights in `~2.5 s`. |
 | **Miles** | RL | Synchronizing `< 0.1 s` code swaps across decoupled Ray rollout actors while tagging rollout trajectories by code version to drain stale samples. |
 
-Below, we walk through how RSIBox handles the unique state, process, and execution-loop challenges in **FastVideo**, **Megatron-LM**, and **veRL / Miles**.
+Below, we walk through how RSIPod handles the unique state, process, and execution-loop challenges in **FastVideo**, **Megatron-LM**, and **veRL / Miles**.
 
 #### 1. FastVideo: Multi-stage diffusion pipelines and per-layer CUDA graphs
 
-In **FastVideo (MiniMax H3)**, cold-starting the multi-stage video and audio pipeline takes **~8.5 minutes** (and **~68 to 72 s** even for a warm restart), while each generation request steps through dozens of synchronous denoising iterations across sequence-parallel GPUs. With all model stages anchored in the CUDA IPC sentinel for **~5 s** crash recovery, RSIBox's `reset` hook clears latent buffers, restores the initial noise seed, and enforces a **multi-shape memory gate** (running two distinct video resolutions in the same warm worker) to catch per-layer CUDA graph cache leaks before they can cause out-of-memory errors on variable-length requests.
+In **FastVideo (MiniMax H3)**, cold-starting the multi-stage video and audio pipeline takes **~8.5 minutes** (and **~68 to 72 s** even for a warm restart), while each generation request steps through dozens of synchronous denoising iterations across sequence-parallel GPUs. With all model stages anchored in the CUDA IPC sentinel for **~5 s** crash recovery, RSIPod's `reset` hook clears latent buffers, restores the initial noise seed, and enforces a **multi-shape memory gate** (running two distinct video resolutions in the same warm worker) to catch per-layer CUDA graph cache leaks before they can cause out-of-memory errors on variable-length requests.
 
-During our optimization run, the coding agent inspected FastVideo's sparse 3D video attention backend and noticed that an optimized heads-first Blackwell Triton tile-scatter path was already implemented in the repository but disabled by default, forcing every attention layer to fall back to generic indexing and transpose copies. Inside RSIBox, the agent hot-swapped a 4-line condition to enable the heads-first Triton tiling path and evaluated a complete generated video clip on the warm worker in **~6 to 7 s** (versus ~70 s for a warm restart and ~8.5 min cold, an **~11x to ~75x** speedup), verifying bit-identical frames and audio while cutting end-to-end generation latency by **17%**.
+During our optimization run, the coding agent inspected FastVideo's sparse 3D video attention backend and noticed that an optimized heads-first Blackwell Triton tile-scatter path was already implemented in the repository but disabled by default, forcing every attention layer to fall back to generic indexing and transpose copies. Inside RSIPod, the agent hot-swapped a 4-line condition to enable the heads-first Triton tiling path and evaluated a complete generated video clip on the warm worker in **~6 to 7 s** (versus ~70 s for a warm restart and ~8.5 min cold, an **~11x to ~75x** speedup), verifying bit-identical frames and audio while cutting end-to-end generation latency by **17%**.
 
 #### 2. Megatron-LM: Stateful distributed pretraining with coupled optimizer snapshots
 
-In **Megatron-LM**, every distributed training step mutates model weights, gradients, Adam optimizer states, and data-loader cursors in place. If a kernel edit is hot-swapped on step $t$ and tested over three steps, step $t+3$ leaves the model and optimizer on a modified trajectory for the next candidate edit. Instead of restarting the training job across tensor- and sequence-parallel GPUs (which takes **~44 to 58 s**, or over **4 minutes** with full warmup), RSIBox wraps `train_step` to snapshot those coupled training states directly in GPU memory before each probe and restores them in place across all ranks in **under `0.3 s`**, paired with a **`50 ms` code swap**.
+In **Megatron-LM**, every distributed training step mutates model weights, gradients, Adam optimizer states, and data-loader cursors in place. If a kernel edit is hot-swapped on step $t$ and tested over three steps, step $t+3$ leaves the model and optimizer on a modified trajectory for the next candidate edit. Instead of restarting the training job across tensor- and sequence-parallel GPUs (which takes **~44 to 58 s**, or over **4 minutes** with full warmup), RSIPod wraps `train_step` to snapshot those coupled training states directly in GPU memory before each probe and restores them in place across all ranks in **under `0.3 s`**, paired with a **`50 ms` code swap**.
 
 <!-- <details>
 <summary><b>View implementation: Megatron-LM coupled weight, Adam optimizer, and RNG snapshot restore (&lt; 0.3 s)</b></summary>
@@ -325,7 +325,7 @@ class MegatronStateSnapshot:
 ```
 </details> -->
 
-For example, while optimizing **Qwen3-14B** pretraining across 2x GB200 GPUs, Codex found that the backward pass of the sequence-parallel linear layer synchronously cast a high-precision gradient tensor down to the activation dtype *before* launching the asynchronous `all-gather`, even though only the deferred weight-gradient GEMM needed that cast. Delaying the cast until right after launching the `all-gather` overlapped memory-bound casting with multi-GPU communication. With RSIBox, a 3-step loss-equivalence probe finished in **`0.5 s`** (and a multi-step throughput check in **`~5.4 s`** vs. `~44 to 58 s` for a restart, **~8x to >100x faster**), confirming identical loss and gradient norms within `1e-5`.
+For example, while optimizing **Qwen3-14B** pretraining across 2x GB200 GPUs, Codex found that the backward pass of the sequence-parallel linear layer synchronously cast a high-precision gradient tensor down to the activation dtype *before* launching the asynchronous `all-gather`, even though only the deferred weight-gradient GEMM needed that cast. Delaying the cast until right after launching the `all-gather` overlapped memory-bound casting with multi-GPU communication. With RSIPod, a 3-step loss-equivalence probe finished in **`0.5 s`** (and a multi-step throughput check in **`~5.4 s`** vs. `~44 to 58 s` for a restart, **~8x to >100x faster**), confirming identical loss and gradient norms within `1e-5`.
 
 #### 3. veRL and Miles: Multi-actor Ray reinforcement learning clusters
 
@@ -334,7 +334,7 @@ Distributed reinforcement learning frameworks like **veRL** and **Miles** couple
 2. **Coupled trainer and rollout weight drift:** An RL step updates policy weights on the trainer and broadcasts them to the rollout servers. Resetting only the trainer leaves the rollout servers generating trajectories from mutated weights and stale KV caches.
 3. **Pre-queued stale trajectories (in asynchronous RL like Miles):** Decoupled rollout actors populate an experience buffer asynchronously, leaving trajectories generated by older code versions queued in the buffer after an edit.
 
-Instead of restarting the Ray cluster, RSIBox broadcasts each patch to all Ray workers, locates the active Ray actor instances directly in each worker's Python heap (`gc.get_objects()`), and rebinds their methods in place. During `reset`, RSIBox restores the trainer's parameter snapshot and re-syncs weights to the colocated vLLM rollout engines while flushing their KV caches in **`~2.5 s`**, cutting a full advantage-estimation check in **veRL** from **~224 s down to ~9 s (~24x faster locally, >100x on NFS)**. In **Miles**, RSIBox pairs **`< 0.1 s` multi-actor code swaps** with a version-tagged rollout buffer that automatically drains trajectories stamped by older code versions upon commit.
+Instead of restarting the Ray cluster, RSIPod broadcasts each patch to all Ray workers, locates the active Ray actor instances directly in each worker's Python heap (`gc.get_objects()`), and rebinds their methods in place. During `reset`, RSIPod restores the trainer's parameter snapshot and re-syncs weights to the colocated vLLM rollout engines while flushing their KV caches in **`~2.5 s`**, cutting a full advantage-estimation check in **veRL** from **~224 s down to ~9 s (~24x faster locally, >100x on NFS)**. In **Miles**, RSIPod pairs **`< 0.1 s` multi-actor code swaps** with a version-tagged rollout buffer that automatically drains trajectories stamped by older code versions upon commit.
 
 <!-- <details>
 <summary><b>View implementation: In-heap Ray actor method rebinding and version-tagged rollout buffer drain</b></summary>
@@ -356,11 +356,11 @@ def drain_stale_rollouts_on_commit(rollout_buffer, new_code_version: int):
 
 ### Cross-System Evaluation and End-to-End Optimization Results
 
-Figure 4b and the table below summarize how RSIBox compresses single-edit evaluation latency across all six systems on NVIDIA GB200 and B200 GPUs (hover over each row for model and hardware details):
+Figure 4b and the table below summarize how RSIPod compresses single-edit evaluation latency across all six systems on NVIDIA GB200 and B200 GPUs (hover over each row for model and hardware details):
 
-{{< image src="img/fig4-cross-engine.png" alt="Single-edit testing latency across six GPU systems: baseline restart vs. RSIBox" width="100%" title="Figure 4b. Single-edit evaluation time across six AI systems on NVIDIA GB200 and B200 GPUs, comparing standard cold or warm restarts against RSIBox live hot reload and targeted testing." >}}
+{{< image src="img/fig4-cross-engine.png" alt="Single-edit testing latency across six GPU systems: baseline restart vs. RSIPod" width="100%" title="Figure 4b. Single-edit evaluation time across six AI systems on NVIDIA GB200 and B200 GPUs, comparing standard cold or warm restarts against RSIPod live hot reload and targeted testing." >}}
 
-| System & Representative Edit | Baseline Restart | RSIBox Live Check | Speedup |
+| System & Representative Edit | Baseline Restart | RSIPod Live Check | Speedup |
 | --- | --- | --- | --- |
 | <span title="4-bit Nemotron 3.5 Super, 1x NVIDIA GB200 (full breakdown in Section 3.3)" style="border-bottom: 1px dotted currentColor; cursor: help;">**vLLM:** Scheduler / Triton / CUDA kernel edits</span> | 52 to 228 s | **1.1 to 23.6 s** (`2.4 s` probe) | **Up to 95x** |
 | <span title="Selective decode CUDA graph recapture across TP=2 workers, 2x NVIDIA GB200" style="border-bottom: 1px dotted currentColor; cursor: help;">**SGLang:** Decode CUDA graph edit and selective recapture</span> | ~25 s | **0.84 s** | **~30x** |
@@ -369,41 +369,41 @@ Figure 4b and the table below summarize how RSIBox compresses single-edit evalua
 | <span title="Distributed Ray RL cluster advantage edit + coupled trainer/rollout weight reset, 4x NVIDIA GB200" style="border-bottom: 1px dotted currentColor; cursor: help;">**veRL:** Distributed Ray RL advantage edit + coupled weight reset</span> | ~224 s local / ~17 min NFS | **~9 s** | **~24x** local / **> 100x** NFS |
 | <span title="Multi-actor Ray RL live code swap (< 0.1 s) + 1-step GRPO rollout/train/weight-sync check, Qwen3-0.6B on 4x NVIDIA GB200" style="border-bottom: 1px dotted currentColor; cursor: help;">**Miles:** Multi-actor Ray RL live swap + 1-step GRPO check</span> | 60 to 95 s (`2 to 3.5 min` on 8B+) | **2.5 to 8.0 s** (`< 0.1 s` actor swap) | **~12x to 24x** |
 
-Finally, Figure 5 compares head-to-head autonomous optimization races across five AI systems (six workloads) under identical coding agents, prompts, and GPU budgets. In every race, every promoted patch must preserve exact output or numerical equivalence, and final winners are re-verified from scratch in fresh cold processes without RSIBox attached:
+Finally, Figure 5 compares head-to-head autonomous optimization races across five AI systems (six workloads) under identical coding agents, prompts, and GPU budgets. In every race, every promoted patch must preserve exact output or numerical equivalence, and final winners are re-verified from scratch in fresh cold processes without RSIPod attached:
 
-{{< image src="img/fig5-races.png" alt="RSIBox end-to-end races across five AI systems: vLLM, Megatron-LM, FastVideo T2VA and Ref2VA, SGLang and Miles" width="100%" title="Figure 5. Six optimization races on five AI systems. The baseline is Codex with GPT-6-Astra on High, which restarts the engine every time it checks an edit. Ours is the same agent using RSIBox, which checks each edit inside the engine that is already running. Both sides get the same prompt and the same GPUs. Each line shows the best speedup the agent has found so far. The solid gray line is the best baseline run. The solid blue line is the first RSIBox run to reach that baseline run's final speedup. Dotted lines are repeat runs of the same race. For Miles we show four of its runs; for the other races we show every run that finished. The shaded band is the time RSIBox saved. Under each chart, &ldquo;Edits checked&rdquo; is the number of edits checked by the run that checked the most on each side." >}}
+{{< image src="img/fig5-races.png" alt="RSIPod end-to-end races across five AI systems: vLLM, Megatron-LM, FastVideo T2VA and Ref2VA, SGLang and Miles" width="100%" title="Figure 5. Six optimization races on five AI systems. The baseline is Codex with GPT-6-Astra on High, which restarts the engine every time it checks an edit. Ours is the same agent using RSIPod, which checks each edit inside the engine that is already running. Both sides get the same prompt and the same GPUs. Each line shows the best speedup the agent has found so far. The solid gray line is the best baseline run. The solid blue line is the first RSIPod run to reach that baseline run's final speedup. Dotted lines are repeat runs of the same race. For Miles we show four of its runs; for the other races we show every run that finished. The shaded band is the time RSIPod saved. Under each chart, &ldquo;Edits checked&rdquo; is the number of edits checked by the run that checked the most on each side." >}}
 
-- **LLM serving (`vLLM` and `SGLang`):** On 6-hour GB200 decode races, both RSIBox runs beat both baseline runs on **vLLM** (`1.112x` to `1.113x` vs. `1.098x` to `1.106x`, reaching the best baseline's final speedup **`1.5x` sooner** and `2.3x` sooner against race 1). On **SGLang**, RSIBox reaches the baseline's final speedup **`3.1x` sooner** and finishes at **`1.76x` vs. `1.37x`** cold-verified.
-- **Distributed training (`Megatron-LM`):** On 6-hour **Qwen3-30B-A3B** (`4x GB200`) pretraining, both RSIBox runs outperform both baseline runs (`+9.8%` and `+11.2%` vs. `+8.4%` and `+8.7%`), passing the best baseline's final throughput gain **`1.9x` sooner**. In standalone zero-restart GB200 campaigns, discovered patches also lifted cold-verified throughput by **`+5.1%`** on **Qwen3-14B** and transferred **`+7.1%`** to **Qwen3-32B**.
-- **Video generation (`FastVideo`):** Across 8-hour **MiniMax H3** races on DGX Spark, RSIBox reaches the baseline's final speedup **`1.4x` sooner** on both **T2VA** (`1.95x` vs. `1.91x`) and **Ref2VA** (`1.38x` vs. `1.26x`). In standalone GB200 campaigns (>230 edits, zero cold restarts), cold-verified clip latency dropped **`1.45x` on 1x GB200** and **`1.52x` on 2x GB200** with bit-identical frames and audio.
-- **Reinforcement learning (`Miles`):** Across 6-hour **Qwen3-0.6B GRPO** races on `2x GB200`, the best RSIBox run reaches the best baseline's final `2.49x` speedup **`1.7x` sooner** (`3.45 h` vs. `5.80 h`) and finishes at **`2.73x`** (with replicate runs shown as dotted curves).
+- **LLM serving (`vLLM` and `SGLang`):** On 6-hour GB200 decode races, both RSIPod runs beat both baseline runs on **vLLM** (`1.112x` to `1.113x` vs. `1.098x` to `1.106x`, reaching the best baseline's final speedup **`1.5x` sooner** and `2.3x` sooner against race 1). On **SGLang**, RSIPod reaches the baseline's final speedup **`3.1x` sooner** and finishes at **`1.76x` vs. `1.37x`** cold-verified.
+- **Distributed training (`Megatron-LM`):** On 6-hour **Qwen3-30B-A3B** (`4x GB200`) pretraining, both RSIPod runs outperform both baseline runs (`+9.8%` and `+11.2%` vs. `+8.4%` and `+8.7%`), passing the best baseline's final throughput gain **`1.9x` sooner**. In standalone zero-restart GB200 campaigns, discovered patches also lifted cold-verified throughput by **`+5.1%`** on **Qwen3-14B** and transferred **`+7.1%`** to **Qwen3-32B**.
+- **Video generation (`FastVideo`):** Across 8-hour **MiniMax H3** races on DGX Spark, RSIPod reaches the baseline's final speedup **`1.4x` sooner** on both **T2VA** (`1.95x` vs. `1.91x`) and **Ref2VA** (`1.38x` vs. `1.26x`). In standalone GB200 campaigns (>230 edits, zero cold restarts), cold-verified clip latency dropped **`1.45x` on 1x GB200** and **`1.52x` on 2x GB200** with bit-identical frames and audio.
+- **Reinforcement learning (`Miles`):** Across 6-hour **Qwen3-0.6B GRPO** races on `2x GB200`, the best RSIPod run reaches the best baseline's final `2.49x` speedup **`1.7x` sooner** (`3.45 h` vs. `5.80 h`) and finishes at **`2.73x`** (with replicate runs shown as dotted curves).
 
 ---
 
-## RSIBox: Open Source and What's Next
+## RSIPod: Open Source and What's Next
 
-We are open-sourcing **RSIBox** at [github.com/hao-ai-lab/rsibox](https://github.com/hao-ai-lab/rsibox), including:
+We are open-sourcing **RSIPod** at [github.com/hao-ai-lab/rsipod](https://github.com/hao-ai-lab/rsipod), including:
 
 1. **Live-editable sandboxes for six production AI systems:** **vLLM** and **SGLang** (LLM serving), **Megatron-LM** (distributed training), **FastVideo** (video generation), and **veRL** and **Miles** (distributed reinforcement learning).
 2. **Uniform sandbox runtime and safety layer:** The `install`, `check`, `reset`, and `uninstall` interface covering live code swapping, selective CUDA graph recapture, GPU state snapshots, automatic rollback, and warm crash recovery.
-3. **Toolsmith onboarding workflow:** Agent skills and verification harnesses for mining edit boundaries and building new RSIBox adapters on other GPU codebases.
+3. **Toolsmith onboarding workflow:** Agent skills and verification harnesses for mining edit boundaries and building new RSIPod adapters on other GPU codebases.
 
 ### Supporting NVIDIA Dynamo Snapshot
 
 Making GPU infrastructure warm and fault-tolerant is a broader open-source effort, and for LLM inference, **NVIDIA Dynamo** already provides strong foundations that are very close to what live-editable LLM inference systems need: GPU Memory Service (`GMS`) keeps model weights resident in GPU memory across restarts, and Dynamo Snapshot checkpoints and restores multi-GPU inference engines across crashes.
 
-RSIBox natively supports NVIDIA Dynamo and builds directly on top of it. Combining NVIDIA Dynamo (`GMS` + `Snapshot`) with RSIBox's millisecond code hot-swapping, live execution checks, and rollback lets researchers run large-scale, stateful experiments on frontier models—applying live code edits in `~50–200 ms`, while relying on Dynamo to keep weights warm and handle fast process recovery (`~2.5–15 s` when a fault happens). Looking ahead, we are excited to keep working with the NVIDIA Dynamo team and the open-source community to deepen this integration and turn it into a shared infrastructure foundation for large-scale RSI experimentation.
+RSIPod natively supports NVIDIA Dynamo and builds directly on top of it. Combining NVIDIA Dynamo (`GMS` + `Snapshot`) with RSIPod's millisecond code hot-swapping, live execution checks, and rollback lets researchers run large-scale, stateful experiments on frontier models—applying live code edits in `~50–200 ms`, while relying on Dynamo to keep weights warm and handle fast process recovery (`~2.5–15 s` when a fault happens). Looking ahead, we are excited to keep working with the NVIDIA Dynamo team and the open-source community to deepen this integration and turn it into a shared infrastructure foundation for large-scale RSI experimentation.
 
-{{< image src="img/fig6-dynamo-snapshot.png" alt="Building RSIBox on top of NVIDIA Dynamo (Snapshot + warm GMS) across four frontier TP4 LLMs on NVIDIA B200" width="100%" title="Figure 6. RSIBox built on top of NVIDIA Dynamo (Snapshot + warm GMS) across four frontier TP4 LLMs on NVIDIA B200 (151.5–491.1 GiB; CUDA Graphs and FlashInfer autotuning enabled). Dynamo cuts multi-GPU recovery from 8–31 min cold start down to 9.3–15.4 s; built on top, RSIBox applies live 1-line code edits in 90–99 ms." >}}
+{{< image src="img/fig6-dynamo-snapshot.png" alt="Building RSIPod on top of NVIDIA Dynamo (Snapshot + warm GMS) across four frontier TP4 LLMs on NVIDIA B200" width="100%" title="Figure 6. RSIPod built on top of NVIDIA Dynamo (Snapshot + warm GMS) across four frontier TP4 LLMs on NVIDIA B200 (151.5–491.1 GiB; CUDA Graphs and FlashInfer autotuning enabled). Dynamo cuts multi-GPU recovery from 8–31 min cold start down to 9.3–15.4 s; built on top, RSIPod applies live 1-line code edits in 90–99 ms." >}}
 
 ### What's Next
 
 Making existing GPU engines live-editable is only the first step. Going forward, we are focusing on four directions:
 
-- **Service-decomposed, agent-native AI infra:** Today RSIBox retrofits live editability onto engines built around monolithic batch processes. As coding agents become primary contributors to AI infrastructure, future engines should natively separate long-lived GPU state services from hot-swappable execution layers. We already have follow-up work underway on this direction and will share more soon.
-- **Swarm-scale parallel evaluation sandboxes:** RSIBox speeds up a single edit-test loop by 10x–100x, and we have already built an initial shared-weight sandbox that lets multiple isolated workers share read-only weights on the same GPU. Scaling to large agent swarms still brings real fault-tolerance and resource-contention challenges when processes share hardware, though many of them can be mitigated specifically for development workloads. We are actively refining this design and testing it on large-scale swarms to harden it in practice.
+- **Service-decomposed, agent-native AI infra:** Today RSIPod retrofits live editability onto engines built around monolithic batch processes. As coding agents become primary contributors to AI infrastructure, future engines should natively separate long-lived GPU state services from hot-swappable execution layers. We already have follow-up work underway on this direction and will share more soon.
+- **Swarm-scale parallel evaluation sandboxes:** RSIPod speeds up a single edit-test loop by 10x–100x, and we have already built an initial shared-weight sandbox that lets multiple isolated workers share read-only weights on the same GPU. Scaling to large agent swarms still brings real fault-tolerance and resource-contention challenges when processes share hardware, though many of them can be mitigated specifically for development workloads. We are actively refining this design and testing it on large-scale swarms to harden it in practice.
 - **Full-stack coverage across distributed boundaries:** Live hot-swapping paired with second-level snapshots already covers in-process edits and fast crash recovery in inference. Bringing the same fast fallback guarantees to multi-node training and distributed RL boundaries will let agents sustain multi-day autonomous optimization across the entire AI stack.
-- **Beyond GPU engines to other fields:** Slow startup and heavy persistent state bottleneck iterative development far outside LLM infrastructure, from robotics simulation to formal verification and database systems. We are actively generalizing RSIBox across these domains while polishing and co-evolving both the framework and the coding agents together to see how far live-editable loops can push autonomous discovery.
+- **Beyond GPU engines to other fields:** Slow startup and heavy persistent state bottleneck iterative development far outside LLM infrastructure, from robotics simulation to formal verification and database systems. We are actively generalizing RSIPod across these domains while polishing and co-evolving both the framework and the coding agents together to see how far live-editable loops can push autonomous discovery.
 
 **More live-editable AI infrastructure for RSI is coming soon, stay tuned.**
 
@@ -416,12 +416,12 @@ Making existing GPU engines live-editable is only the first step. Going forward,
 ## Citation
 
 ```bibtex
-@misc{rsibox2026,
+@misc{rsipod2026,
   title        = {Towards Live-Editable {LLM} Infra for {RSI}},
   author       = {Chen, Junda and Sun, Yi and Zhang, Yuxuan and Yang, Yuanbo and Su, Junda and Lin, Will and Zhang, Hao},
   year         = {2026},
   month        = nov,
   howpublished = {Hao AI Lab Blog},
-  url          = {https://haoailab.com/blogs/rsibox/}
+  url          = {https://haoailab.com/blogs/rsipod/}
 }
 ```
