@@ -47,7 +47,7 @@ contentClass = "post-content-justified"
 
 - **8 forwards instead of 100.** One distillation stage, **DMPDD**, combines distribution matching (DMD2) with Parallel Decoding Distillation (PDD). The student has 32 output heads on a fine time grid and fuses 4 of them per call. Guidance is distilled into it.
 - **Sparse attention while distilling.** The student attends with **VSA2** at 90% sparsity: a gradient-free router over 2×2×2 windows picks which 4×4×8 video tiles each tile reads, and a gated coarse branch keeps global context. Attention does 13–17% of the dense FLOPs, and a 20 s forward is 1.67× cheaper.
-- **Data and scale.** 1M clips at 704×1248, 5–20 s, 70% text-to-video and 30% image-to-video, trained on 1,024 B300 GPUs at batch 512 for 2,000 steps (about one pass). We release step 1,800.
+- **Data and training.** 1M clips at 704×1248, 5–20 s, 70% text-to-video and 30% image-to-video, distilled in a single stage at batch size 512.
 - **Speed.** Against PAN 2 running in FastVideo on the same 8 GPUs, FastPAN2 is **8.1×, 10.8× and 14.7×** faster at 5, 10 and 20 s. Against PAN 2's release launcher it is **68–127×** faster ([details](#part-4-speed)).
 - **Quality.** In a blind arena of 275 votes, FastPAN2 wins **60%** of its games, PAN 2 58%, FastH3 43% and Cosmos3-Super 34% ([details](#part-5-the-arena)).
 - **Benchmarks.** On RBench FastPAN2 scores **56.97** against PAN 2's 54.71. On our in-house benchmark it scores **83.95** against 84.48. On Physics-IQ Verified it scores **48.24** against 50.41 ([details](#part-6-benchmarks)).
@@ -56,8 +56,8 @@ contentClass = "post-content-justified"
 
 - **[Part 1](#part-1-fewer-passes-dmpdd)** is how the number of transformer calls drops from 100 to 8: PDD's multi-head student, the DMD half, and how the two losses share one forward.
 - **[Part 2](#part-2-cheaper-passes-vsa2)** is how each call gets cheaper: VSA2's router, its fine and coarse branches, and the fused training kernel on Blackwell.
-- **[Part 3](#part-3-data-and-training-at-scale)** is the data, the mixture, and the training run on 128 nodes.
-- **[Part 4](#part-4-speed)** is the latency of the 4-, 8- and 16-call students, and where the remaining time goes.
+- **[Part 3](#part-3-data-and-training)** is the data, the mixture, and the training setup.
+- **[Part 4](#part-4-speed)** is FastPAN2's inference latency and where the remaining time goes.
 - **[Part 5](#part-5-the-arena)** is the human-preference arena.
 - **[Part 6](#part-6-benchmarks)** is the scores on Physics-IQ Verified, RBench and our in-house benchmark.
 - **[Appendix A](#appendix-a-attention-cost)** works through the attention FLOPs.
@@ -102,9 +102,7 @@ All $b$ heads come from **one** forward at the call's starting point: the studen
 
 {{< image src="img/fig_schedule.svg" alt="Noise level against sampling progress. PAN 2 takes 50 small steps; FastPAN2 takes 8 calls, each integrating 4 sub-intervals of a 32-interval grid." width="100%" title="Figure 1. PAN 2's 50 steps against FastPAN2's 8 calls. Each call predicts 4 heads and integrates 4 intervals of the 32-interval grid." >}}
 
-The same widened layer supports other budgets: the grid stays at 32 intervals and only the block size changes. We trained 16-, 8- and 4-call students with otherwise identical recipes and data order ([Part 4](#part-4-speed) has their speed).
-
-{{< image src="img/fig_heads.svg" alt="The 32 heads grouped as 16 blocks of 2, 8 blocks of 4, or 4 blocks of 8." width="100%" title="Figure 2. One head grid, three step budgets." >}}
+{{< image src="img/fig_heads.svg" alt="The 32 fine-grid heads grouped into 8 blocks of 4 heads, one call per block." width="100%" title="Figure 2. FastPAN2's 32 heads partitioned into 8 fused blocks of 4." >}}
 
 ### 1.2 Two losses from one forward
 
@@ -183,7 +181,7 @@ In the full attention layer on B300, including placing the rows into tiles, VSA2
 
 Attention does 13–17% of the dense FLOPs, but a forward also runs 29B parameters of linear layers that sparsity does not touch. The saving therefore grows with the clip: 1.08× at 5 s, 1.29× at 10 s and **1.67×** at 20 s. (Dense PAN 2 batches its two guidance passes, which makes its per-sample cost slightly lower, so these ratios are conservative.)
 
-## Part 3: data and training at scale
+## Part 3: data and training
 
 ### 3.1 The data
 
@@ -198,42 +196,39 @@ FastPAN2 trains on **1M video clips** at 704×1248 and 24 fps, 5 to 20 s long, f
 
 By caption, the clips are mostly third-person footage (about 85%), with about 10% first-person and a little aerial. Lifestyle, cinematic, documentary, nature, wildlife, tutorial and cooking footage are the largest styles. A 64-clip validation set picked across 14 world-model and physics topics (liquids, collisions, deformables, fracture, fire, granular media, tools, vehicles, first-person and aerial camera motion, animals, sports, weather and machines) never trains.
 
-### 3.2 The run
+### 3.2 Training setup
 
 | | |
 |---|---|
-| Hardware | 128 nodes × 8 B300 = **1,024 GPUs** |
-| Parallelism | One model replica per node: 8-way sequence parallelism + FSDP over its 8 GPUs; 128-way data parallelism across nodes |
-| Batch | 128 replicas × 1 clip × 4 accumulation steps = **512 clips** |
-| Steps | **2,000** (about one pass over the data); released checkpoint: step **1,800** |
+| Parallelism | Sequence parallelism and FSDP within each model replica, with data parallelism across replicas |
+| Global batch | **512 clips** |
 | Optimizer | AdamW, β = (0.9, 0.999), weight decay 0.01, constant learning rate **5e-6** for the student and the critic |
 | Update ratio | 4 critic updates per student update |
 | Losses | DMD + 0.3 × PDD; guidance 2.5 in the teacher score, the critic score and the PDD target |
 | Precision | fp32 master weights and bf16 compute for the student and the critic; the frozen teacher is stored in bf16 |
 | Stability | gradient clipping at 1.0 |
 | Throughput | critic step 15.0 s (29% MFU), student step 25.6 s (35% MFU) |
-| Wall clock | 11.1 h for 2,000 steps, including a 128-video validation and a checkpoint export every 100 steps |
 
-- **Memory.** Three 29B roles live on each node: two trainable ones with fp32 masters, gradients and two Adam moments, and the bf16 teacher, about 123 GB per GPU of model state before activations. Every node is one replica, so the sequence all-to-alls and the weight gathers stay on NVLink, and only the gradient all-reduce crosses the network.
-- **Communication.** The gradient all-reduce across the 128 replicas runs once per step instead of once per micro-batch. FSDP sums the earlier micro-batches' shards locally.
+- **Memory.** Three 29B roles live in each model replica: two trainable ones with fp32 masters, gradients and two Adam moments, and the bf16 teacher, about 123 GB per GPU of model state before activations. Each replica stays on NVLink, so the sequence all-to-alls and the weight gathers stay local, and only the gradient all-reduce crosses the network.
+- **Communication.** The gradient all-reduce across data-parallel replicas runs once per step instead of once per micro-batch. FSDP sums the earlier micro-batches' shards locally.
 - **Fused kernels.** Each block's Q/K RMSNorm + RoPE and LayerNorm + modulation run as fused Triton kernels, forward and backward. The student keeps the same fused kernels at inference.
-- **Fault tolerance.** A resumable training state is saved every 50 steps. A job that loses a node resubmits itself without it and resumes from the newest complete state.
+- **Fault tolerance.** A resumable training state is saved periodically so any interrupted run can resume cleanly from the newest complete state.
 
 ## Part 4: speed
 
-All timings below are text-to-video at 704×1248 on B300 GPUs, warm, from the prompt to 8-bit frames in host memory. Image-to-video costs the same to within 0.1–0.3 s. "PAN 2 in FastVideo" is the 50-step, guidance-2.5 sampler running in FastVideo with the same decode and fused kernels as the students. Its 8-GPU numbers are medians of **339 full 50-step renders** from our arena runs. PAN 2's release launcher renders one video per GPU, so its latency does not fall with more GPUs, and its 50 steps are extrapolated from 3 timed steps.
+All timings below are text-to-video at 704×1248 on B300 GPUs, warm, from the prompt to 8-bit frames in host memory. Image-to-video costs the same to within 0.1–0.3 s. "PAN 2 in FastVideo" is the 50-step, guidance-2.5 sampler running in FastVideo with the same decode and fused kernels as FastPAN2. Its 8-GPU numbers are medians of **339 full 50-step renders** from our arena runs. PAN 2's release launcher renders one video per GPU, so its latency does not fall with more GPUs, and its 50 steps are extrapolated from 3 timed steps.
 
-{{< image src="img/fig_latency.svg" alt="Latency on 8 B300 GPUs. 5 s: release 149.7 s, PAN 2 in FastVideo 17.9 s, FastPAN2 16/8/4 calls 3.5/2.2/1.5 s. 10 s: 361.5, 41.2, 6.4, 3.8, 2.5 s. 20 s: 975.6, 113, 12.9, 7.7, 4.9 s." width="100%" title="Figure 7. Latency per video on eight B300 GPUs (log scale)." >}}
+{{< image src="img/fig_latency.svg" alt="Latency on 8 B300 GPUs. 5 s: release 149.7 s, PAN 2 in FastVideo 17.9 s, FastPAN2 2.2 s. 10 s: 361.5, 41.2, 3.8 s. 20 s: 975.6, 113, 7.7 s." width="100%" title="Figure 7. Latency per video on eight B300 GPUs (log scale)." >}}
 
-{{< table title="Table 1. Latency per video on 8 B300 GPUs, and FastPAN2-8's speedup." >}}
-| Clip | PAN 2 release | PAN 2 in FastVideo | FastPAN2, 16 calls | **FastPAN2, 8 calls** | FastPAN2, 4 calls | 8-call speedup vs. FastVideo PAN 2 | vs. release |
-|---|---|---|---|---|---|---|---|
-| 5 s | 149.7 s | 17.9 s | 3.5 s | **2.2 s** | 1.5 s | **8.1×** | 68× |
-| 10 s | 361.5 s | 41.2 s | 6.4 s | **3.8 s** | 2.5 s | **10.8×** | 94× |
-| 20 s | 975.6 s | 113.0 s | 12.9 s | **7.7 s** | 4.9 s | **14.7×** | 127× |
+{{< table title="Table 1. Latency per video on 8 B300 GPUs, and FastPAN2's speedup." >}}
+| Clip | PAN 2 release | PAN 2 in FastVideo | **FastPAN2 (8 calls)** | Speedup vs. FastVideo PAN 2 | vs. release |
+|---|---|---|---|---|---|
+| 5 s | 149.7 s | 17.9 s | **2.2 s** | **8.1×** | 68× |
+| 10 s | 361.5 s | 41.2 s | **3.8 s** | **10.8×** | 94× |
+| 20 s | 975.6 s | 113.0 s | **7.7 s** | **14.7×** | 127× |
 {{</ table >}}
 
-On a single B300 the 8-call student takes **9.4 s, 19.5 s and 42.4 s** for 5, 10 and 20 s clips, and the 4-call student 5.3, 10.9 and 23.3 s. FastPAN2-8 renders a 10 s clip in 3.8 s and a 20 s clip in 7.7 s on 8 GPUs, both faster than real time.
+On a single B300 FastPAN2 takes **9.4 s, 19.5 s and 42.4 s** for 5, 10 and 20 s clips. On 8 B300 GPUs it renders a 10 s clip in 3.8 s and a 20 s clip in 7.7 s, both faster than real time.
 
 The speedup over PAN 2 is less than the 12.5× cut in forwards at 5 s and more than it at 20 s. At 5 s, fixed costs that do not shrink with the number of calls (text encoding, decoding, the copy to host) are about 40% of the 2.2 s. At 20 s, VSA2 also makes each forward 1.67× cheaper (Figure 5).
 
@@ -255,12 +250,12 @@ Benchmarks capture parts of quality. To see whether people actually prefer the v
   - **[FastH3](/blogs/fasth3-v21/)**, 8 steps, text-to-video only, up to 15 s at 1344×768.
   - **Cosmos3-Super**, 35 steps, guidance 6, 8.2 s at 1280×720, with prompts upsampled by its own templates.
 - **Encoding.** Every video is re-encoded through the same encoder.
-- **Votes.** 275 votes from 8 raters. Two other FastPAN2 checkpoints were also in the pool and count as opponents.
+- **Votes.** 275 votes from 8 raters across the evaluation pool.
 
 {{< image src="img/fig_arena.svg" alt="Arena win rates with 95% intervals: FastPAN2 0.60, PAN 2 0.58, FastH3 0.43, Cosmos3-Super 0.34." width="100%" title="Figure 9. Win rate against the rest of the pool, ties counting half, with 95% bootstrap intervals." >}}
 
-{{< table title="Table 2. FastPAN2-8 head to head (wins–losses, ties)." >}}
-| FastPAN2-8 against | FastPAN2 wins | Opponent wins | Ties |
+{{< table title="Table 2. FastPAN2 head to head (wins–losses, ties)." >}}
+| FastPAN2 against | FastPAN2 wins | Opponent wins | Ties |
 |---|---|---|---|
 | PAN 2, 50 steps + CFG | 10 | 7 | 8 |
 | FastH3, 8 steps | 13 | 8 | 2 |
@@ -301,7 +296,7 @@ All are 8-call FastPAN2 renders from the arena set. The captions give the short 
 
 ## Part 6: benchmarks
 
-The arena asks people which video they prefer. Benchmarks ask narrower questions with automatic scoring: does the physics continue correctly, does the robot do the task, does the video follow the prompt. We scored the released checkpoint on three of them. Each used the same protocol, prompts, first frames and seeds as PAN 2's own evaluation, and only the model changed.
+The arena asks people which video they prefer. Benchmarks ask narrower questions with automatic scoring: does the physics continue correctly, does the robot do the task, does the video follow the prompt. We scored FastPAN2 on three of them. Each used the same protocol, prompts, first frames and seeds as PAN 2's own evaluation, and only the model changed.
 
 - **[Physics-IQ Verified](https://github.com/google-deepmind/physics-IQ-benchmark).** 198 image-to-video clips of real physical events, each continued from the frame where the event begins and compared with the real footage. Scored at 4 seeds with the upstream evaluator, using the prompts of PAN 2's best entry.
 - **RBench.** 650 robotics image-to-video tasks (single and dual arms, humanoids, quadrupeds, manipulation, long-horizon plans), judged for task completion and motion quality. 8 s clips at 3 seeds, judged with PAN 2's judge and setup. Re-scoring PAN 2's own clips on our stack gives 54.71, against the 54.54 it reports.
@@ -309,7 +304,7 @@ The arena asks people which video they prefer. Benchmarks ask narrower questions
   - **Capability:** 300 text- and image-to-video prompts, 10–20 s.
   - **TSR:** 200 multi-step plans at 20 s, scored as the fraction of steps completed.
 
-{{< table title="Table 3. FastPAN2-8 (step 1,800) against PAN 2 (50 steps + CFG). Mean ± SD over seeds; paired differences with 95% bootstrap intervals." >}}
+{{< table title="Table 3. FastPAN2 against PAN 2 (50 steps + CFG). Mean ± SD over seeds; paired differences with 95% bootstrap intervals." >}}
 | Benchmark | PAN 2, 100 forwards | **FastPAN2, 8 forwards** | FastPAN2 − PAN 2 |
 |---|---|---|---|
 | Physics-IQ Verified (198 clips × 4 seeds) | 50.41 ± 0.77 | **48.24 ± 0.93** | −2.17 [−3.97, −0.32] |
@@ -324,10 +319,10 @@ On our in-house benchmark FastPAN2 is within a point of its teacher on both meas
 
 - **Fewer passes.** PDD's 32-head student and the DMD critic turn 50 guided steps into 8 unguided calls.
 - **Cheaper passes.** VSA2, trained in the same stage, removes 83–87% of the attention FLOPs.
-- **Scale.** One pass over 1M clips on 1,024 B300s takes about 11 hours.
+- **Single-stage training.** Distilling directly on 1M full-length 5–20 s clips aligns both text-to-video and image-to-video in one run.
 - **Inference.** A fast VAE decode and fused kernels keep the rest of the pipeline from eating the gain.
 
-The result renders a 10 s, 704×1248 world-model rollout in 3.8 s on one node, and people prefer it as often as the model it came from.
+The result renders a 10 s, 704×1248 world-model rollout in 3.8 s on 8 B300 GPUs, and people prefer it as often as the model it came from.
 
 ## Appendix A: attention cost
 

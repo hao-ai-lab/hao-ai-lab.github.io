@@ -25,7 +25,7 @@
 <line class="grid" x1="550.0" x2="550.0" y1="48" y2="200"/><text class="t2" x="550.0" y="216.0" font-size="10.5" text-anchor="middle">0.6</text>
 <line class="grid" x1="625.0" x2="625.0" y1="48" y2="200"/><text class="t2" x="625.0" y="216.0" font-size="10.5" text-anchor="middle">0.7</text>
 <line class="grid" x1="700.0" x2="700.0" y1="48" y2="200"/><text class="t2" x="700.0" y="216.0" font-size="10.5" text-anchor="middle">0.8</text>
-<line class="axis" x1="475.0" x2="475.0" y1="48" y2="200" stroke-dasharray="4 3"/><text class="t1" x="238.0" y="74.0" font-size="12" text-anchor="end" font-weight="600">FastPAN2, 8 calls (released)</text>
+<line class="axis" x1="475.0" x2="475.0" y1="48" y2="200" stroke-dasharray="4 3"/><text class="t1" x="238.0" y="74.0" font-size="12" text-anchor="end" font-weight="600">FastPAN2, 8 calls</text>
 <text class="t2" x="238.0" y="87.0" font-size="10" text-anchor="end">105 games</text>
 <line class="k1" x1="488.5" x2="613.8" y1="70" y2="70" stroke-width="3" stroke-linecap="round"/><circle class="s1" cx="550.0" cy="70" r="6.5"/><text class="t1" x="621.8" y="74.0" font-size="12" text-anchor="start">0.60</text>
 <text class="t1" x="238.0" y="110.0" font-size="12" text-anchor="end">PAN 2, 50 steps + CFG</text>
