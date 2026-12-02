@@ -207,7 +207,6 @@ By caption, the clips are mostly third-person footage (about 85%), with about 10
 | Losses | DMD + 0.3 × PDD; guidance 2.5 in the teacher score, the critic score and the PDD target |
 | Precision | fp32 master weights and bf16 compute for the student and the critic; the frozen teacher is stored in bf16 |
 | Stability | gradient clipping at 1.0 |
-| Throughput | critic step 15.0 s (29% MFU), student step 25.6 s (35% MFU) |
 
 - **Memory.** Three 29B roles live in each model replica: two trainable ones with fp32 masters, gradients and two Adam moments, and the bf16 teacher, about 123 GB per GPU of model state before activations. Each replica stays on NVLink, so the sequence all-to-alls and the weight gathers stay local, and only the gradient all-reduce crosses the network.
 - **Communication.** The gradient all-reduce across data-parallel replicas runs once per step instead of once per micro-batch. FSDP sums the earlier micro-batches' shards locally.
