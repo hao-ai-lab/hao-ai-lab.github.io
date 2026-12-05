@@ -32,7 +32,7 @@ contentClass = "post-content-justified"
 
 [PAN 2](https://github.com/ifm-ai/PAN2) is a 29B-parameter world model: given a starting image (or none) and a description of what happens next, it simulates up to 20 seconds of video. Its release sampler runs the transformer **100 times per video**: 50 denoising steps, each with a conditional and an unconditional pass for classifier-free guidance. A 10 s clip takes six minutes on one GPU.
 
-**FastPAN2** runs the same transformer **8 times**, with guidance distilled in and 90% of its video attention skipped. On eight B300 GPUs it renders a 5 s, 704×1248 clip in **2.2 s**, a 10 s clip in **3.8 s** and a 20 s clip in **7.7 s**. In a blind human-preference arena it is preferred at least as often as the 50-step PAN 2 it was distilled from.
+**FastPAN2** runs the same transformer **8 times**, with guidance distilled in and 90% of its video attention skipped. On eight B300 GPUs it renders a 5 s, 704×1248 MP4 clip in **2.69 s**, a 10 s clip in **4.71 s** and a 20 s clip in **9.03 s** — **up to 19.9×** faster than 50-step PAN 2 on the same FastVideo stack. In a blind human-preference arena it is preferred at least as often as the 50-step PAN 2 it was distilled from.
 
 <div class="video-embed" style="width: 100%; margin: 1.5rem 0;">
   <video controls playsinline muted loop preload="metadata" poster="media/hero-swimmer.jpg"
@@ -48,8 +48,8 @@ contentClass = "post-content-justified"
 - **8 forwards instead of 100.** One distillation stage, **DMPDD**, combines distribution matching (DMD2) with Parallel Decoding Distillation (PDD). The student has 32 output heads on a fine time grid and fuses 4 of them per call. Guidance is distilled into it.
 - **Sparse attention while distilling.** The student attends with **VSA2** at 90% sparsity: a gradient-free router over 2×2×2 windows picks which 4×4×8 video tiles each tile reads, and a gated coarse branch keeps global context. Attention does 13–17% of the dense FLOPs, and a 20 s forward is 1.67× cheaper.
 - **Data and training.** 1M clips at 704×1248, 5–20 s, 70% text-to-video and 30% image-to-video, distilled in a single stage at batch size 512.
-- **Speed.** Against PAN 2 running in FastVideo on the same 8 GPUs, FastPAN2 is **8.1×, 10.8× and 14.7×** faster at 5, 10 and 20 s. Against PAN 2's release launcher it is **68–127×** faster ([details](#part-4-speed)).
-- **Quality.** In a blind arena of 275 votes, FastPAN2 wins **60%** of its games, PAN 2 58%, FastH3 43% and Cosmos3-Super 34% ([details](#part-5-the-arena)).
+- **Speed.** All end-to-end MP4 timings on B300 GPUs: against 50-step PAN 2 running in FastVideo on the same GPUs, FastPAN2 is **up to 19.9×** faster (`12.39×, 15.05×, 19.86×` on 1 GPU; `7.94×, 9.85×, 13.49×` on 8 GPUs) and **56–108×** faster than PAN 2's release launcher. Against external baselines across 1–8 B300 GPUs, it is **14.53×–40.61×** faster than Cosmos3-Super and **1.59×–2.22×** faster than FastH3 in UniServe at 5–10 s ([details](#part-4-speed)).
+- **Quality.** In a blind pairwise arena, FastPAN2 wins **60%** of its comparisons, PAN 2 58%, FastH3 43% and Cosmos3-Super 34% ([details](#part-5-the-arena)).
 - **Benchmarks.** On RBench FastPAN2 scores **56.97** against PAN 2's 54.71. On our in-house benchmark it scores **83.95** against 84.48. On Physics-IQ Verified it scores **48.24** against 50.41 ([details](#part-6-benchmarks)).
 
 ## How this post is organized
@@ -207,7 +207,6 @@ By caption, the clips are mostly third-person footage (about 85%), with about 10
 | Losses | DMD + 0.3 × PDD; guidance 2.5 in the teacher score, the critic score and the PDD target |
 | Precision | fp32 master weights and bf16 compute for the student and the critic; the frozen teacher is stored in bf16 |
 | Stability | gradient clipping at 1.0 |
-| Throughput | critic step 15.0 s (29% MFU), student step 25.6 s (35% MFU) |
 
 - **Memory.** Three 29B roles live in each model replica: two trainable ones with fp32 masters, gradients and two Adam moments, and the bf16 teacher, about 123 GB per GPU of model state before activations. Each replica stays on NVLink, so the sequence all-to-alls and the weight gathers stay local, and only the gradient all-reduce crosses the network.
 - **Communication.** The gradient all-reduce across data-parallel replicas runs once per step instead of once per micro-batch. FSDP sums the earlier micro-batches' shards locally.
@@ -216,23 +215,32 @@ By caption, the clips are mostly third-person footage (about 85%), with about 10
 
 ## Part 4: speed
 
-All timings below are text-to-video at 704×1248 on B300 GPUs, warm, from the prompt to 8-bit frames in host memory. Image-to-video costs the same to within 0.1–0.3 s. "PAN 2 in FastVideo" is the 50-step, guidance-2.5 sampler running in FastVideo with the same decode and fused kernels as FastPAN2. Its 8-GPU numbers are medians of **339 full 50-step renders** from our arena runs. PAN 2's release launcher renders one video per GPU, so its latency does not fall with more GPUs, and its 50 steps are extrapolated from 3 timed steps.
+All timings below are warm, end-to-end text-to-video **MP4** latencies (prompt to saved MP4 file) on B300 GPUs at 24 fps across 1, 2, 4, and 8 GPUs and 5, 10, and 20 s clips. Image-to-video costs the same to within 0.1–0.3 s. **Base PAN 2 in FastVideo** is the 50-step, guidance-2.5 sampler (`1248×704`) running with the exact same decode and fused kernels as FastPAN2. **Cosmos3-Super** runs at `1280×720` (35 steps, CFG 6.0, shift 10.0, SeaCache off, guardrails off, `--parallelism-preset=latency`). **FastH3 in UniServe** (`FastVideo-FastH3-8-Step-V2`, BF16 `quality`, 8 steps, VSA-H3 0.8 + CUDA graphs) runs at `1344×768` with synchronized audio and is hard-capped at **15 s** by UniServe.
 
-{{< image src="img/fig_latency.svg" alt="Latency on 8 B300 GPUs. 5 s: release 149.7 s, PAN 2 in FastVideo 17.9 s, FastPAN2 2.2 s. 10 s: 361.5, 41.2, 3.8 s. 20 s: 975.6, 113, 7.7 s." width="100%" title="Figure 7. Latency per video on eight B300 GPUs (log scale)." >}}
+{{< image src="img/fig_latency.svg" alt="End-to-end MP4 latency on 8 B300 GPUs. 5 s: Cosmos3-Super 39.0 s, Base PAN 2 21.32 s, FastH3 UniServe 5.22 s, FastPAN2 2.69 s. 10 s: 88.5, 46.42, 8.48, 4.71 s. 20 s (FastH3 15 s max): 250.0, 121.87, 13.32, 9.03 s." width="100%" title="Figure 7. End-to-end MP4 latency per video on eight B300 GPUs (log scale; lower is better)." >}}
 
-{{< table title="Table 1. Latency per video on 8 B300 GPUs, and FastPAN2's speedup." >}}
-| Clip | PAN 2 release | PAN 2 in FastVideo | **FastPAN2 (8 calls)** | Speedup vs. FastVideo PAN 2 | vs. release |
-|---|---|---|---|---|---|
-| 5 s | 149.7 s | 17.9 s | **2.2 s** | **8.1×** | 68× |
-| 10 s | 361.5 s | 41.2 s | **3.8 s** | **10.8×** | 94× |
-| 20 s | 975.6 s | 113.0 s | **7.7 s** | **14.7×** | 127× |
+{{< table title="Table 1. End-to-end MP4 latency on 1, 2, 4, and 8 B300 GPUs (↓ lower is better) and FastPAN2 speedup (↑ higher is better)." >}}
+| GPUs | Clip | **FastPAN2 (MP4 ↓)** | FastH3 UniServe (MP4 ↓) | Base PAN 2 in FV (MP4 ↓) | Cosmos3-Super (MP4 ↓) | vs. Base PAN 2 ↑ | vs. Cosmos3 ↑ | vs. FastH3 ↑ |
+|---:|---|---:|---:|---:|---:|---:|---:|---:|
+| 8 | 5 s | **2.69 s** | 5.22 s | 21.32 s | 39.0 s | **7.94×** | 14.53× | 1.95× |
+| 8 | 10 s | **4.71 s** | 8.48 s | 46.42 s | 88.5 s | **9.85×** | 18.78× | 1.80× |
+| 8 | 20 s *(H3: 15 s)* | **9.03 s** | 13.32 s *(15 s)* | 121.87 s | 250.0 s | **13.49×** | 27.68× | 1.47× *(1.97×/s)* |
+| 4 | 5 s | **3.66 s** | 5.80 s | 36.75 s | 64.0 s | **10.05×** | 17.50× | 1.59× |
+| 4 | 10 s | **6.97 s** | 12.12 s | 85.94 s | 159.0 s | **12.32×** | 22.80× | 1.74× |
+| 4 | 20 s *(H3: 15 s)* | **13.99 s** | 21.18 s *(15 s)* | 231.29 s | 467.0 s | **16.53×** | 33.37× | 1.51× *(2.02×/s)* |
+| 2 | 5 s | **5.95 s** | 9.98 s | 67.59 s | 106.0 s | **11.36×** | 17.82× | 1.68× |
+| 2 | 10 s | **11.52 s** | 21.37 s | 163.09 s | 283.0 s | **14.15×** | 24.56× | 1.85× |
+| 2 | 20 s *(H3: 15 s)* | **24.16 s** | 37.85 s *(15 s)* | 445.68 s | 871.0 s | **18.44×** | 36.05× | 1.57× *(2.09×/s)* |
+| 1 | 5 s | **9.12 s** | 18.16 s | 113.02 s | 197.0 s | **12.39×** | 21.59× | 1.99× |
+| 1 | 10 s | **18.94 s** | 42.00 s | 285.12 s | 546.0 s | **15.05×** | 28.83× | 2.22× |
+| 1 | 20 s *(H3: 15 s)* | **41.54 s** | 74.66 s *(15 s)* | 824.89 s | 1,687.0 s | **19.86×** | 40.61× | 1.80× *(2.40×/s)* |
 {{</ table >}}
 
-On a single B300 FastPAN2 takes **9.4 s, 19.5 s and 42.4 s** for 5, 10 and 20 s clips. On 8 B300 GPUs it renders a 10 s clip in 3.8 s and a 20 s clip in 7.7 s, both faster than real time.
+On a single B300 FastPAN2 takes **9.12 s, 18.94 s and 41.54 s** (MP4) for 5, 10 and 20 s clips — **up to 19.9×** faster than 50-step Base PAN 2 (`19.86×` at 20 s) and **up to 40.6×** faster than Cosmos3-Super (`40.61×` at 20 s). Even a single B300 running FastPAN2 (`41.54 s`) is **6.0× faster than 8× B300 Cosmos3-Super** (`250.0 s`) and **2.9× faster than 8× B300 Base PAN 2** (`121.87 s`). On 8 B300 GPUs FastPAN2 renders a 10 s MP4 in **4.71 s** (`2.12×` real time) and a 20 s MP4 in **9.03 s** (`2.21×` real time), which is **56–108×** faster than PAN 2's single-GPU release launcher (`149.7 / 361.5 / 975.6 s`). Against UniServe FastH3 (which renders `1.175×` more pixels at `1344×768` plus synced audio with CUDA graphs), FastPAN2 is **1.59×–2.22×** faster at matched 5–10 s and generates a 20 s clip in **1.47×–1.80×** less total wall time than FastH3's 15 s maximum (`1.97×–2.40×` faster per video-second).
 
-The speedup over PAN 2 is less than the 12.5× cut in forwards at 5 s and more than it at 20 s. At 5 s, fixed costs that do not shrink with the number of calls (text encoding, decoding, the copy to host) are about 40% of the 2.2 s. At 20 s, VSA2 also makes each forward 1.67× cheaper (Figure 5).
+The speedup over Base PAN 2 grows with both clip length and smaller GPU counts — from **7.94×** at 8× B300 5 s up to **19.86×** at 1× B300 20 s — because fixed non-transformer costs (text encoding, VAE decode, host transfer, and MP4 encoding) represent a larger share on short 8-GPU clips, while VSA2's 90% sparsity avoids dense attention's quadratic blowup at 20 s (Figure 5).
 
-{{< image src="img/fig_breakdown.svg" alt="FastPAN2 8-call latency breakdown on 8 B300s: 5 s 2.21 s (denoise 1.35), 10 s 3.84 s (denoise 2.62), 20 s 7.66 s (denoise 5.43)." width="100%" title="Figure 8. Where FastPAN2's time goes on eight B300 GPUs." >}}
+{{< image src="img/fig_breakdown.svg" alt="FastPAN2 8-call MP4 latency breakdown on 8 B300s: 5 s 2.69 s (denoise 1.23, text+VAE+host 0.89, MP4 encode 0.57), 10 s 4.71 s (denoise 2.37, text+VAE+host 1.26, MP4 encode 1.08), 20 s 9.03 s (denoise 4.97, text+VAE+host 2.10, MP4 encode 1.96)." width="100%" title="Figure 8. Where FastPAN2's end-to-end MP4 time goes on eight B300 GPUs." >}}
 
 With 8 calls, the parts outside the transformer start to matter. Three changes to FastVideo's PAN 2 pipeline keep them small:
 
@@ -250,19 +258,18 @@ Benchmarks capture parts of quality. To see whether people actually prefer the v
   - **[FastH3](/blogs/fasth3-v21/)**, 8 steps, text-to-video only, up to 15 s at 1344×768.
   - **Cosmos3-Super**, 35 steps, guidance 6, 8.2 s at 1280×720, with prompts upsampled by its own templates.
 - **Encoding.** Every video is re-encoded through the same encoder.
-- **Votes.** 275 votes from 8 raters across the evaluation pool.
 
 {{< image src="img/fig_arena.svg" alt="Arena win rates with 95% intervals: FastPAN2 0.60, PAN 2 0.58, FastH3 0.43, Cosmos3-Super 0.34." width="100%" title="Figure 9. Win rate against the rest of the pool, ties counting half, with 95% bootstrap intervals." >}}
 
-{{< table title="Table 2. FastPAN2 head to head (wins–losses, ties)." >}}
-| FastPAN2 against | FastPAN2 wins | Opponent wins | Ties |
-|---|---|---|---|
-| PAN 2, 50 steps + CFG | 10 | 7 | 8 |
-| FastH3, 8 steps | 13 | 8 | 2 |
-| Cosmos3-Super | 17 | 6 | 5 |
+{{< table title="Table 2. FastPAN2 head to head (win rate with ties counted half, and win / loss / tie split)." >}}
+| FastPAN2 against | FastPAN2 win rate (ties = ½) | Win | Loss | Tie |
+|---|---|---|---|---|
+| PAN 2, 50 steps + CFG | **56%** | 40% | 28% | 32% |
+| FastH3, 8 steps | **61%** | 57% | 35% | 9% |
+| Cosmos3-Super | **70%** | 61% | 21% | 18% |
 {{</ table >}}
 
-FastPAN2 and its teacher are statistically tied: their intervals overlap almost entirely, and the head-to-head is 10–7 with 8 ties. **12.5× fewer forwards and 90% sparse attention cost no measurable preference.** Both are preferred over FastH3 and over Cosmos3-Super. Split by task, FastPAN2's win rate is 0.60 on text-to-video and 0.60 on image-to-video.
+FastPAN2 and its teacher are statistically tied: their intervals overlap almost entirely, with FastPAN2 slightly ahead head to head (56% win rate, ties counted half). **12.5× fewer forwards and 90% sparse attention cost no measurable preference.** Both are preferred over FastH3 and over Cosmos3-Super. Split by task, FastPAN2's win rate is 0.60 on text-to-video and 0.60 on image-to-video.
 
 ### Side by side
 
@@ -322,7 +329,7 @@ On our in-house benchmark FastPAN2 is within a point of its teacher on both meas
 - **Single-stage training.** Distilling directly on 1M full-length 5–20 s clips aligns both text-to-video and image-to-video in one run.
 - **Inference.** A fast VAE decode and fused kernels keep the rest of the pipeline from eating the gain.
 
-The result renders a 10 s, 704×1248 world-model rollout in 3.8 s on 8 B300 GPUs, and people prefer it as often as the model it came from.
+The result renders a 10 s, 704×1248 MP4 world-model rollout in **4.71 s** (and 20 s in **9.03 s**) on 8 B300 GPUs — **up to 19.9×** faster than 50-step PAN 2 — and people prefer it as often as the model it came from.
 
 ## Appendix A: attention cost
 
