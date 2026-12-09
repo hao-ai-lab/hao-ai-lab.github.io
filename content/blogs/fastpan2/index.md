@@ -1,7 +1,7 @@
 +++
 title = "FastPAN2: Distilling a 29B World Model to 8 Steps with VSA2"
 description = "How we turned PAN 2's 100-forward sampler into 8 sparse forwards: the DMPDD recipe, VSA2 attention, the data, and what it buys in speed and human preference."
-date = 2026-11-24T00:00:00-08:00
+date = 2026-12-09T00:00:00-08:00
 authors = ["FastVideo Team"]
 author = "FastVideo Team"
 ShowReadingTime = true
@@ -363,9 +363,9 @@ FastPAN2 builds on [PAN 2](https://github.com/ifm-ai/PAN2) and its release. PDD 
 ```bibtex
 @misc{fastpan2_2026,
   title  = {FastPAN2: Distilling a 29B World Model to 8 Steps with VSA2},
-  author = {FastVideo Team},
+  author = {IFM PAN \& FastVideo Team},
   year   = {2026},
-  month  = {November},
-  url    = {https://haoailab.com/blogs/fastpan2/}
+  month  = {December},
+  url    = {https://ifm.ai/blog/fastpan2 \& https://haoailab.com/blogs/fastpan2/}
 }
 ```
