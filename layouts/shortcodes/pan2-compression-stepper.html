@@ -1,0 +1,215 @@
+<div class="pan2-stepper" id="pan2-stepper">
+  <div class="ps-head">
+    <div>
+      <div class="ps-title">Shrinking the DiT from 67.4 GB to 11.66 GB</div>
+      <div class="ps-sub" id="ps-sub">Select a stage or press Play to step across all 44 transformer blocks.</div>
+    </div>
+    <button type="button" class="ps-play" id="ps-play">Play</button>
+  </div>
+
+  <div class="ps-tabs" id="ps-tabs" role="tablist">
+    <button type="button" data-stage="0" class="active">Base PAN 2</button>
+    <button type="button" data-stage="1">Omission probe</button>
+    <button type="button" data-stage="2">Cut &amp; freeze</button>
+    <button type="button" data-stage="3">Lossless fold</button>
+    <button type="button" data-stage="4">4-step NVFP4</button>
+  </div>
+
+  <div class="ps-metrics">
+    <div class="ps-stat"><span class="ps-k">DiT on disk</span><strong id="ps-m-gb">67.4 GB</strong><small id="ps-m-ratio">1.0× baseline</small></div>
+    <div class="ps-stat"><span class="ps-k">Active params</span><strong id="ps-m-params">29.20 B</strong><small id="ps-m-blocks">44 blocks</small></div>
+    <div class="ps-stat"><span class="ps-k">Forwards / clip</span><strong id="ps-m-fwd">100 fwd</strong><small id="ps-m-sched">50 steps × CFG</small></div>
+    <div class="ps-stat"><span class="ps-k">10 s clip (4 GPU)</span><strong id="ps-m-lat">161.83 s</strong><small id="ps-m-spd">0.06× RT</small></div>
+  </div>
+
+  <div class="ps-grid-wrap">
+    <div class="ps-grid" id="ps-grid"></div>
+    <div class="ps-side" id="ps-side">
+      <div class="ps-chip" id="ps-adaln"><span class="ps-ck">AdaLN</span><span class="ps-cv">4.18 B (BF16)</span></div>
+      <div class="ps-chip" id="ps-refiner"><span class="ps-ck">Refiner</span><span class="ps-cv">in-loop ×100</span></div>
+      <div class="ps-chip" id="ps-qwen"><span class="ps-ck">Qwen3.5</span><span class="ps-cv">32 layers</span></div>
+      <div class="ps-chip" id="ps-head"><span class="ps-ck">Head</span><span class="ps-cv">1× BF16</span></div>
+    </div>
+  </div>
+
+  <div class="ps-note" id="ps-note"></div>
+</div>
+
+<style>
+.pan2-stepper {
+  --ps-surface: #f7f6f2;
+  --ps-border: #e4e3dd;
+  --ps-fg: #181816;
+  --ps-muted: #686762;
+  --ps-accent: #E8400C;
+  --ps-stone: #8f8d86;
+  --ps-cut: #2b2b28;
+  --ps-on: #ffffff;
+  padding: 16px 0 14px;
+  margin: 1.4rem 0 1.6rem;
+  border-top: 1px solid var(--ps-border);
+  border-bottom: 1px solid var(--ps-border);
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  color: var(--ps-fg);
+}
+.dark .pan2-stepper, body.dark .pan2-stepper {
+  --ps-surface: #24252a;
+  --ps-border: #34363e;
+  --ps-fg: #ededf0;
+  --ps-muted: #9b9ca4;
+  --ps-accent: #FF6333;
+  --ps-stone: #646772;
+  --ps-cut: #464954;
+  --ps-on: #16171a;
+}
+.ps-head { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:12px; }
+.ps-title { font-family:"Iowan Old Style","Charter",Georgia,serif; font-size:1.06rem; font-weight:600; color:var(--ps-fg); }
+.ps-sub { font-size:12px; color:var(--ps-muted); margin-top:2px; }
+.ps-play {
+  background:var(--ps-fg); color:var(--theme, #ffffff); border:1px solid var(--ps-fg); border-radius:4px;
+  padding:4px 12px; font-size:11.5px; font-weight:550; cursor:pointer; white-space:nowrap;
+}
+.dark .ps-play, body.dark .ps-play { color:#1d1e20; }
+.ps-play:hover { opacity:0.86; }
+.ps-tabs { display:flex; flex-wrap:wrap; gap:14px; margin-bottom:14px; border-bottom:1px solid var(--ps-border); padding-bottom:6px; }
+.ps-tabs button {
+  background:none; color:var(--ps-muted); border:0; border-bottom:1.5px solid transparent;
+  padding:2px 0 4px; margin-bottom:-7px; font-size:12px; font-weight:500; cursor:pointer; transition:color .15s, border-color .15s;
+}
+.ps-tabs button:hover { color:var(--ps-fg); }
+.ps-tabs button.active { color:var(--ps-fg); font-weight:600; border-bottom-color:var(--ps-accent); }
+.ps-metrics { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:12px; margin-bottom:14px; }
+.ps-stat { padding:4px 0; border-top:1px solid var(--ps-border); }
+.ps-k { display:block; font-size:10.5px; color:var(--ps-muted); }
+.ps-stat strong { display:block; font-family:"SF Mono",Menlo,Consolas,monospace; font-size:15px; font-weight:600; margin:2px 0 1px; color:var(--ps-fg); }
+.ps-stat small { display:block; font-size:10.5px; color:var(--ps-muted); }
+.ps-grid-wrap { display:grid; grid-template-columns: 1fr 206px; gap:14px; align-items:start; }
+@media (max-width: 640px) { .ps-grid-wrap { grid-template-columns: 1fr; } .ps-metrics { grid-template-columns: repeat(2, 1fr); } }
+.ps-grid { display:grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap:4px; }
+.ps-blk {
+  height: 32px; border-radius: 3px; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  font-family:"SF Mono",Menlo,Consolas,monospace; font-size:10px; font-weight:600;
+  color: var(--ps-on); background: var(--ps-accent);
+  transition: transform .3s cubic-bezier(.2,.8,.2,1), opacity .3s ease, background .3s ease;
+  user-select: none;
+}
+.ps-blk span.tag { font-size: 7.4px; font-weight: 500; opacity: .88; line-height: 1; margin-top: 1px; }
+.ps-blk.anchor { box-shadow: inset 0 0 0 1.5px var(--ps-fg); }
+.ps-blk.probe-low { background: var(--ps-cut); color:#ffffff; transform: scale(1.04); }
+.ps-blk.removed { background: var(--ps-cut); color:#ffffff; opacity: 0.22; transform: scale(0.76); text-decoration: line-through; }
+.ps-blk.frozen { background: var(--ps-stone); }
+.ps-blk.fp4 { box-shadow: inset 0 -2.5px 0 rgba(255,255,255,0.28); transform: scale(0.90); }
+.ps-side { display:flex; flex-direction:column; gap:5px; }
+.ps-chip {
+  background: var(--ps-surface); border: 1px solid var(--ps-border); border-radius: 4px;
+  padding: 6px 9px; font-size: 11px; display:flex; justify-content:space-between; align-items:center; gap:8px;
+}
+.ps-ck { color: var(--ps-muted); font-size: 10.5px; }
+.ps-cv { font-family:"SF Mono",Menlo,Consolas,monospace; font-size:10.5px; font-weight: 550; text-align: right; color: var(--ps-fg); }
+.ps-note { margin-top: 12px; font-size: 12.5px; line-height: 1.55; color: var(--ps-muted); }
+.ps-note b, .ps-note strong { color: var(--ps-fg); font-weight: 600; }
+</style>
+
+<script>
+(function(){
+  const sens = [0.233,0.213,0.459,0.140,0.089,0.083,0.083,0.094,0.073,0.075,0.064,0.072,0.083,0.094,0.076,0.076,0.086,0.080,0.089,0.098,0.088,0.094,0.088,0.109,0.110,0.115,0.145,0.137,0.129,0.145,0.154,0.142,0.122,0.116,0.102,0.105,0.117,0.135,0.133,0.134,0.235,0.220,0.189,0.460];
+  const removed = new Set([8, 10, 11]);
+  const anchors = new Set([0, 1, 2, 40, 41, 42, 43]);
+  const grid = document.getElementById("ps-grid");
+  const cells = [];
+  for (let i = 0; i < 44; i++) {
+    const el = document.createElement("div");
+    el.className = "ps-blk";
+    el.innerHTML = `<span>${i}</span><span class="tag"></span>`;
+    el.title = `Block ${i} · omission rel L2 = ${sens[i].toFixed(3)}`;
+    grid.appendChild(el);
+    cells.push(el);
+  }
+  const stages = [
+    {
+      gb:"67.4 GB", ratio:"1.0× baseline", params:"29.20 B", blocks:"44 multimodal blocks",
+      fwd:"100 fwd", sched:"50 Euler × CFG 2.5", lat:"161.83 s", spd:"0.06× RT (4× GB200)",
+      adaln:"4.18 B (BF16)", refiner:"in-loop ×100", qwen:"32 layers (15.9 GB)", head:"1× BF16",
+      note:"<b>Base PAN 2:</b> 44 multimodal blocks (637.7M each), 100.7M AdaLN weights per block, an in-loop 4-layer text refiner, and 50 CFG-paired Euler steps."
+    },
+    {
+      gb:"67.4 GB", ratio:"probing 44 blocks", params:"29.20 B", blocks:"measuring sensitivity",
+      fwd:"100 fwd", sched:"omission sweep", lat:"161.83 s", spd:"calibration probe",
+      adaln:"4.18 B (probed)", refiner:"in-loop", qwen:"32 layers", head:"1× BF16",
+      note:"<b>Single-block omission probe:</b> Skipping one block at a time surfaces untouchable anchors (<b>0–2, 40–43</b>, rel L2 up to 0.46) and the shallowest valley at <b>blocks 8, 10, 11</b> (0.064–0.073)."
+    },
+    {
+      gb:"54.9 GB", ratio:"1.23× smaller", params:"25.28 B", blocks:"41 blocks (−3.93B)",
+      fwd:"4 fwd", sched:"PDD warm-start + VSA2 0.50", lat:"—", spd:"pruned backbone",
+      adaln:"4.18 B (training)", refiner:"in-loop", qwen:"32 layers", head:"128 AF2 bases",
+      note:"<b>Static cut &amp; text freeze:</b> Blocks <b>8, 10, 11</b> are dropped while block 9 stays as a bridge. Blocks <b>32–43</b> freeze their text stream, fusing <code>add_kv_proj</code> and removing late text Q/O/FFN weights."
+    },
+    {
+      gb:"41.4 GB", ratio:"1.63× smaller", params:"20.06 B", blocks:"41 active blocks",
+      fwd:"4 fwd", sched:"AnyFlow 2.0 (128→4)", lat:"3.37 s", spd:"3.0× RT (BF16)",
+      adaln:"8.1 MB LUT (−4.18B)", refiner:"hoisted 1× (5 ms)", qwen:"30 layers (−428M)", head:"4 folded (6 MB)",
+      note:"<b>Exact lossless folding (0.0 max RGB diff):</b> All 41 AdaLN projections collapse into an 8.1 MB table, the 4-layer refiner hoists out of the loop (−1.09 B), Qwen drops unused layers 30–31, and 128 curvature bases fold into 4 heads."
+    },
+    {
+      gb:"11.66 GB", ratio:"5.8× smaller", params:"20.06 B", blocks:"333 NVFP4 linears",
+      fwd:"4 fwd", sched:"4-step NVFP4 QAD", lat:"2.86 s", spd:"3.5× RT (1.88× vs FastPAN2)",
+      adaln:"8.1 MB LUT (BF16)", refiner:"hoisted 1× (5 ms)", qwen:"compiled (155 ms)", head:"17.9 MB dense rem.",
+      note:"<b>Packed NVFP4 + 50/50 T2V/I2V block-recon QAD:</b> Quantizing all 333 block linears and running 150 steps of streaming block reconstruction brings the DiT to <b>11.66 GB</b> — fitting a 32 GB RTX 5090, reaching <b>42.57</b> Physics-IQ, and rendering 10 s in <b>2.86 s</b> on 4× GB200."
+    }
+  ];
+
+  let cur = 0, timer = null;
+  const btns = [...document.querySelectorAll("#ps-tabs button")];
+  function render(st) {
+    cur = st;
+    const s = stages[st];
+    btns.forEach((b, i) => b.classList.toggle("active", i === st));
+    document.getElementById("ps-m-gb").textContent = s.gb;
+    document.getElementById("ps-m-ratio").textContent = s.ratio;
+    document.getElementById("ps-m-params").textContent = s.params;
+    document.getElementById("ps-m-blocks").textContent = s.blocks;
+    document.getElementById("ps-m-fwd").textContent = s.fwd;
+    document.getElementById("ps-m-sched").textContent = s.sched;
+    document.getElementById("ps-m-lat").textContent = s.lat;
+    document.getElementById("ps-m-spd").textContent = s.spd;
+    document.getElementById("ps-adaln").querySelector(".ps-cv").textContent = s.adaln;
+    document.getElementById("ps-refiner").querySelector(".ps-cv").textContent = s.refiner;
+    document.getElementById("ps-qwen").querySelector(".ps-cv").textContent = s.qwen;
+    document.getElementById("ps-head").querySelector(".ps-cv").textContent = s.head;
+    document.getElementById("ps-note").innerHTML = s.note;
+
+    cells.forEach((el, i) => {
+      el.className = "ps-blk";
+      const tag = el.querySelector(".tag");
+      tag.textContent = "";
+      if (st === 1) {
+        if (anchors.has(i)) { el.classList.add("anchor"); tag.textContent = sens[i].toFixed(2); }
+        else if (removed.has(i)) { el.classList.add("probe-low"); tag.textContent = sens[i].toFixed(2); }
+        else { tag.textContent = sens[i].toFixed(2); }
+      } else if (st >= 2) {
+        if (removed.has(i)) { el.classList.add("removed"); tag.textContent = "cut"; }
+        else {
+          if (i >= 32) { el.classList.add("frozen"); tag.textContent = st === 4 ? "FP4" : "frz"; }
+          else if (st === 4) { tag.textContent = "FP4"; }
+          if (st === 4) el.classList.add("fp4");
+          if (st === 2 && anchors.has(i)) el.classList.add("anchor");
+        }
+      }
+    });
+  }
+  btns.forEach((b, i) => b.addEventListener("click", () => { stop(); render(i); }));
+  const playBtn = document.getElementById("ps-play");
+  function stop() { if (timer) { clearInterval(timer); timer = null; } playBtn.textContent = "Play"; }
+  playBtn.addEventListener("click", () => {
+    if (timer) { stop(); return; }
+    playBtn.textContent = "Pause";
+    render((cur + 1) % stages.length);
+    timer = setInterval(() => {
+      const nxt = cur + 1;
+      render(nxt % stages.length);
+      if (nxt >= stages.length - 1) stop();
+    }, 2200);
+  });
+  render(4);
+})();
+</script>

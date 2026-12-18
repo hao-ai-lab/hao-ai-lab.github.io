@@ -1,0 +1,15 @@
+{{- $name := .Get "name" -}}
+{{- $title := .Get "title" | default "" -}}
+{{- $res := .Page.Resources.GetMatch (printf "img/%s.svg" $name) -}}
+<figure class="p2-fig">
+  <div class="p2-fig-stage">
+    {{- if $res -}}
+      {{ $res.Content | safeHTML }}
+    {{- else -}}
+      <img src="img/{{ $name }}.svg" alt="{{ $title }}" loading="lazy" />
+    {{- end -}}
+  </div>
+  {{- with $title }}
+  <figcaption class="p2-fig-cap">{{ . | markdownify }}</figcaption>
+  {{- end }}
+</figure>
