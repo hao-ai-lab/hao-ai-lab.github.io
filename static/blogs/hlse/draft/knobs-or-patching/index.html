@@ -1,0 +1,617 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preset tuning knobs and unrestricted live patching of a serving engine</title>
+<script>
+const params = new URLSearchParams(location.search);
+const theme = params.get('theme');
+if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+</script>
+<style>
+:root {
+  color-scheme:light;
+  --bg:#ffffff; --ink:#1c1e24; --muted:#646a75; --line:#d9dbe2; --hair:#eceef2;
+  --base:#8a909b; --panel:#f7f8fa; --paper:#f8fafc; --state:#4b5261; --state-1:#d5d9e1;
+  --hlse:#5b45c9; --hlse-1:#eeebfa; --hlse-2:#d4ccf6;
+  --change:#b7770d; --change-1:#fbeed2; --change-2:#f3d79a;
+  --fault:#c4322b; --fault-1:#fbe9e7; --fault-2:#f2b8b0;
+  --gold:#7c4a00; --amber-ink:#85520a; --violet:#3b2a94; --violet-ink:#3b2a94;
+}
+:root[data-theme=dark] {
+  color-scheme:dark;
+  --bg:#1d1e20; --ink:#e6e7ea; --muted:#9a9fa8; --line:#474b54; --hair:#2c2f34;
+  --base:#8a909b; --panel:#24262a; --paper:#24262b; --state:#aab2c0; --state-1:#434955;
+  --hlse:#a594ff; --hlse-1:#272345; --hlse-2:#3d3670;
+  --change:#e9b44c; --change-1:#3a2e12; --change-2:#5e4a1c;
+  --fault:#ff8a80; --fault-1:#43211f; --fault-2:#6a2b25;
+  --gold:#e9b44c; --amber-ink:#e9b44c; --violet:#cdc4ff; --violet-ink:#cdc4ff;
+}
+@media (prefers-color-scheme:dark) {
+  :root:not([data-theme=light]) {
+    color-scheme:dark;
+    --bg:#1d1e20; --ink:#e6e7ea; --muted:#9a9fa8; --line:#474b54; --hair:#2c2f34;
+    --base:#8a909b; --panel:#24262a; --paper:#24262b; --state:#aab2c0; --state-1:#434955;
+    --hlse:#a594ff; --hlse-1:#272345; --hlse-2:#3d3670;
+    --change:#e9b44c; --change-1:#3a2e12; --change-2:#5e4a1c;
+    --fault:#ff8a80; --fault-1:#43211f; --fault-2:#6a2b25;
+    --gold:#e9b44c; --amber-ink:#e9b44c; --violet:#cdc4ff; --violet-ink:#cdc4ff;
+  }
+}
+* {box-sizing:border-box}
+[hidden] {display:none!important}
+html,body {margin:0;background:var(--bg);color:var(--ink)}
+body {
+  font:14px/1.45 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  font-variant-numeric:tabular-nums;
+  -webkit-font-smoothing:antialiased;
+}
+figure {margin:auto;max-width:904px;padding:0 14px}
+header,#controls,button {display:flex;align-items:center}
+header {justify-content:space-between;gap:12px;min-height:54px;border-bottom:1px solid var(--line)}
+h1 {margin:0;text-wrap:balance;font-size:clamp(18px,2.48vw,22px);line-height:1.22;letter-spacing:-.04em;font-weight:670}
+strong {color:var(--hlse)}
+button {
+  appearance:none;font:inherit;font-weight:600;letter-spacing:-.012em;cursor:pointer;justify-content:center;
+  background:none;border:none;color:var(--muted);padding:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+}
+button:hover {color:var(--ink)}
+button:focus-visible {outline:2px solid var(--hlse);outline-offset:2px}
+#controls {gap:7px}
+#controls button {font-size:12.5px;gap:6px;min-width:77px;min-height:33px;border-radius:7px;border:1px solid var(--line);color:var(--state)}
+#controls button:hover {background:var(--panel)}
+#controls #play {background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#controls #play:hover {background:var(--state);border-color:var(--state)}
+#controls svg {width:13px;height:13px;display:block}
+#diagram {display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none}
+#diagram text {font-family:inherit;letter-spacing:-.012em;pointer-events:none}
+#diagram .mono {font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace;letter-spacing:-.02em}
+#diagram .heading {letter-spacing:-.028em}
+#diagram path {stroke-linejoin:round;stroke-linecap:round}
+#diagram .plate path {stroke-linejoin:miter}
+#transport {position:relative;padding-top:12px}
+#rail {height:3px;position:relative;background:var(--line)}
+#played {position:absolute;inset:0;background:var(--hlse);transform-origin:left;transform:scaleX(0)}
+#rail::after {content:"";position:absolute;width:3px;height:3px;top:0;left:calc(100%/3 - 1.5px);background:var(--bg)}
+#rail::before {content:"";position:absolute;width:3px;height:3px;top:0;right:calc(100%/3 - 1.5px);background:var(--bg);z-index:1}
+#handle {position:absolute;width:10px;height:10px;border-radius:50%;box-shadow:0 0 0 2px var(--bg);left:0;top:50%;transform:translate(-50%,-50%);background:var(--hlse);z-index:2}
+#seek {position:absolute;margin:0;inset:0 0 auto;width:100%;height:25px;cursor:ew-resize;opacity:0;touch-action:pan-y;z-index:3}
+#rail:has(+ :focus-visible) {outline:2px solid var(--hlse);outline-offset:5px}
+#steps {display:flex;margin-top:6px}
+#steps button {font-size:13px;min-height:33px;line-height:1.22;flex:1}
+#steps [aria-current=step] {color:var(--hlse);font-weight:680}
+figcaption {
+  display:grid;align-items:center;justify-items:center;border-top:1px solid var(--hair);margin-top:2px;
+  padding:8px 4px 7px;font-size:14px;line-height:1.5;letter-spacing:-.012em;text-align:center;
+}
+figcaption span {grid-area:1/1;max-width:780px;text-wrap:balance}
+figcaption [aria-hidden=true] {visibility:hidden}
+figcaption b,figcaption strong {font-weight:660}
+figcaption .bad {color:var(--fault)}
+figcaption .edit {color:var(--gold)}
+@media (max-width:810px) {
+  figure {padding-inline:10px}
+  #controls {gap:5px}
+  #controls button {min-width:34px}
+  #controls span {display:none}
+  #controls svg {width:14px;height:14px}
+  figcaption {font-size:13.5px}
+}
+@media (max-width:700px) {
+  figure {max-width:534px}
+  header {padding-block:9px}
+  h1 {font-size:clamp(16px,4.3vw,20px)}
+  #steps button {min-height:40px;font-size:12px;padding:2px 4px;text-wrap:balance}
+  figcaption {font-size:13px;line-height:1.44}
+}
+@media (max-width:400px) {
+  figure {padding-inline:7px}
+  header {gap:5px}
+  #controls button {min-width:30px;min-height:32px}
+  #steps button {font-size:11.5px}
+}
+@media print {#controls {display:none}}
+</style>
+</head>
+<body>
+<figure id="figure" aria-labelledby="title">
+  <header>
+    <h1 id="title">What can an agent <strong>change</strong> while the engine serves requests?</h1>
+    <div id="controls">
+      <button id="play" type="button" aria-label="Pause the animation">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path id="symbol" d="M3 2h3.5v12H3zM9.5 2H13v12H9.5z"/></svg>
+        <span>Pause</span>
+      </button>
+      <button id="replay" type="button" aria-label="Replay the animation from the first step">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 2v4h4M2.3 6a6 6 0 1 1-.1 4"/></svg>
+        <span>Replay</span>
+      </button>
+    </div>
+  </header>
+  <svg id="diagram" viewBox="0 0 876 396" role="img" aria-labelledby="heading description" xmlns="http://www.w3.org/2000/svg">
+    <title id="heading">Two ways a coding agent can change a running inference engine</title>
+    <desc id="description">In A, the agent can tune the prefill-to-decode ratio and scheduler policy. The tuning API has no hook for the attention kernel, MoE or GEMM kernels, or KV layout. In B, the agent replaces the running worker’s attention kernel. Version 2 corrupts block 5 of the live key-value cache. When the agent restores version 1, the worker still reads the damaged block and produces incorrect tokens.</desc>
+    <defs>
+      <pattern id="steel" width="8" height="8" patternUnits="userSpaceOnUse">
+        <rect width="8" height="8" fill="var(--state-1)"/>
+        <path d="M-2 2L2 -2M0 8L8 0M6 10L10 6" fill="none" stroke="var(--base)" stroke-width="2.3"/>
+      </pattern>
+      <g id="lock" fill="currentColor">
+        <path d="M-4 -1v-3.5a4 4 0 0 1 8 0V-1" fill="none" stroke="currentColor" stroke-width="1.9"/>
+        <rect x="-6.4" y="-2.8" width="12.8" height="10.4" rx="1.6"/>
+        <path d="M0 1.4v2.8" stroke="var(--bg)" stroke-width="1.8"/>
+        <circle cy="1.3" r="1.45" fill="var(--bg)"/>
+      </g>
+      <path id="check" d="M-4 -.2l2.8 3L4.5 -3.5" fill="none" stroke="currentColor" stroke-width="2"/>
+      <path id="cross" d="M-3.4 -3.4l6.8 6.8M3.4 -3.4l-6.8 6.8" fill="none" stroke="currentColor" stroke-width="2.2"/>
+      <g id="art"></g>
+    </defs>
+    <path id="divider" d="M438 13V389" stroke="var(--line)" fill="none"/>
+    <g id="knobs"></g>
+    <g id="patch" transform="translate(460 0)"></g>
+  </svg>
+  <nav id="transport" aria-label="Animation timeline">
+    <div id="rail" aria-hidden="true"><div id="played"></div><div id="handle"></div></div>
+    <input id="seek" type="range" min="0" max="3000" value="0" step="1" aria-label="Seek through the three steps">
+    <div id="steps" role="group" aria-label="Pause at a step">
+      <button type="button">1. Live traffic</button>
+      <button type="button">2. Agent edits kernel</button>
+      <button type="button">3. Code rollback fails</button>
+    </div>
+  </nav>
+  <figcaption id="caption" aria-live="polite" aria-atomic="true"></figcaption>
+</figure>
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const still = params.get('static') === '1';
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const phone = matchMedia('(max-width:700px)');
+const clamp = x => Math.max(0, Math.min(1,x));
+const part = (v,a,b) => clamp((v-a)/(b-a));
+const smooth = p => p*p*(3-2*p);
+const round = x => Math.round(x*100)/100;
+const repeat = (n,fn) => Array.from({length:n},(_,i)=>fn(i)).join('');
+const paint = c => c==='none'||c.includes('(')||c==='currentColor' ? c : `var(--${c})`;
+const mix = (c,p,b='bg') => `color-mix(in srgb, ${paint(c)} ${p}%, ${paint(b)})`;
+const id = key => `id="${key}"`;
+const edge = (c,w=1) => `stroke="${paint(c)}" stroke-width="${w}"`;
+const rect = (x,y,w,h,c,attrs='') =>
+  `<rect x="${round(x)}" y="${round(y)}" width="${round(w)}" height="${h}" fill="${paint(c)}" ${attrs}/>`;
+const dot = (x,y,r,c,attrs='') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${paint(c)}" ${attrs}/>`;
+const path = (d,c,w=1,attrs='',fill='none') => `<path d="${d}" fill="${paint(fill)}" ${edge(c,w)} ${attrs}/>`;
+const face = (d,fill,c,w=1.2) => path(d,c,w,'',fill);
+const label = (x,y,text,size=14,weight=600,c='ink',anchor='start',attrs='') =>
+  `<text x="${x}" y="${y}" fill="${paint(c)}" font-size="${size}" font-weight="${weight}" text-anchor="${anchor}" dominant-baseline="central" ${attrs}>${text}</text>`;
+const mid = (x,y,s,size,weight,c,attrs) => label(x,y,s,size,weight,c,'middle',attrs);
+const group = (s,attrs='') => `<g ${attrs}>${s}</g>`;
+const at = (x,y,s,attrs='') => group(s,`transform="translate(${x} ${y})" ${attrs}`);
+const use = (key,x,y,c='hlse',scale=1) =>
+  `<use href="#${key}" color="${paint(c)}" transform="translate(${x} ${y}) scale(${scale})"/>`;
+const mono = 'class="mono"';
+const tip = (x,y,c,rotate=0) => at(x,y,path('M-8 -4L0 0L-8 4L-6 0Z','none',0,`transform="rotate(${rotate})"`,c));
+function set(node,attr,value) {
+  if (typeof node==='string') node=$(node);
+  if (node.getAttribute(attr)!==String(value)) node.setAttribute(attr,value);
+}
+// Wider system fonts must fit between the same ports, vents and lettering on the faceplates.
+const limit = width => ` data-width="${width}"`;
+function fitLabel(node) {
+  const width=Number(node.dataset.width);
+  if (!width) return;
+  node.removeAttribute('textLength');
+  if (node.getComputedTextLength()>width) {
+    set(node,'lengthAdjust','spacingAndGlyphs');
+    set(node,'textLength',width);
+  }
+}
+function put(key,text) {
+  const node=$(key);
+  if (node.textContent===text) return;
+  node.textContent=text;
+  fitLabel(node);
+}
+function fade(key,a) { set(key,'opacity',round(clamp(a))); }
+function move(key,x,y) { set(key,'transform',`translate(${round(x)} ${round(y)})`); }
+function tint(key,c) { set(key,'fill',paint(c)); }
+function status(x,y,ok) {
+  const c=ok?'hlse':'fault';
+  return dot(x,y,8.2,c+'-1',edge(c,1.25))+use(ok?'check':'cross',x,y,c,1.04);
+}
+function plate(w,h,dx,dy,front,top,side,c='state',line=1.2) {
+  return group(face(`M0 0l${dx} -${dy}h${w}l-${dx} ${dy}Z`,top,c,line)+
+    face(`M${w} 0l${dx} -${dy}v${h}l-${dx} ${dy}Z`,side,c,line)+
+    rect(0,0,w,h,front,edge(c,line)),'class="plate"');
+}
+function fastener(x,y) {
+  return dot(x,y,2.6,'bg',edge('base',1))+path(`M${x-1} ${y+1}l2 -2`,'base',.95);
+}
+
+// The same terminal and processor appear on both sides so that the route from the agent is easy to compare.
+function terminal() {
+  const shell=face('M0 4L4 0H57L62 5V39L58 43H4L0 39Z','paper','state',1.5)+
+    path('M1 11H61','state',1.25)+repeat(3,i=>dot(6.5+i*5.5,5.6,1.5,i?'base':'hlse'));
+  return at(21,89,at(11,-10,shell)+shell+
+    path('M9 20l7 6-7 6m11 0h8','hlse',2.25)+rect(33,20,19,2.8,'state-1')+
+    rect(33,25.5,13,2.8,'state-1')+rect(33,31,17,2.8,'state-1'));
+}
+function processor() {
+  const pins=repeat(12,i=>path(`M${-45+7*i} 23l-4 6M${-22+7*i} -13l4 -6`,'hlse',2.2))+
+    repeat(6,i=>path(`M${-31-i*3.8} ${-11+i*5.6}h-7M${53-i*3.8} ${-11+i*5.6}h7`,'hlse',2.15));
+  return pins+
+    at(-52,14,plate(85,10,21,30,'hlse-2','hlse-1',mix('hlse',56),'hlse',1.45))+
+    repeat(12,i=>rect(-48+i*6.57,17.2,4.25,3.6,'hlse'))+
+    at(-35,3,plate(60,8,13,20,mix('hlse',62), 'hlse',mix('hlse',82),'hlse',1.25))+
+    repeat(3,i=>path(`M${-28+i*4} 0l9 -14M${15+i*4} 0l9 -14`,'hlse-2',1.55))+
+    mid(1,-6,'GPU',13.5,740,'bg',mono);
+}
+$('art').innerHTML=group(terminal(),id('terminal'))+group(processor(),id('processor'));
+function topRow(a) {
+  return label(3,25,a?'A.':'B.',17.5,700,'hlse')+
+    label(28,25,a?'Preset tuning knobs':'Unrestricted live patching',17.5,680,'ink','start','class="heading"'+limit(a?173:216))+
+    path(a?'M211 25H312':'M254 25H313','line',1)+
+    label(413,25,a?'Narrow hooks':'In-place edit',13.2,550,'muted','end',limit(91))+
+    use('terminal',0,0)+mid(57,153,'Coding agent',14.1,650,'ink',limit(109));
+}
+function slider(i,y) {
+  return at(0,y,
+    dot(5,0,3.1,'bg',edge('hlse',1.45))+
+    label(17,0,i?'Scheduler policy':'P/D ratio',13.8,620,'ink','start',limit(112))+
+    path('M142 0H222','state-1',5)+
+    repeat(i?4:11,j=>path(`M${142+80*j/(i?3:10)} 7v${i||j%5===0?4:2}`,'base',1))+
+    path('M142 0H222','hlse',4.5,id('track'+i))+
+    group(rect(-5.4,-9,10.8,18,'hlse','rx="2.5" '+edge('bg',1.5))+path('M0 -3.5v7','hlse-2',1.35),id('thumb'+i))+
+    group(status(246,0,true),id('ok'+i)));
+}
+const wires=['M97 105H109C119 105 118 103 128 103H139','M97 105H109C121 105 111 143 128 143H139'];
+function controls() {
+  return mid(272,54,'Tuning API',14,660)+
+    wires.map((d,i)=>path(d,'hlse',1.55)+tip(138,i?143:103,'hlse')+
+      dot(0,0,3.25,'hlse',edge('bg',1)+' '+id('signal'+i))).join('')+
+    dot(109,105,2.7,'hlse')+
+    at(142,83,
+      plate(256,80,15,13,'paper',mix('state',9),mix('state',42))+
+      repeat(2,j=>repeat(8,i=>path(`M${13+175*j+i*7} -3l7 -6`,'base',1.3)))+
+      repeat(2,j=>repeat(5,i=>path(`M260 ${9+i*5+j*40}l7 -6`,'state',1)))+
+      path('M1 40H255','line',1.2)+slider(0,20)+slider(1,60));
+}
+function barrier() {
+  const end=x=>at(x,0,rect(0,0,37,28,'url(#steel)')+
+    rect(0,0,12,28,'state-1',edge('base',.9))+fastener(6,7)+fastener(6,21));
+  return at(3,190,plate(402,28,8,7,'state-1','panel','base','state',1.2)+
+    end(0)+group(end(0),'transform="translate(402 0) scale(-1 1)"')+
+    rect(0,0,402,28,'none',edge('state',1.2))+
+    use('lock',54,14,'state',1.07)+
+    label(70,14.2,'No prebuilt hook · requires offline engineering',13.2,620,'ink','start',limit(288)));
+}
+function rackIcon(i) {
+  if (i===0) return path('M-5 -6h10v12H-5ZM-8 -3h3M-8 0h3M-8 3h3M5 -3h3M5 0h3M5 3h3','state',1.4)+
+    rect(-2.5,-3,5,6,'state');
+  if (i===1) return repeat(9,k=>rect(-7+k%3*5,-7+Math.floor(k/3)*5,3.6,3.6,'state'));
+  return path('M-8 -4l8 -4 8 4-8 4ZM-8 0l8 4 8 -4M-8 4l8 4 8 -4','state',1.5);
+}
+function stack() {
+  const traces=repeat(3,i=>{
+    const y=262+32*i,v=271+9*i;
+    return path(`M95 ${v}H118C133 ${v} 122 ${y} 138 ${y}H151`,'base',1.35)+dot(141,y,2.5,'state');
+  });
+  const levels=['Attention kernel','MoE / GEMM','KV layout'].map((s,i)=>at(150,246+32*i,
+    plate(246,32,17,14,'paper',mix('state',12),mix('state',44))+
+    (i?'':repeat(3,j=>repeat(7,k=>path(`M${13+j*81+k*8} -3l9 -8`,'base',1.35))))+
+    at(20,16,rackIcon(i))+
+    label(40,16.5,s,14,610,'ink','start',limit(119))+
+    repeat(6,j=>rect(168+j*5.8,11,2.8,10,'base'))+
+    path('M213 6v20','line',1.2)+use('lock',229,16.4,'state',.86)+
+    repeat(3,j=>path(`M250 ${13+j*5}l9 -7`,'state',1)))).reverse().join('');
+  return traces+levels+use('processor',60,278,'hlse',.94)+
+    mid(59,326,'Running worker',13.7,630,'ink',limit(112));
+}
+
+// The kernel faceplate changes version independently of the memory tiles below it.
+function worker() {
+  const surface=at(220,133,
+    plate(176,31,17,24,'panel',mix('state',10),mix('state',42))+
+    repeat(4,i=>path(`M180 ${11+i*5}l9 -13`,'state',1))+
+    repeat(4,i=>path(`M${9+i*5} -5l9 -13M${151+i*5} -5l9 -13`,'base',1.1))+
+    rect(0,0,176,31,'hlse-1',edge('hlse',1.35)+' '+id('kernelPlate'))+
+    dot(12,15.5,3.1,'hlse',id('kernelLed'))+
+    label(23,15.5,'Attention kernel',13.6,650,'violet','start',id('kernelLabel')+limit(112))+
+    path('M143 6v19','hlse',1,id('versionRule')+' opacity=".45"')+
+    mid(159.5,15.5,'v1',14.5,710,'violet',mono+' '+id('version')));
+  return mid(314,54,'Running worker',14,660)+surface+
+    use('processor',313,94,'hlse',1.07)+
+    mid(156,81,'Inspect code',13.2,620,'state',id('action'))+
+    path('M100 105H210','state',1.6,id('command'))+
+    group(tip(215,105,'currentColor'),id('commandTip'))+
+    group(face('M-12 0l5 -7h19v7l-5 7h-19Z','currentColor','bg',1.6)+
+      path('M-7 0H7M-4 -3H6','bg',1.1),id('packet'))+
+    mid(156,128,'v1',14,660,'state',mono+' '+id('versions'));
+}
+const tileX=i=>5+i*49;
+const tileCenter=i=>tileX(i)+24.5;
+function bank(i,c='hlse') {
+  const x=tileCenter(i), d=`M${x} 294V317`;
+  const width=39;
+  return path(d,c+'-2',6)+path(d,c,1.3)+dot(x,294,2.7,'bg',edge(c,1.35))+
+    dot(x,317,2.25,c)+at(x-22,324,repeat(3,j=>at(0,10-j*5,
+    plate(width,5,7,7,c+'-2',c+'-1',mix(c,65),c,1)+
+    (j===2?repeat(6,k=>path(`M${4+k*5.8} -2l3 -3`,c,2.6,'opacity=".72"')):''))));
+}
+function tile(i,bad=false) {
+  const c=bad?'fault':'hlse';
+  const cells=bad?
+    repeat(6,k=>path(`M${5+k*7.4} -3l10 -15`,'fault',2.5,'opacity=".78"')):
+    group(repeat(32,k=>rect(4+(k%8)*5.35,2.6+Math.floor(k/8)*4.35,4.1,3.1,'hlse','opacity=".81"')),
+      'transform="translate(14 -21) skewX(-33.69)"');
+  return at(tileX(i),263,group(
+    face('M0 0l14 -21h49L49 0Z',c+'-1',c,1.15)+cells+
+    (i===7?face('M49 0l14 -21v30L49 30Z',mix('hlse',62),c):'')+
+    rect(0,0,49,30,c,edge(c,1.15))+
+    (i?path('M0 0v30','bg',1.15,'opacity=".8"'):'')+
+    mid(bad?14:24.5,15.5,i+1,15,670,'bg',mono)+
+    (bad?use('cross',33,15.2,'bg',1.45):''),'class="plate"'));
+}
+function memory() {
+  const buses=repeat(8,i=>i===4?group('',id('bank5')):bank(i));
+  const burst=[-82,-56,-30,38,62,85].map(a=>
+    path('M0 -10v-11','fault',2.3,`transform="rotate(${a})"`)).join('');
+  return label(5,196,'Live KV cache',15.2,680)+
+    label(5,218,'All 8 blocks are intact',13,530,'muted','start',id('blockState'))+
+    buses+repeat(8,i=>i===4?group('',id('block5')):tile(i))+
+    dot(tileCenter(4),317,3.6,'hlse',edge('bg',1.2)+' '+id('busPulse'))+
+    group(burst,id('impact'))+
+    path('M0 0','none',2.2,id('access'))+
+    group('',id('accessTip'))+
+    dot(0,0,4.5,'hlse',edge('bg',1.4)+' '+id('accessPulse'))+
+    label(292,198,'Decode step 1',13.4,650,'hlse','start',id('operation')+limit(120))+
+    label(292,218,'reads block 5',12.8,550,'muted','start',id('operationDetail'));
+}
+const tokenCount=18;
+function output(key) {
+  return path('M3 355H413','hair',1.2)+
+    label(3,376,'Output tokens',14,650,'ink','start',limit(102))+
+    path('M114 376H326','line',1.6)+
+    group(repeat(tokenCount,i=>{
+      const h=[14,17,11][i%3];
+      return rect(-3.6,-h/2,7.2,h,'hlse','rx="1.1"');
+    }),id(key+'tokens'))+
+    group(tip(330,376,'currentColor'),id(key+'tip'))+
+    group(status(349,376,true),id(key+'mark'))+
+    label(363,376,'Valid',13.2,650,'hlse','start',id(key+'result')+limit(50));
+}
+$('knobs').innerHTML=topRow(true)+controls()+barrier()+stack()+output('a');
+$('patch').innerHTML=topRow(false)+worker()+memory()+output('b');
+
+// The write changes cached data once. Restoring v1 later changes only the code.
+const edit=5.4, installed=6.5, write=7.12, hit=7.96, rollback=12, restored=13.1;
+const limits=[0,edit,rollback,18.4];
+const stops=[3.88,9.98,16.44];
+const steps=[...$('steps').children];
+// The captions occupy a single grid cell so the embedded figure keeps a constant height during playback.
+const captions=[
+  'Both workers serve live requests. In A, <strong>preset hooks</strong> let the agent adjust the prefill‑to‑decode ratio and scheduler policy. The attention kernel stays locked.',
+  'The tuning API in A blocks kernel edits. In B, the agent installs <b class="edit">kernel v2</b> directly in the running worker. A faulty write corrupts <b class="bad">block 5</b> of the live KV cache.',
+  'Rolling back to <strong>kernel v1</strong> leaves <b class="bad">block 5</b> corrupted. Each decode step reads that block, so the worker keeps streaming <b class="bad">incorrect tokens</b>.'
+].map(text=>{
+  const node=document.createElement('span');
+  node.innerHTML=text;
+  node.setAttribute('aria-hidden','true');
+  $('caption').append(node);
+  return node;
+});
+function along(d) {
+  const p=document.createElementNS($('diagram').namespaceURI,'path');
+  p.setAttribute('d',d);
+  const length=p.getTotalLength();
+  return u=>p.getPointAtLength(clamp(u)*length);
+}
+const taps=wires.map(along);
+const access='M287 167C287 200 232.5 202 232.5 240';
+const onAccess=along(access);
+set('access','d',access);
+function tune(t) {
+  for(let i=0;i<2;i++){
+    const start=.38+1.7*i;
+    const u=part(t,start,start+.57);
+    const p=part(t,start+.57,start+1.48);
+    const pos=taps[i](u);
+    move('signal'+i,pos.x,pos.y);
+    fade('signal'+i,Math.min(1,u*6,(1-u)*6));
+    const x=142+80*(i?1-smooth(p)*2/3:.3+.4*smooth(p));
+    set('track'+i,'d',`M142 0H${round(x)}`);
+    move('thumb'+i,x,0);
+    fade('ok'+i,.25+.75*smooth(part(p,.75,1)));
+  }
+}
+function patchKernel(t) {
+  const before=t<edit, back=t>=rollback;
+  const changed=t>=installed && t<restored;
+  const c=before?'state':back?'hlse':'change';
+  const ink=before?'state':back?'hlse':'gold';
+  put('action',before?'Inspect code':back?'Code rollback':'Live patch');
+  put('versions',before?'v1':back?'v2 → v1':'v1 → v2');
+  for(const node of ['action','versions']) tint(node,ink);
+  set('command','stroke',paint(c));
+  set('command','stroke-dasharray',before?'4 4':'none');
+  for(const node of ['commandTip','packet']) set(node,'color',paint(c));
+  const u=part(t,back?rollback:edit,back?restored:installed);
+  fade('packet',Math.min(1,7*u,7*(1-u)));
+  move('packet',101+109*smooth(u),105);
+  const k=changed?'change':'hlse';
+  const text=changed?'gold':'violet';
+  set('kernelPlate','stroke',paint(k));
+  tint('kernelPlate',k+'-1');
+  tint('kernelLabel',text);
+  set('versionRule','stroke',paint(k));
+  tint('kernelLed',k);
+  tint('version',text);
+  put('version',changed?'v2':'v1');
+}
+let damaged;
+function drawCache(t) {
+  const bad=t>=hit;
+  const writing=t>=write && t<restored;
+  const mode=t<write?'hlse':'fault';
+  if (damaged!==bad) {
+    damaged=bad;
+    $('block5').innerHTML=tile(4,bad);
+    $('bank5').innerHTML=bank(4,bad?'fault':'hlse');
+    put('blockState',bad?'Block 5 is corrupt':'All 8 blocks are intact');
+    tint('blockState',bad?'fault':'muted');
+    set('blockState','font-weight',bad?650:530);
+  }
+  const pulse=part(t,hit,hit+.53);
+  const burst=round(.48+.76*smooth(pulse));
+  set('impact','transform',`translate(232.5 242) scale(${burst})`);
+  fade('impact',t>=hit?1-pulse:0);
+  set('access','stroke',paint(mode));
+  const tipKey=writing?'write':bad?'badRead':'read';
+  if($('accessTip').dataset.mode!==tipKey){
+    $('accessTip').dataset.mode=tipKey;
+    $('accessTip').innerHTML=writing?tip(232.5,241,mode,90):tip(287,166,mode,-90);
+  }
+  // Only one faulty write reaches the cache. Subsequent pulses travel from block 5 into the worker.
+  const period=.94;
+  const cycle=(t>=restored?t-restored:t+.32)/period;
+  const bus=writing?part(t,hit,hit+.23):part(cycle%1,0,.17);
+  set('busPulse','cy',round(writing?294+23*bus:317-23*bus));
+  tint('busPulse',mode);
+  fade('busPulse',Math.min(1,6*bus,6*(1-bus)));
+  const phase=writing?part(t,write,hit):part(cycle%1,.17,1);
+  const pos=onAccess(writing?phase:1-phase);
+  move('accessPulse',pos.x,pos.y);
+  tint('accessPulse',mode);
+  fade('accessPulse',Math.min(1,9*phase,9*(1-phase)));
+  const step=1+Math.floor(cycle)+(t>=restored?Math.floor((restored+.32)/period):0);
+  put('operation',writing?'Faulty write':step<1000?'Decode step '+step:'Each decode step');
+  put('operationDetail',writing?'v2 → block 5':'reads block 5');
+  tint('operation',mode);
+  tint('operationDetail',bad?'fault':'state');
+}
+const firstError=hit+.36;
+const tokensA=Array.from($('atokens').children);
+const tokensB=Array.from($('btokens').children);
+let corruptStream;
+function streams(t) {
+  const bad=t>=firstError;
+  if (corruptStream!==bad) {
+    corruptStream=bad;
+    set('atip','color',paint('hlse'));
+    set('btip','color',paint(bad?'fault':'hlse'));
+    $('bmark').innerHTML=status(349,376,!bad);
+    tint('bresult',bad?'fault':'hlse');
+    put('bresult',bad?'Corrupt':'Valid');
+  }
+  for(let i=0;i<tokenCount;i++){
+    const u=((t/2.16+i/tokenCount+.023)%1);
+    const x=114+203*u;
+    const a=Math.min(1,u*12,(1-u)*12);
+    move(tokensA[i],x,376);
+    move(tokensB[i],x,376);
+    fade(tokensA[i],a);
+    fade(tokensB[i],a);
+    // A token retains the color of the data the worker read when it generated that token.
+    tint(tokensB[i],t-u*2.16>=firstError?'fault':'hlse');
+  }
+}
+let active=-1;
+function paintTime(t) {
+  tune(t);
+  patchKernel(t);
+  drawCache(t);
+  streams(t);
+  const i=t<edit?0:t<rollback?1:2;
+  if(active!==i) {
+    if (active>=0) set(captions[active],'aria-hidden','true');
+    set(captions[i],'aria-hidden','false');
+    active=i;
+    steps.forEach((b,n)=>set(b,'aria-current',n===i?'step':'false'));
+    set('seek','aria-valuetext',steps[i].textContent);
+  }
+  const position=(i+part(t,limits[i],limits[i+1]))/3;
+  $('seek').value=Math.round(position*3000);
+  $('played').style.transform=`scaleX(${position})`;
+  $('handle').style.left=position*100+'%';
+}
+
+function layout() {
+  set('diagram','viewBox',phone.matches?'0 0 424 800':'0 0 876 396');
+  set('knobs','transform',phone.matches?'translate(4 0)':'translate(0 0)');
+  set('patch','transform',phone.matches?'translate(4 404)':'translate(460 0)');
+  set('divider','d',phone.matches?'M4 400H420':'M438 13V389');
+}
+function reportHeight() {
+  const height=Math.ceil(document.body.getBoundingClientRect().height);
+  if (height) window.parent.postMessage({type:'live-figure',height},'*');
+}
+const preset=Number(params.get('step'))-1;
+const hasStep=Number.isInteger(preset) && preset>=0 && preset<3;
+const timed=params.has('t') && Number.isFinite(Number(params.get('t')));
+let running=!(still||reduced.matches||timed||hasStep);
+let time=timed?clamp(Number(params.get('t'))/limits[3])*limits[3]:hasStep?stops[preset]:running?0:stops[2];
+let visible=false, frame=0, last=0;
+function sync() {
+  const text=running?'Pause':'Play';
+  $('play').querySelector('span').textContent=text;
+  set('play','aria-label',text+' the animation');
+  set('symbol','d',running?'M3 2h3.5v12H3zM9.5 2H13v12H9.5z':'M3 1.5L14 8 3 14.5z');
+  const run=visible&&running&&!document.hidden;
+  if (run&&!frame) {last=performance.now();frame=requestAnimationFrame(tick);}
+  if (!run&&frame) {cancelAnimationFrame(frame);frame=0;}
+}
+function tick(now) {
+  // At the end of the timeline, reads and output continue until the reader pauses or replays the example.
+  time+=Math.min(.1,Math.max(0,(now-last)/1000));
+  last=now;
+  paintTime(time);
+  frame=requestAnimationFrame(tick);
+}
+function go(t,play=false) {
+  time=t;
+  running=play;
+  paintTime(time);
+  sync();
+}
+$('controls').hidden=still;
+$('play').onclick=()=>{running=!running;sync();};
+$('replay').onclick=()=>go(0,true);
+steps.forEach((button,i)=>{
+  button.onclick=()=>go(stops[i]);
+  button.onkeydown=e=>{
+    const index={ArrowLeft:(i+2)%3,ArrowRight:(i+1)%3,Home:0,End:2}[e.key];
+    if(index===undefined)return;
+    e.preventDefault();
+    steps[index].focus();
+    go(stops[index]);
+  };
+});
+$('seek').oninput=e=>{
+  const value=e.target.valueAsNumber/1000;
+  const i=Math.min(2,Math.floor(value));
+  go(limits[i]+(limits[i+1]-limits[i])*(value-i));
+};
+$('seek').onkeydown=e=>{
+  const step={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1}[e.key];
+  if(!step)return;
+  e.preventDefault();
+  go(Math.max(0,Math.min(limits[3],time+step*(e.shiftKey?1:.15))));
+};
+phone.addEventListener('change',layout);
+reduced.addEventListener('change',()=>{if(reduced.matches)go(stops[2]);});
+document.addEventListener('visibilitychange',sync);
+layout();
+$('diagram').querySelectorAll('text[data-width]').forEach(fitLabel);
+go(time,running);
+reportHeight();
+new ResizeObserver(reportHeight).observe(document.body);
+new IntersectionObserver(entries=>{
+  const e=entries[entries.length-1];
+  visible=e.isIntersecting&&e.intersectionRect.height>=.2*Math.min(innerHeight,e.boundingClientRect.height);
+  sync();
+},{threshold:[0,.05,.1,.15,.2,.3,.5]}).observe($('figure'));
+})();
+</script>
+</body>
+</html>

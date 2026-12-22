@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="500" data-theme="dark" data-style="figure" viewBox="0 0 720 500" role="group" aria-label="Quadrant chart. Horizontal: how a change reaches users, from restart to apply to live with no restart. Vertical: what the agent can change, from preset knobs to any layer." class="plot-idle"><style><![CDATA[
+/* HLSE quadrant figure. Only HLSE lets agents change the full stack while serving.
+   Violet = HLSE and the target quadrant; gray = other systems and context;
+   green = live tokens (still serving). */
+
+/* HLSE blog figures: the one color code. Paste this block verbatim at the top of every
+   figure's css (export.py embeds only <name>.css, so it cannot be @imported).
+   Meaning, same in every figure:
+     green  --keep   durable state that survives any code change (weights, committed KV, daemon, request log)
+     violet --hlse   HLSE's replaceable engine; in charts, HLSE itself
+     amber  --change a change in flight (agent edit, candidate, version on trial)
+     red    --fault  a fault and the boundary that stops it
+     gray   --base   baselines, other systems, restarts, context
+   Encodings, not hues: solid fill = committed or read-only; dashed outline = writable,
+   temporary, or contents not trusted; diagonal hatch = no access. Blue is retired. */
+:root {
+  --bg: #ffffff; --ink: #1c1e24; --muted: #646a75; --faint: #9aa0aa; --line: #c8ccd4;
+  --panel: #f7f8fa; --on: #ffffff;
+  --keep: #23785a;   --keep-1: #e7f3ed;   --keep-2: #b9dfcc;
+  --hlse: #5b45c9;   --hlse-1: #eeebfb;   --hlse-2: #d4ccf6;
+  --change: #a86c06; --change-1: #fdf3dc; --change-2: #f3d79a;
+  --fault: #c93426;  --fault-1: #fbe6e3;  --fault-2: #f2b8b0;
+  --base: #8a909b;   --base-1: #f0f1f3;   --base-2: #d9dce2;
+}
+:root[data-theme="dark"] {
+  --bg: #1d1e20; --ink: #e6e7ea; --muted: #9a9fa8; --faint: #6f747d; --line: #474b54;
+  --panel: #24262a; --on: #1d1e20;
+  --keep: #5cc79d;   --keep-1: #16302a;   --keep-2: #24574a;
+  --hlse: #a594ff;   --hlse-1: #272345;   --hlse-2: #3d3670;
+  --change: #e9b44c; --change-1: #3a2e12; --change-2: #5e4a1c;
+  --fault: #ff7a6b;  --fault-1: #3d1b18;  --fault-2: #6a2b25;
+  --base: #8a909b;   --base-1: #2a2c30;   --base-2: #3a3d43;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #1d1e20; --ink: #e6e7ea; --muted: #9a9fa8; --faint: #6f747d; --line: #474b54;
+    --panel: #24262a; --on: #1d1e20;
+    --keep: #5cc79d;   --keep-1: #16302a;   --keep-2: #24574a;
+    --hlse: #a594ff;   --hlse-1: #272345;   --hlse-2: #3d3670;
+    --change: #e9b44c; --change-1: #3a2e12; --change-2: #5e4a1c;
+    --fault: #ff7a6b;  --fault-1: #3d1b18;  --fault-2: #6a2b25;
+    --base: #8a909b;   --base-1: #2a2c30;   --base-2: #3a3d43;
+  }
+}
+
+* { box-sizing: border-box; }
+html { background: var(--bg); }
+body {
+  margin: 0; color: var(--ink);
+  font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+.quad { max-width: 720px; margin: 0 auto; padding: 4px 0 8px; }
+.wrap { position: relative; }
+.wrap svg { display: block; width: 100%; height: auto; }
+
+/* ---------- drawing ---------- */
+svg text { font-family: inherit; fill: var(--ink); }
+.cell-0 { fill: transparent; }
+.cell-1 { fill: var(--base-1); }
+.cell-2 { fill: var(--hlse-1); }
+.axis { fill: none; stroke: var(--ink); stroke-width: 1.5; }
+.axis-head { fill: var(--ink); }
+.mid { stroke: var(--line); stroke-width: 1; stroke-dasharray: 3 5; }
+
+.t-end { font-size: 15px; font-weight: 600; }
+.t-sub { font-size: 12px; fill: var(--muted); }
+.t-axis { font-size: 12.5px; fill: var(--muted); text-anchor: middle; }
+.t-quad { font-size: 12.5px; fill: var(--muted); }
+.t-quad.is-goal { fill: var(--hlse); font-weight: 600; }
+.end-anchor { text-anchor: end; }
+
+/* axis ends light up when the hovered point sits on that side */
+.end { opacity: .55; transition: opacity .2s; }
+.end.on, .plot-idle .end { opacity: 1; }
+.end.on .t-end { fill: var(--hlse); }
+
+/* icons */
+.ic-bar { fill: none; stroke: var(--muted); stroke-width: 1.2; }
+.ic-bar.full { fill: var(--base); stroke: var(--base); }
+.ic-tok { fill: var(--keep); }
+.ic-tok.stopped { fill: var(--base); opacity: .6; }
+.ic-pause { fill: var(--ink); }
+.ic-pipe { fill: none; stroke: var(--line); stroke-width: 1.2; }
+.ic-flow.go { animation: flow 0.9s linear 6; }
+@keyframes flow { to { transform: translateX(9px); } }
+
+/* the shift arrow and the guides */
+.shift { fill: none; stroke: var(--hlse); stroke-width: 2; stroke-dasharray: 5 5; opacity: .55; transition: opacity .2s; }
+.shift.strong { opacity: 1; stroke-dasharray: none; }
+.shift-head { fill: var(--hlse); opacity: .55; transition: opacity .2s; }
+.shift-head.strong { opacity: 1; }
+.guide { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 2 4; opacity: 0; transition: opacity .15s; }
+.guide.on { opacity: .5; }
+
+/* points */
+.pt { cursor: pointer; outline: none; }
+.pt .hit { fill: transparent; }
+.pt .dot { fill: var(--bg); stroke: var(--base); stroke-width: 1.6; transition: r .15s, fill .15s, stroke .15s; }
+.pt .ring { fill: none; stroke: var(--hlse); stroke-width: 1.5; opacity: 0; }
+.pt .name { font-size: 12.5px; transition: fill .15s; }
+.pt.is-old .dot { stroke-dasharray: 2.5 2.5; }
+.pt.is-goal .dot { fill: var(--hlse); stroke: var(--hlse); }
+.pt.is-goal .name { font-size: 15px; font-weight: 600; fill: var(--hlse); }
+.pt.is-goal .ring { stroke-width: 2; transform-box: fill-box; transform-origin: center; }
+.pt.is-goal.lit .ring { opacity: .45; }
+.pt.is-goal.lit.go .ring { animation: halo 1.1s ease-out 1; }
+@keyframes halo { from { transform: scale(.4); opacity: 0; } 60% { transform: scale(1.4); opacity: .7; } to { transform: scale(1); opacity: .45; } }
+/* HLSE before it lights up: a dashed violet outline, not yet filled */
+.pt.is-goal:not(.lit) .dot { fill: var(--bg); stroke-dasharray: 3 3; }
+.pt.is-goal:not(.lit) .name { fill: var(--muted); }
+.pt.is-goal .dot, .pt.is-goal .name { transition: fill .5s, stroke .5s; }
+.pt.on .dot, .pt:focus-visible .dot { fill: var(--base); }
+.pt.is-goal.on .dot, .pt.is-goal:focus-visible .dot { fill: var(--hlse); }
+.pt.on .name { font-weight: 600; }
+.pt:focus-visible .hit { stroke: var(--hlse); stroke-width: 2; }
+.plot-busy .pt:not(.on):not(.is-goal) { opacity: .4; }
+.pt { transition: opacity .2s; }
+
+/* ---------- detail panel: fixed height, so the figure never jumps ---------- */
+.panel { min-height: 104px; margin: 8px 4px 0; padding-top: 10px; border-top: 1px solid var(--line); }
+.hint { margin: 0; font-size: 13.5px; color: var(--muted); }
+.tip { display: grid; grid-template-columns: 150px 178px 1fr; gap: 4px 20px; font-size: 13.5px; line-height: 1.4; }
+.tip[hidden], .hint[hidden] { display: none; }
+.tip h3 { margin: 0; font-size: 16px; font-weight: 600; }
+.tip .src { margin: 1px 0 0; font-size: 12.5px; color: var(--muted); }
+.tip dl { margin: 2px 0 0; display: grid; grid-template-columns: 1fr; align-content: start; }
+.tip dt { color: var(--muted); font-size: 12.5px; }
+.tip dd { margin: 0 0 5px; font-weight: 600; }
+.tip p { margin: 2px 0 0; }
+.tip .gap { margin-top: 5px; }
+.tip a { color: var(--hlse); text-decoration: underline; text-underline-offset: 2px; word-break: break-all; }
+.tip .gap b { color: var(--hlse); font-weight: 600; }
+@media (max-width: 560px) {
+  .tip { grid-template-columns: 1fr 1fr; }
+  .tip > div:last-child { grid-column: 1 / -1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ic-flow, .pt.is-goal .ring { animation: none !important; }
+  * { transition-duration: .01s !important; }
+}
+
+/* ---------- entrance animation: one stage at a time ---------- */
+.stage { transition: opacity .6s ease; }
+.stage.pending { opacity: 0; }
+.replay { display: block; margin: 6px 4px 0 auto; font: inherit; font-size: 12.5px; color: var(--muted);
+  background: none; border: 1px solid var(--line); border-radius: 4px; padding: 2px 10px; cursor: pointer; }
+.replay:hover { color: var(--ink); border-color: var(--muted); }
+
+
+svg { font-family: var(--font, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif);
+      background: var(--bg); }
+* { animation: none !important; transition: none !important; }
+]]></style><rect class="cell-0 stage" x="168" y="220" width="266" height="190"></rect><rect class="cell-1 stage" x="168" y="30" width="266" height="190"></rect><rect class="cell-1 stage" x="434" y="220" width="266" height="190"></rect><rect class="cell-2 stage" x="434" y="30" width="266" height="190"></rect><line class="mid stage" x1="434" y1="30" x2="434" y2="410"></line><line class="mid stage" x1="168" y1="220" x2="700" y2="220"></line><text class="t-quad stage" x="180" y="52" data-orig="Changes any layer, but must restart">Changes any layer, but must restart</text><text class="t-quad is-goal end-anchor stage" x="688" y="52" data-orig="Changes any layer, live">Changes any layer, live</text><text class="t-quad stage" x="180" y="398" data-orig="Tuned by hand, then restart">Tuned by hand, then restart</text><text class="t-quad end-anchor stage" x="688" y="398" data-orig="Live, but only preset knobs">Live, but only preset knobs</text><path class="axis stage" d="M168 22 V410 H708"></path><path class="axis-head stage" d="M168 12 l-5 11 h10 z"></path><path class="axis-head stage" d="M718 410 l-11 -5 v10 z"></path><text class="t-axis stage" transform="translate(154 220) rotate(-90)" data-orig="What the agent can change">What the agent can change</text><text class="t-axis stage" x="434" y="436" data-orig="How a change reaches users">How a change reaches users</text><g class="end stage"><rect class="ic-bar full" x="12" y="32" width="28" height="5.5" rx="1.5"></rect><rect class="ic-bar full" x="12" y="40" width="28" height="5.5" rx="1.5"></rect><rect class="ic-bar full" x="12" y="48" width="28" height="5.5" rx="1.5"></rect><rect class="ic-bar full" x="12" y="56" width="28" height="5.5" rx="1.5"></rect><text class="t-end" x="48" y="51" data-orig="Any layer">Any layer</text><text class="t-sub" x="12" y="82" data-orig="scheduler, memory,">scheduler, memory,</text><text class="t-sub" x="12" y="97" data-orig="kernels, model">kernels, model</text></g><g class="end stage"><rect class="ic-bar" x="12" y="332" width="28" height="5.5" rx="1.5"></rect><rect class="ic-bar full" x="12" y="340" width="28" height="5.5" rx="1.5"></rect><rect class="ic-bar" x="12" y="348" width="28" height="5.5" rx="1.5"></rect><rect class="ic-bar" x="12" y="356" width="28" height="5.5" rx="1.5"></rect><text class="t-end" x="48" y="351" data-orig="Preset knobs">Preset knobs</text><text class="t-sub" x="12" y="382" data-orig="one layer, or a fixed">one layer, or a fixed</text><text class="t-sub" x="12" y="397" data-orig="set of knobs">set of knobs</text></g><g class="end stage"><rect class="ic-pipe" x="168" y="424" width="46" height="16" rx="8"></rect><circle class="ic-tok stopped" cx="177" cy="432" r="2.6"></circle><circle class="ic-tok stopped" cx="205" cy="432" r="2.6"></circle><rect class="ic-pause" x="187" y="427.5" width="3" height="9" rx="0.8"></rect><rect class="ic-pause" x="192.5" y="427.5" width="3" height="9" rx="0.8"></rect><text class="t-end" x="222" y="437" data-orig="Restart to apply">Restart to apply</text><text class="t-sub" x="168" y="460" data-orig="tested offline, then">tested offline, then</text><text class="t-sub" x="168" y="475" data-orig="the server restarts">the server restarts</text></g><g class="end stage"><rect class="ic-pipe" x="654" y="424" width="46" height="16" rx="8"></rect><clipPath id="clip-live"><rect x="657" y="424" width="40" height="16"></rect></clipPath><g clip-path="url(#clip-live)"><g class="ic-flow"><circle class="ic-tok" cx="652.5" cy="432" r="2.6"></circle><circle class="ic-tok" cx="661.5" cy="432" r="2.6"></circle><circle class="ic-tok" cx="670.5" cy="432" r="2.6"></circle><circle class="ic-tok" cx="679.5" cy="432" r="2.6"></circle><circle class="ic-tok" cx="688.5" cy="432" r="2.6"></circle><circle class="ic-tok" cx="697.5" cy="432" r="2.6"></circle></g></g><text class="t-end end-anchor" x="646" y="437" data-orig="Live, no restart">Live, no restart</text><text class="t-sub end-anchor" x="700" y="460" data-orig="applied on live traffic;">applied on live traffic;</text><text class="t-sub end-anchor" x="700" y="475" data-orig="no restart, no dropped request">no restart, no dropped request</text></g><line class="guide"></line><line class="guide"></line><path class="shift" d="M269.12212506580215 330.3910726769281 L601.6906440839798 99.7276071053142"></path><path class="shift-head" d="M610.7293652935047 93.4585147550226 L604.8251902591256 104.24696771007666 L598.556097908834 95.20824650055175 Z"></path><g class="pt is-old stage" tabindex="0" role="button" aria-label="Traditional engines. People change the code or a config, then restart the server to try it."><circle class="hit" cx="258.44" cy="337.8" r="17"></circle><circle class="ring" cx="258.44" cy="337.8" r="8"></circle><circle class="dot" cx="258.44" cy="337.8" r="5.5"></circle><text class="name" x="269.44" y="342.3" data-orig="Traditional">Traditional</text></g><g class="pt stage" tabindex="0" role="button" aria-label="RSInfer. Agents may rework the whole engine, in a loop outside production. Each result needs a restart to reach users."><circle class="hit" cx="410.06" cy="98.40000000000003" r="17"></circle><circle class="ring" cx="410.06" cy="98.40000000000003" r="8"></circle><circle class="dot" cx="410.06" cy="98.40000000000003" r="5.5"></circle><text class="name" x="399.06" y="102.90000000000003" text-anchor="end" data-orig="RSInfer">RSInfer</text></g><g class="pt stage" tabindex="0" role="button" aria-label="SEIS. Agents build and tune an engine away from production traffic; deploying a result means a restart."><circle class="hit" cx="359.52" cy="151.59999999999997" r="17"></circle><circle class="ring" cx="359.52" cy="151.59999999999997" r="8"></circle><circle class="dot" cx="359.52" cy="151.59999999999997" r="5.5"></circle><text class="name" x="370.52" y="156.09999999999997" data-orig="SEIS">SEIS</text></g><g class="pt stage" tabindex="0" role="button" aria-label="InferenceForge. Agents build and tune an engine away from production traffic; deploying a result means a restart."><circle class="hit" cx="231.84" cy="174.4" r="17"></circle><circle class="ring" cx="231.84" cy="174.4" r="8"></circle><circle class="dot" cx="231.84" cy="174.4" r="5.5"></circle><text class="name" x="242.84" y="178.9" data-orig="InferenceForge">InferenceForge</text></g><g class="pt stage" tabindex="0" role="button" aria-label="Together Compiler (TKCC). Changes reach a live service, within a fixed part of the stack."><circle class="hit" cx="503.16" cy="254.20000000000002" r="17"></circle><circle class="ring" cx="503.16" cy="254.20000000000002" r="8"></circle><circle class="dot" cx="503.16" cy="254.20000000000002" r="5.5"></circle><text class="name" x="514.1600000000001" y="258.70000000000005" data-orig="Together Compiler">Together Compiler</text></g><g class="pt stage" tabindex="0" role="button" aria-label="Evolving Infra. Changes reach a live service, within a fixed part of the stack."><circle class="hit" cx="609.56" cy="292.2" r="17"></circle><circle class="ring" cx="609.56" cy="292.2" r="8"></circle><circle class="dot" cx="609.56" cy="292.2" r="5.5"></circle><text class="name" x="598.56" y="296.7" text-anchor="end" data-orig="Evolving Infra">Evolving Infra</text></g><g class="pt stage" tabindex="0" role="button" aria-label="Autopoiesis. Agents adapt a live engine to changing workloads, within set limits."><circle class="hit" cx="535.0799999999999" cy="330.2" r="17"></circle><circle class="ring" cx="535.0799999999999" cy="330.2" r="8"></circle><circle class="dot" cx="535.0799999999999" cy="330.2" r="5.5"></circle><text class="name" x="546.0799999999999" y="334.7" data-orig="Autopoiesis">Autopoiesis</text></g><g class="pt stage" tabindex="0" role="button" aria-label="Herschel. Continuously tunes production inference from on-demand profiles."><circle class="hit" cx="630.8399999999999" cy="364.4" r="17"></circle><circle class="ring" cx="630.8399999999999" cy="364.4" r="8"></circle><circle class="dot" cx="630.8399999999999" cy="364.4" r="5.5"></circle><text class="name" x="619.8399999999999" y="368.9" text-anchor="end" data-orig="Herschel">Herschel</text></g><g class="pt is-goal lit stage" tabindex="0" role="button" aria-label="HLSE. Any layer is open to the agent, and every change lands on live traffic with zero downtime. In the self-hosted run: 219 hot-updates, 0 restarts."><circle class="hit" cx="625.52" cy="83.19999999999999" r="17"></circle><circle class="ring" cx="625.52" cy="83.19999999999999" r="14"></circle><circle class="dot" cx="625.52" cy="83.19999999999999" r="8"></circle><text class="name" x="646.52" y="88.69999999999999" data-orig="HLSE">HLSE</text></g></svg>

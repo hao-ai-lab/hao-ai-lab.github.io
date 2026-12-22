@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HLSE — Live Topology &amp; Autonomous Tuning</title>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var t = q.get('theme');
+  if (t === 'dark' || t === 'light') {
+    document.documentElement.setAttribute('data-theme', t);
+  }
+  if (q.get('static') === '1') {
+    document.documentElement.setAttribute('data-static', '1');
+  }
+})();
+</script>
+<link rel="stylesheet" href="live-tuning.css?v=4">
+</head>
+<body>
+<div class="lt-root" id="lt-root">
+  <!-- Top Tab Switcher -->
+  <div class="lt-topbar">
+    <div class="lt-tabs" role="tablist" aria-label="Live tuning views">
+      <button class="lt-tab is-active" id="tab-btn-updates" role="tab" aria-selected="true" aria-controls="panel-updates" data-tab="updates" type="button">
+        <span class="lt-tab-dot lt-dot-hlse" aria-hidden="true"></span>
+        <span>24 Live Updates · 8× GB200</span>
+      </button>
+      <button class="lt-tab" id="tab-btn-auto" role="tab" aria-selected="false" aria-controls="panel-auto" data-tab="auto" type="button">
+        <span class="lt-tab-dot lt-dot-keep" aria-hidden="true"></span>
+        <span>Autonomous Live Tuning · W1 / W2 / W3 (16× GB200)</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- TAB 1: 24 Live Updates -->
+  <section class="lt-panel is-active" id="panel-updates" role="tabpanel" aria-labelledby="tab-btn-updates">
+    <header class="lt-header">
+      <div class="lt-title-block">
+        <h2 class="lt-title">Live topology &amp; kernel updates under continuous traffic</h2>
+        <p class="lt-subtitle">Qwen3.6-35B-A3B · 2 hosts × 4 GB200 · 64 concurrent decode requests · 0 client errors</p>
+      </div>
+      <div class="lt-kpi-block" aria-live="polite">
+        <div class="lt-kpi-value-row">
+          <span class="lt-kpi-num" id="kpi-tps">—</span>
+          <span class="lt-kpi-unit">tok/s</span>
+        </div>
+        <div class="lt-kpi-meta">
+          <span class="lt-groups" id="gpu-groups" role="img"></span>
+          <span class="lt-layout-pill" id="kpi-layout">TP8</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Chart Legend Row -->
+    <div class="lt-legend-row">
+      <span class="lt-legend-item"><span class="lt-swatch lt-swatch-curve"></span>Aggregate decode throughput (3 s mean)</span>
+      <span class="lt-legend-item"><span class="lt-swatch lt-swatch-pd"></span>Split P/D stage</span>
+      <span class="lt-legend-item"><span class="lt-diamond-icon is-done"></span>Completed update</span>
+      <span class="lt-legend-item"><span class="lt-diamond-icon is-active"></span>Selected update</span>
+    </div>
+
+    <!-- Interactive SVG Timeline -->
+    <div class="lt-chart-wrap" id="chart-wrap">
+      <svg class="lt-chart-svg" id="chart-svg" viewBox="0 0 960 328" role="img" aria-label="Aggregate decode throughput across 24 live topology and kernel updates over 22.5 minutes">
+        <defs>
+          <linearGradient id="lt-area-grad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" class="lt-grad-top"/>
+            <stop offset="100%" class="lt-grad-bot"/>
+          </linearGradient>
+          <clipPath id="lt-reveal-clip">
+            <rect id="lt-reveal-rect" x="58" y="40" width="884" height="248"/>
+          </clipPath>
+        </defs>
+        <g id="g-stages"></g>
+        <g id="g-grid"></g>
+        <g id="g-pd-bands"></g>
+        <g id="g-ghost-curve"></g>
+        <g id="g-active-curve" clip-path="url(#lt-reveal-clip)"></g>
+        <g id="g-selected-guide"></g>
+        <g id="g-markers"></g>
+        <g id="g-playhead"></g>
+        <g id="g-hover" class="is-hidden"></g>
+        <rect id="chart-hit" x="58" y="34" width="884" height="256" fill="transparent" class="lt-hit-rect"/>
+      </svg>
+      <div class="lt-tooltip is-hidden" id="chart-tooltip" role="status" aria-live="off"></div>
+    </div>
+
+    <!-- Step-through Update Banner -->
+    <div class="lt-stepper">
+      <button class="lt-step-btn" id="btn-prev" type="button" aria-label="Previous update" title="Previous update (←)">◀</button>
+      <div class="lt-step-body" id="step-body">
+        <div class="lt-step-main">
+          <span class="lt-step-badge" id="step-badge">Update 14 / 24</span>
+          <span class="lt-step-label" id="step-label">4×TP2 · 1P 3D</span>
+          <span class="lt-step-metrics" id="step-metrics">0.87 s · P99 gap 29.5 ms · Max 251.0 ms · 0 errors</span>
+        </div>
+        <div class="lt-step-note" id="step-note">Disaggregate 4×TP2: 1 prefill, 3 decode groups</div>
+      </div>
+      <button class="lt-step-btn" id="btn-next" type="button" aria-label="Next update" title="Next update (→)">▶</button>
+    </div>
+
+    <!-- Playback Controls -->
+    <div class="lt-controls">
+      <button class="lt-play-btn" id="btn-play" type="button" aria-label="Play timeline">
+        <span id="play-icon" aria-hidden="true">▶</span>
+        <span id="play-label">Play</span>
+      </button>
+      <div class="lt-scrub-wrap">
+        <input class="lt-scrub" id="time-scrub" type="range" min="0" max="1353.25" step="0.5" value="1353.25" aria-label="Timeline position">
+      </div>
+      <span class="lt-time-readout" id="time-readout">22:33 / 22:33</span>
+    </div>
+
+    <!-- Summary Badges -->
+    <div class="lt-badges">
+      <span class="lt-badge lt-badge-keep">24/24 passed</span>
+      <span class="lt-badge lt-badge-keep">0 client errors</span>
+      <span class="lt-badge lt-badge-hlse">1,983 KV imports</span>
+      <span class="lt-badge lt-badge-base">Peak max gap 757.5 ms</span>
+    </div>
+  </section>
+
+  <!-- TAB 2: Autonomous Live Tuning -->
+  <section class="lt-panel" id="panel-auto" role="tabpanel" aria-labelledby="tab-btn-auto" hidden>
+    <header class="lt-header lt-header-auto">
+      <div class="lt-title-block">
+        <h2 class="lt-title">Autonomous live tuning across three workloads</h2>
+        <p class="lt-subtitle">Qwen3.6-35B-A3B BF16 · 16× GB200 · 777,056 total requests · 0 failed · 0 / 6,805 silent 1s intervals</p>
+      </div>
+      <div class="lt-fleet-pills">
+        <span class="lt-badge lt-badge-keep">0 failed / 777,056 reqs</span>
+        <span class="lt-badge lt-badge-keep">0 / 6,805 silent 1s bins</span>
+        <button class="lt-auto" id="auto-play" type="button">Pause</button>
+      </div>
+    </header>
+
+    <div class="lt-workload-grid" id="workload-grid"></div>
+
+    <div class="lt-seq-panel" id="workload-detail" aria-live="polite"></div>
+  </section>
+</div>
+
+<script src="../play.js?v=4"></script>
+<script src="live-tuning-data.js?v=2"></script>
+<script src="live-tuning.js?v=11"></script>
+</body>
+</html>

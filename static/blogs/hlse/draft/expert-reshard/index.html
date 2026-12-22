@@ -1,0 +1,830 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HLSE P1 · Live MoE resharding on DeepSeek-V4.1-Flash</title>
+<script>
+const params = new URLSearchParams(location.search);
+if (/^(light|dark)$/.test(params.get('theme'))) document.documentElement.dataset.theme = params.get('theme');
+</script>
+<style>
+:root {
+  color-scheme:light;
+  --bg:#fff; --ink:#1c1e24; --muted:#646a75; --line:#d9dbe2; --hair:#eceef2;
+  --base:#8a909b; --hlse:#5b45c9; --hlse-1:#eeebfa; --hlse-2:#d4ccf6;
+  --fault:#c4322b; --fault-1:#fbe9e7; --fault-2:#f2b8b0;
+  --state:#4b5261; --state-1:#d5d9e1; --change:#b7770d; --change-1:#fbeed2; --change-2:#f3d79a;
+  --gold:#7c4a00; --violet:#3b2a94; --paper:#f8fafc; --panel:#f7f8fa;
+}
+:root[data-theme=dark] {
+  color-scheme:dark;
+  --bg:#1d1e20; --ink:#e6e7ea; --muted:#9a9fa8; --line:#474b54; --hair:#2c2f34;
+  --base:#8a909b; --hlse:#a594ff; --hlse-1:#272345; --hlse-2:#3d3670;
+  --fault:#ff8a80; --fault-1:#43211f; --fault-2:#6a2b25;
+  --state:#aab2c0; --state-1:#434955; --change:#e9b44c; --change-1:#3a2e12; --change-2:#5e4a1c;
+  --gold:#e9b44c; --violet:#cdc4ff; --paper:#24262b; --panel:#24262a;
+}
+@media(prefers-color-scheme:dark) {
+  :root:not([data-theme=light]) {
+    color-scheme:dark;
+    --bg:#1d1e20; --ink:#e6e7ea; --muted:#9a9fa8; --line:#474b54; --hair:#2c2f34;
+    --base:#8a909b; --hlse:#a594ff; --hlse-1:#272345; --hlse-2:#3d3670;
+    --fault:#ff8a80; --fault-1:#43211f; --fault-2:#6a2b25;
+    --state:#aab2c0; --state-1:#434955; --change:#e9b44c; --change-1:#3a2e12; --change-2:#5e4a1c;
+    --gold:#e9b44c; --violet:#cdc4ff; --paper:#24262b; --panel:#24262a;
+  }
+}
+* {box-sizing:border-box}
+[hidden] {display:none!important}
+body,html {margin:0;padding:0;background:var(--bg);color:var(--ink)}
+body {
+  font:14px/1.4 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  font-variant-numeric:tabular-nums;
+}
+main {max-width:904px;margin:auto;padding:0 14px}
+header, #controls, button, #key, #inspect, #legend, .item, #rank {display:flex;align-items:center}
+header {min-height:74px;gap:24px;border-bottom:1px solid var(--line);justify-content:space-between;padding:8px 0}
+#heading {flex:1;min-width:0}
+#model {text-wrap:balance}
+#headline {display:grid}
+#headline span {grid-area:1/1;align-self:center;text-wrap:balance}
+#headline [aria-hidden=true] {visibility:hidden}
+h1 {font-size:clamp(19px,2.5vw,23px);letter-spacing:-.044em;line-height:1.28;margin:0 0 4px;font-weight:670}
+#model {color:var(--muted);font-size:13px;letter-spacing:-.012em}
+strong,b {font-weight:670}
+h1 strong,strong,code {color:var(--hlse)}
+#model span {white-space:nowrap}
+#live {width:168px;flex:none}
+#live svg {width:100%;display:block}
+#service {font-size:13px;letter-spacing:-.012em;font-weight:630;color:var(--state)}
+#service::before {content:"";display:inline-block;width:7px;height:7px;margin:0 7px 1px 0;background:var(--hlse);border-radius:50%}
+button {
+  font:inherit;font-weight:600;font-size:12.5px;cursor:pointer;appearance:none;border:0;padding:0;
+  background:none;color:var(--muted);letter-spacing:-.015em;justify-content:center;
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+}
+:focus-visible {outline:2px solid var(--hlse);outline-offset:2px}
+button:hover {color:var(--ink)}
+#controls {gap:7px}
+#controls button {height:33px;padding:0 10px;gap:6px;border:1px solid var(--line);border-radius:7px;color:var(--state)}
+#controls button:hover {background:var(--panel)}
+#controls svg {width:13px;height:13px}
+#controls #play {min-width:79px;background:var(--ink);border-color:var(--ink);color:var(--bg)}
+#controls #play:hover {background:var(--state)}
+#stage {width:100%;height:auto;display:block;user-select:none;-webkit-user-select:none}
+#stage text {font-family:inherit;letter-spacing:-.012em;pointer-events:none}
+#stage .mono,code {font-family:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+#stage path {stroke-linejoin:round;stroke-linecap:round}
+#stage .bank path {stroke-linejoin:miter;stroke-linecap:butt}
+#hits rect {cursor:pointer;touch-action:manipulation}
+#key {min-height:34px;justify-content:space-between;gap:10px}
+#legend,#inspect {gap:18px;font-size:12.5px;font-weight:550;color:var(--state);letter-spacing:-.012em}
+.item {gap:6px;white-space:nowrap}
+.item svg {flex:none}
+#inspect {gap:9px}
+#rank {gap:3px}
+#traffic {display:flex;gap:14px;align-items:center;color:var(--state);font-size:12.5px;font-weight:560}
+#traffic span {display:flex;align-items:center;gap:7px;white-space:nowrap}
+#traffic svg {width:68px;height:14px}
+@media(max-width:790px) {#traffic {font-size:12px;gap:8px} #traffic svg {width:54px}}
+#rank button {min-width:47px;height:27px;border-radius:5px;font-size:12px;padding:0 6px}
+#rank button:hover {background:var(--paper)}
+#rank button[aria-pressed=true] {color:var(--hlse);background:var(--hlse-1);font-weight:660}
+#transport {padding-top:13px;position:relative}
+#rail {height:3px;background:var(--line);position:relative}
+#played {position:absolute;inset:0;background:var(--hlse);transform-origin:left}
+#handle {position:absolute;top:50%;width:10px;height:10px;border-radius:50%;background:var(--hlse);box-shadow:0 0 0 2px var(--bg);transform:translate(-50%,-50%)}
+#seek {position:absolute;top:4px;left:0;opacity:0;height:21px;width:100%;z-index:2;margin:0;cursor:ew-resize;touch-action:pan-y}
+#rail:has(+ :focus-visible) {outline:2px solid var(--hlse);outline-offset:4px}
+#steps {display:grid;grid-template-columns:repeat(6,1fr);margin-top:4px}
+#steps button {min-height:40px;position:relative;gap:5px;font-size:12.4px;line-height:1.28}
+#steps button+button::before {position:absolute;content:"";top:-7px;left:-1.5px;width:3px;height:3px;background:var(--bg)}
+#steps button[aria-current=true] {color:var(--hlse);font-weight:670}
+#steps .short {display:none}
+#caption {display:grid;align-items:center;margin:2px 0 0;padding:8px 4px 5px;line-height:1.5;letter-spacing:-.012em;text-align:center;border-top:1px solid var(--hair)}
+#caption span {grid-area:1 / 1;text-wrap:balance;max-width:840px;justify-self:center}
+#caption [aria-hidden=true] {visibility:hidden}
+code {font-size:.94em;font-weight:600}
+@media(max-width:845px) {
+  main {padding-inline:10px}
+  header {gap:16px}
+  #live {width:142px}
+  #steps button {font-size:11.8px;gap:3px}
+  #legend {gap:12px}
+  #caption {font-size:13.5px}
+}
+@media(max-width:790px) {
+  #controls button, #controls #play {min-width:33px;padding:0 9px}
+  #controls span {display:none}
+  #steps button {padding-inline:1px;font-size:11.1px}
+  #legend,#inspect {font-size:12px;gap:9px}
+  #rank button {min-width:38px;padding:0 4px}
+}
+@media(max-width:700px) {
+  main {max-width:560px}
+  header {display:grid;grid-template-columns:1fr auto;gap:10px 8px;padding:12px 0}
+  #heading {grid-column:1/-1}
+  #live {display:flex;gap:10px;width:auto;align-items:center;min-width:0}
+  #live svg {width:125px;min-width:50px}
+  #service {flex:none;font-size:12px}
+  #model {font-size:12px}
+  #key {flex-direction:column;justify-content:center;gap:8px;padding:4px 0;min-height:66px}
+  #legend {flex-wrap:wrap;gap:5px 12px;justify-content:center}
+  #rank button {min-width:42px;height:30px}
+  #steps button {flex-direction:column;font-size:11.5px;height:46px;gap:1px;padding:0}
+  #steps .wide {display:none}
+  #steps .short {display:inline}
+  #caption {font-size:13px;line-height:1.45;padding-inline:0}
+}
+@media(max-width:400px) {
+  main {padding-inline:7px}
+  #model {font-size:11.5px}
+  #steps button {font-size:10.8px}
+  #legend {font-size:11px;gap:5px 9px}
+  #key {min-height:68px}
+  .item {gap:4px}
+}
+@media(max-width:367px) {
+  #legend {gap:4px 7px}
+  #legend .item svg {max-width:15px}
+}
+@media print {#controls,#handle {display:none}}
+</style>
+</head>
+<body>
+<main id="figure" aria-label="Figure 6b. HLSE reshards expert weights and the KV cache on four GPUs under live traffic.">
+  <header>
+    <div id="heading">
+      <h1 id="headline"></h1>
+      <div id="model">DeepSeek-V4.1-Flash &nbsp;·&nbsp; 384 routed MoE experts &nbsp;·&nbsp; <span>TP4 → DEP4</span></div>
+    </div>
+    <div id="live">
+      <div id="service"></div>
+      <svg id="tokens" viewBox="0 0 168 23" aria-hidden="true"></svg>
+    </div>
+    <div id="controls">
+      <button id="play" aria-label="Pause the animation"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path id="symbol"/></svg><span>Pause</span></button>
+      <button id="restart" aria-label="Replay all six steps"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.2 6.3A6 6 0 1 1 3 11.6M2.1 1.9v4.6h4.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Replay</span></button>
+    </div>
+  </header>
+  <svg id="stage" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="stageTitle stageDesc" viewBox="0 0 876 411">
+    <title id="stageTitle">Four linear GPU virtual address spaces during live resharding</title>
+    <desc id="stageDesc"></desc>
+    <defs>
+      <pattern id="free" width="7" height="7" patternUnits="userSpaceOnUse">
+        <rect width="7" height="7" fill="var(--paper)"/>
+        <path d="M-1 1L1 -1M0 7L7 0M6 8L8 6" stroke="var(--line)" fill="none" stroke-width=".9"/>
+      </pattern>
+      <g id="lock" fill="currentColor">
+        <path d="M-3.5 -1V-4a3.5 3.5 0 0 1 7 0V0" fill="none" stroke="currentColor" stroke-width="1.8"/>
+        <rect x="-5.6" y="-2" width="11.2" height="8.8" rx="1.35"/>
+        <circle cy="1.8" r="1.25" fill="var(--bg)"/>
+      </g>
+      <g id="check"><path d="M-4 -.1l2.8 3.1 5.7-6.3" fill="none" stroke="currentColor" stroke-width="2"/></g>
+    </defs>
+    <g id="heads"></g>
+    <g id="ranks"></g>
+    <g id="banks" class="bank"></g>
+    <g id="fabric"></g>
+    <g id="hits" fill="transparent" aria-hidden="true"></g>
+  </svg>
+  <div id="key">
+    <div id="legend"></div>
+    <div id="inspect"><span id="traceLabel"></span><div id="rank" role="group" aria-labelledby="traceLabel"></div></div>
+    <div id="traffic" hidden>
+      <b>E11 traffic</b>
+      <span>GPU 0 <svg id="load0" viewBox="0 0 68 14" aria-hidden="true"></svg></span>
+      <span>GPU 3 <svg id="load3" viewBox="0 0 68 14" aria-hidden="true"></svg></span>
+    </div>
+  </div>
+  <nav id="transport" aria-label="Play or inspect the six steps of live resharding">
+    <div id="rail"><div id="played"></div><div id="handle"></div></div>
+    <input id="seek" type="range" min="0" max="6000" step="1" value="0" aria-label="Seek through live resharding">
+    <div id="steps" role="group" aria-label="Select a step"></div>
+  </nav>
+  <p id="caption" aria-live="polite" aria-atomic="true"></p>
+</main>
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const put = (id,txt) => { if ($(id).textContent!==txt) $(id).textContent=txt; };
+const set = (element,key,value) => {
+  const node=typeof element==='string'?$(element):element;
+  if (node.getAttribute(key)!==String(value)) node.setAttribute(key,value);
+};
+const html = (id,content) => { $(id).innerHTML=content; };
+const phone=matchMedia('(max-width:700px)');
+const reduced=matchMedia('(prefers-reduced-motion:reduce)');
+const still=params.get('static')==='1';
+const clamp = (v,a=0,b=1) => Math.min(b,Math.max(a,v));
+const part = (v,a,b) => clamp((v-a)/(b-a));
+const smooth = x => x*x*(3-2*x);
+const ramp = (t,a,b) => smooth(part(t,a,b));
+const num = x => Math.round(x*100)/100;
+const repeat = (n,fn) => Array.from({length:n},(_,i)=>fn(i)).join('');
+const color = c => c==='none'||c.includes('(')||c==='transparent'?c:'var(--'+c+')';
+const mix = (c,f,b='bg') => 'color-mix(in srgb,'+color(c)+' '+num(f)+'%,'+color(b)+')';
+const point=(x,y)=>num(x)+' '+num(y);
+const stroke=(c,w=1)=>'stroke="'+color(c)+'" stroke-width="'+w+'"';
+const path=(d,c,w=1,attr='')=>'<path d="'+d+'" fill="none" '+stroke(c,w)+' '+attr+'/>';
+const face=(d,c,edge='none',w=1)=>'<path d="'+d+'" fill="'+color(c)+'" '+stroke(edge,w)+'/>';
+const rect=(x,y,w,h,c,a='')=>'<rect x="'+num(x)+'" y="'+num(y)+'" width="'+num(Math.max(w,0))+'" height="'+num(h)+'" fill="'+color(c)+'" '+a+'/>';
+const dot=(x,y,r,c,a='')=>'<circle cx="'+num(x)+'" cy="'+num(y)+'" r="'+r+'" fill="'+color(c)+'" '+a+'/>';
+const group=(s,a='')=>'<g '+a+'>'+s+'</g>';
+const at=(x,y,s,k=1)=>group(s,'transform="translate('+point(x,y)+') scale('+k+')"');
+const opacity=(s,a)=>a>=1?s:a<=0?'':group(s,'opacity="'+num(a)+'"');
+const use=(id,x,y,c,k=1)=>'<use href="#'+id+'" transform="translate('+point(x,y)+') scale('+k+')" color="'+color(c)+'"/>';
+const text=(x,y,name,size=13,weight=620,c='ink',anchor='middle',attr='')=>
+  '<text x="'+num(x)+'" y="'+num(y)+'" fill="'+color(c)+'" font-size="'+size+'" font-weight="'+weight+'" text-anchor="'+anchor+'" dominant-baseline="central" '+attr+'>'+name+'</text>';
+const mono=(x,y,name,size=13,c='ink',weight=650)=>text(x,y,name,size,weight,c,'middle','class="mono"');
+const steps=[
+  {
+    title:'Live TP4<br>on 4 GPUs',short:'TP4',name:'Live TP4 on four GPUs',duration:4.6,shot:2.6,
+    headline:'<strong>TP4</strong> splits each expert four ways',
+    caption:target=>'With <b>four-way tensor parallelism</b>, each GPU holds one attention shard, a quarter of every expert and KV slices for R1–R4. <strong>G'+target+'·S0</strong> is GPU 0’s slice of the 96 experts in group G'+target+'.',
+    alt:'GPU 0 holds attention shard C0 and slice S0 of groups G0 through G3. GPUs 1, 2 and 3 hold the corresponding shards and slices. Each GPU caches part of requests R1 through R4.'
+  },{
+    title:'Carve KV &amp;<br>replicate attention',short:'Attention',name:'Carve the KV arena and replicate attention',duration:6.6,shot:5.1,
+    headline:'Replicate <strong>attention</strong> in freed KV space',
+    caption:'TP4 shrinks its KV arena, spilling cold blocks to host memory if needed. Each GPU keeps its attention shard and gathers the other three over NVLink <strong>without dropping a batch</strong>.',
+    alt:'The storage server keeps the active requests in place as it shortens the KV arena. Each GPU maps attention columns C0 through C3 at the high end of its address space.'
+  },{
+    title:'Transpose experts<br>(25% zero-copy)',short:'Experts',name:'Transpose 384 experts with 25% zero-copy reuse',duration:8.4,shot:5.4,
+    headline:'<strong>25% of expert weights</strong> stay local',
+    caption:target=>{
+      const rest=[0,1,2,3].filter(i=>i!==target);
+      return 'GPU '+target+' maps <strong>G'+target+'·S'+target+'</strong> read-only and gathers S'+rest[0]+', S'+rest[1]+' and S'+rest[2]+' over NVLink. Across all four GPUs, <strong>4 of 16 slices need no copy</strong>. HLSE paces the transfers to give TP4 traffic priority.';
+    },
+    alt:'GPU 0 reuses G0·S0 and gathers G0·S1, G0·S2 and G0·S3 from GPUs 1 through 3. GPUs 1, 2 and 3 reuse G1·S1, G2·S2 and G3·S3 respectively.'
+  },{
+    title:'Zero-recompute<br>KV handoff',short:'KV',name:'Hand off committed KV pages without recomputing tokens',duration:6.5,shot:4.65,
+    headline:'DEP4 takes over with <strong>zero recomputation</strong>',
+    caption:target=>'Once DEP4 starts serving, long-running requests lend their committed KV pages to the new workers. HLSE uses <code>Context::shard</code> to assemble the pages for <b>R'+(target+1)+' on GPU&nbsp;'+target+'</b> without recomputing any tokens.',
+    alt:'Each request starts with one KV slice on each GPU. GPU 0 receives the complete cache for R1, GPU 1 receives R2, GPU 2 receives R3 and GPU 3 receives R4. No token is recomputed.'
+  },{
+    title:'Release TP4 &amp;<br>expand DEP4',short:'Expand',name:'Release the old TP4 mappings and expand the DEP4 KV arena',duration:5.6,shot:4.7,
+    headline:'<strong>DEP4</strong> reclaims space for the KV cache',
+    caption:'When the last TP4 requests finish or move, HLSE unmaps the old weight and KV slices. DEP4 uses the reclaimed space to cache <b>R5–R8</b>. Each GPU now holds <strong>96 complete experts</strong> and all four attention shards.',
+    alt:'The DEP4 KV arena expands toward low addresses. Each GPU keeps the pages it just received, the complete weights for one expert group and a full attention replica.'
+  },{
+    title:'Live EPLB<br>rebalance',short:'EPLB',name:'Rebalance live traffic with expert parallel load balancing',duration:7.5,shot:4.4,
+    headline:'<strong>Live EPLB</strong> shares a hot expert',
+    caption:'Expert parallel load balancing (EPLB) copies <b>expert E11</b> from GPU 0 to a spare slot on the cooler GPU 3. Once the replica is ready, both GPUs share the traffic <strong>without pausing requests</strong>.',
+    alt:'GPU 0 continues to serve expert E11 while GPU 3 receives a replica over NVLink. The attention weights and request KV pages stay in place.'
+  }
+];
+let length=0;
+steps.forEach(s=>{
+  s.start=length; length+=s.duration;
+  const span=document.createElement('span');
+  span.innerHTML=typeof s.caption==='function'?s.caption(0):s.caption; span.setAttribute('aria-hidden','true');
+  $('caption').append(span);
+  s.note=span;
+  const title=document.createElement('span');
+  title.innerHTML=s.headline; title.setAttribute('aria-hidden','true');
+  $('headline').append(title);
+  s.heading=title;
+});
+html('steps',steps.map((s,i)=>'<button type="button" aria-label="'+(i+1)+'. '+s.name+'" title="'+s.name+'"><span class="wide"><b>'+(i+1)+'.</b> '+s.title+'</span><span class="short"><b>'+(i+1)+'.</b><br>'+s.short+'</span></button>').join(''));
+html('rank',repeat(4,i=>'<button type="button">GPU '+i+'</button>'));
+
+// The address axis is schematic. Every allocation keeps its endpoints until its mapping is released.
+let small,W,H,L,R,A,E,K,B,D,C,dx,dy,h,pitch,top;
+const yOf=i=>top+i*pitch;
+const mid=(a,b,j,n=4)=>a+(b-a)*(j+.5)/n;
+const range=i=>'E'+(i*96)+'–'+(i*96+95);
+function geometry(){
+  small=phone.matches;
+  W=small?498:876; H=small?468:408;
+  [L,A,E,K,B,D,C,R]=small?[52,76,172,268,281,321,417,489]:[78,114,322,442,460,538,746,862];
+  dx=small?8:13; dy=small?14:19; h=small?45:34; pitch=small?103:92; top=small?58:45;
+  set('stage','viewBox','0 0 '+W+' '+H);
+}
+// The four processor packages sit beside the virtual range owned by each GPU.
+function processor(i,focus){
+  const edge=focus?'hlse':'state';
+  const pins=repeat(8,j=>path('M'+point(-21+4.8*j,10)+'l-3 4M'+point(-10+4.8*j,-10)+'l3 -4',edge,1.5))+
+    repeat(4,j=>path('M'+point(-16-3*j,-9+4*j)+'h-4M'+point(26-3*j,-9+4*j)+'h4',edge,1.4));
+  const board=pins+face('M-26 5l11-16h42V-5L16 11h-42Z',mix(edge,23),edge,1.15)+
+    face('M16 5l11-16v6L16 11Z',mix(edge,48),edge)+
+    face('M-26 5l11-16h42L16 5Z',focus?'hlse-1':'paper',edge,1.15)+
+    repeat(8,j=>rect(-23+4.9*j,6.8,3.2,2.5,edge))+
+    face('M-17 0l8-12h27v5L10 5H-17Z',mix(edge,53),edge)+
+    face('M-17 0l8-12h27L10 0Z',edge,edge)+
+    repeat(6,j=>path('M'+point(-13+3.85*j+(j>=3?2:0),-2)+'l5-8',mix(edge,20),1.5));
+  const x=small?20:32, y=yOf(i);
+  return at(x,y+(small?18:16),board,small?.57:.94)+
+    text(x,y+43,'GPU '+i,small?12.2:13.6,670,focus?'hlse':'ink');
+}
+function ruler(){
+  const y=H-16, name=small?'GPU virtual addresses':'Linear GPU virtual addresses', m=(L+R)/2;
+  const x=L+32, end=R-36, gap=small?85:107, n=Math.floor((m-x-gap-4)/(small?11:13));
+  let out=text(L,y,'Low',12.2,520,'muted','start')+text(R+2,y,'High',12.2,520,'muted','end')+
+    text(m,y,name,small?13:12.6,560,'state')+path('M'+point(x,y)+'H'+(m-gap)+'M'+point(m+gap,y)+'H'+end,'line')+
+    path('M'+point(end-4,y-3)+'l4 3 -4 3','muted',1.3);
+  out+=repeat(n,j=>{
+    const a=j*(m-x-gap)/n, z=j%4===0?4:2;
+    return path('M'+point(x+a,y-z)+'v'+z*2+'M'+point(end-a-7,y-z)+'v'+z*2,'base',.85);
+  });
+  return out;
+}
+function heading(a,b,name,tone='state'){
+  const y=small?40:31, x=a+dx+1, w=b-a-2;
+  return path('M'+point(x,y+4)+'v-4h'+w+'v4',mix(tone,50),1.05)+
+    text(x+w/2,y-14,name,small?12.4:13.1,640,tone);
+}
+function labels(n){
+  const attn=small?'C':'Attn';
+  let s='';
+  if(n<4){
+    s+=heading(L,A,attn)+heading(A,E,n<2?(small?'384 experts':'TP4 · 384 experts'):(small?'TP4 slices':'TP4 expert slices'),'violet')+
+       heading(E,B,small?'TP4 KV':'TP4 request KV','gold');
+    if(n===0)s+=heading(B,R,small?'KV arena tail':'TP4 KV arena · tail segments','gold');
+    if(n===1)s+=heading(B,C,small?'Carved space':'Space for DEP4');
+    if(n===2)s+=heading(B,D,'Free');
+    if(n===3)s+=heading(B,D,small?'KV':'DEP4 KV','gold');
+  }else{
+    s+=heading(L,D,small?'DEP4 KV arena':'Expanded DEP4 KV arena','gold');
+  }
+  if(n>=2)s+=heading(D,C,n===5?(small?'Expert slots':'DEP4 expert slots'):(small?'DEP4 group':'DEP4 · 96 experts per GPU'),'violet');
+  if(n>=1)s+=heading(C,R,small?'Attention':'Full attention');
+  return s+ruler();
+}
+function badge(x,y,tone,padlock=false){
+  const r=small?7.4:8.8;
+  return dot(x,y,r+1.35,'bg')+dot(x,y,r,padlock?'bg':tone,stroke(tone,1.2))+
+    use(padlock?'lock':'check',x,y,padlock?tone:'bg',padlock?(small?.7:.81):(small?.93:1.12));
+}
+// Each top face has cells in the same oblique projection as the edge of the address bar.
+function cells(x,y,w,tone,amount,cols){
+  const inset=small?2.3:3.2, step=(w-inset*2)/cols;
+  const rows=small?2:3, stride=(dy-4)/rows, cw=num(step-Math.min(1.45,step*.25)), ch=num(stride-1.2);
+  let filled='',empty='';
+  for(let j=0;j<rows*cols;j++){
+    const segment='M'+point(inset+j%cols*step,2.55+Math.floor(j/cols)*stride)+'h'+cw+'v'+ch+'h-'+cw+'Z';
+    if(j<Math.round(amount*rows*cols))filled+=segment;else empty+=segment;
+  }
+  return group((empty?face(empty,mix(tone,14,tone+'-1')):'')+(filled?face(filled,mix(tone,86,tone+'-1')):''),
+    'transform="matrix(1 0 '+(-dx/dy)+' 1 '+point(x+dx,y)+')"');
+}
+function tile(x,y,w,tone,body,amount=1,cols=0,edge=false){
+  const free=tone==='free', c=free?'base':tone, outline=mix(c,80);
+  const topFace=free?'url(#free)':tone+'-1', front=body||(free?'url(#free)':tone+'-2');
+  const f=y+dy;
+  let s=face('M'+point(x,f)+'l'+point(dx,-dy)+'h'+num(w)+'l'+point(-dx,dy)+'Z',topFace,outline,1)+
+    rect(x,f,w,h,front,stroke(outline,.98));
+  if(!free && w>(small?9:11))s+=cells(x,y,w,tone,amount,cols||Math.max(2,Math.round((w-5)/(small?5:6))));
+  if(edge)s+=face('M'+point(x+w,f)+'l'+point(dx,-dy)+'v'+h+'l'+point(-dx,dy)+'Z',mix(c,43),outline);
+  return s;
+}
+function splitLabel(x,y,a,b,tone){
+  return small?mono(x,y-8,a,13.3,tone)+mono(x,y+8,b,13.3,tone):
+    mono(x,y,a+'·'+b,13.2,tone);
+}
+function outline(x,y,w,c){
+  const d='M'+point(x,y+dy)+'l'+point(dx,-dy)+'h'+w+'l'+point(-dx,dy)+'v'+h+'h-'+w+'Z';
+  return path(d,'bg',3.2)+path(d,c,1.9);
+}
+function oldLayout(i,n,target){
+  const y=yOf(i), cy=y+dy+h/2, w=(E-A)/4, kw=(K-E)/4;
+  const aLive=n<3, detail=n===0||n===2;
+  let s=tile(L,y,A-L,'state',n<=1?'state':'state-1')+mono((L+A)/2,cy,'C'+i,small?13.4:14,n<=1?'bg':'ink');
+  let topLayer='';
+  for(let j=0;j<4;j++){
+    const x=A+j*w, source=detail&&j===target, keep=n>=2&&j===i;
+    const fill=source?'hlse':n<2?'hlse-2':'hlse-1';
+    s+=tile(x,y,w,'hlse',fill,source?1:n<2?.8:.34)+
+       splitLabel(x+w/2,cy,'G'+j,'S'+i,source?'bg':'violet');
+    if(keep)topLayer+=badge(x+(w+dx)/2,y+dy*.5,'hlse',true);
+  }
+  for(let j=0;j<4;j++){
+    const hot=n===3&&j===target, x=E+j*kw;
+    s+=tile(x,y,kw,'change',hot?'gold':aLive?'change-2':'change-1',n===3&&!hot?.4:.85)+
+      mono(x+kw/2,cy,'R'+(j+1),small?12.9:13.4,hot?'bg':'gold');
+  }
+  s+=tile(K,y,B-K,'change','change-1',0);
+  return s+topLayer;
+}
+function tail(i,p){
+  const y=yOf(i), w=R-B, cy=y+dy+h/2;
+  // The cold blocks drain first. Only then can attention occupy the high addresses.
+  const cut=ramp(p,.06,.31), end=R-w*cut;
+  let s=tile(B,y,w,'free',null,0,0,true);
+  if(cut<1){
+    const split=small?5:7;
+    for(let j=0;j<split;j++){
+      const x=B+w*j/split, span=Math.min(end-x,w/split);
+      if(span<.5)break;
+      const cold=j<2;
+      const filled=cold?(1-ramp(p,0,.11))*(.72-.22*j):0;
+      s+=tile(x,y,span,'change','change-1',filled,0,end===R&&j===split-1);
+      if(!p&&cold && !small)s+=text(x+span/2,cy,'Cold',12.2,570,'gold');
+      if(!p&&!cold){
+        const d=span/(small?5:7);
+        s+=repeat((small?5:7)-1,k=>rect(x+d*(k+1)-d*.28,cy-4,d*.56,8,'change-2'));
+      }
+    }
+    if(cut>0)s+=path('M'+point(end+dx,y)+'l'+point(-dx,dy)+'v'+h,'gold',2.2);
+  }
+  if(cut>.79){
+    const a=(B+C)/2;
+    s+=opacity(text(a,cy,small?'Free':'Unmapped',small?13:12.7,600,'muted','middle','paint-order="stroke" '+stroke('paper',5)),ramp(cut,.79,1));
+  }
+  return s;
+}
+function attention(i,n,p){
+  const y=yOf(i), w=(R-C)/4, cy=y+dy+h/2;
+  return repeat(4,j=>{
+    const x=C+w*j, local=i===j;
+    const f=n>1?1:local?ramp(p,.31,.4):part(p,.36+.04*((j-i+4)%4),.82+.04*((j-i+4)%4));
+    if(n===1&&p<.31)return '';
+    return tile(x,y,w,'state',local&&n===1?'state':'state-1',f,0,j===3)+
+      mono(x+w/2,cy,'C'+j,small?13.1:13.5,local&&n===1?'bg':'ink')+
+      (local&&n===1?badge(x+(w+dx)/2,y+dy/2,'state'):'');
+  });
+}
+function gathered(i,n,p,target){
+  const y=yOf(i), w=(C-D)/4, cy=y+dy+h/2;
+  let s='',over='';
+  for(let j=0;j<4;j++){
+    const local=i===j, x=D+w*j;
+    const f=n>=3||local?1:part(p,.08+.035*((j-i+4)%4),.79+.04*((j-i+4)%4));
+    const pin=local&&n===2;
+    const fill=pin?'hlse':n===2?'hlse-2':i===target&&n===4?'hlse':'hlse-2';
+    s+=tile(x,y,w,'hlse',fill,f)+splitLabel(x+w/2,cy,'G'+i,'S'+j,fill==='hlse'?'bg':'violet');
+    if(pin)over+=badge(x+(w+dx)/2,y+dy*.5,'hlse');
+  }
+  if(n===2&&target===i)over=outline(D,y,C-D,'hlse')+over;
+  return s+over;
+}
+function received(i,p,target){
+  const y=yOf(i), cy=y+dy+h/2, width=D-B, done=p>=1;
+  const mark=target===i&&!done;
+  let s=tile(B,y,width,'change',mark?'change-2':'change-1',part(p,0,.91),small?5:10);
+  s+=mono((D+B)/2,cy-(small?9:7.3),'R'+(i+1),small?14:13.8,'gold');
+  const pitch=(width-(small?5:14))/4;
+  for(let j=0;j<4;j++){
+    const v=i===j?1:part(p,.08+j*.04,.72+j*.065);
+    const x=(D+B)/2+(j-2)*pitch;
+    s+=rect(x+1,cy+3,pitch-2,small?11:8,mix('change',25,'change-1'))+rect(x+1,cy+3,(pitch-2)*v,small?11:8,'change');
+  }
+  return s+(mark?outline(B,y,width,'change'):'');
+}
+function expanded(i,p){
+  const y=yOf(i), cy=y+dy+h/2;
+  const grow=ramp(p,.28,.77), x=B-(B-L)*grow, w=B-x;
+  let s='';
+  if(grow<1)s+=tile(L,y,B-L,'free');
+  if(w>1){
+    const count=small?4:6, stride=(B-L)/count;
+    for(let j=0;j<count;j++){
+      let u=B-(j+1)*stride, slot=Math.min(stride,u+stride-x);
+      if(slot<1)break;
+      const added=j===0 && p>.79;
+      s+=tile(u+stride-slot,y,slot,'change',added?'change-2':'change-1',added?ramp(p,.79,.96):0);
+      if(added)s+=mono(u+stride/2,cy,'R'+(i+5),13.8,'gold');
+      if(!added&&slot>stride-.1){
+        const cells=small?5:7, d=stride/(cells+1);
+        s+=repeat(cells,k=>rect(u+d*(k+1)-d*.3,cy-5,d*.6,10,'change-2'));
+      }
+    }
+    if(grow<1)s+=path('M'+point(x+dx,y)+'l'+point(-dx,dy)+'v'+h,'change',2.2);
+  }
+  return s;
+}
+function pool(i,p){
+  const y=yOf(i), cy=y+dy+h/2, w=C-D;
+  const other=i===1||i===2, share=part(p,.13,.76);
+  const size=small?34:57;
+  let s='';
+  if(!other){
+    const sending=i===0, done=share===1;
+    s+=tile(D,y,size,'hlse',sending||done?'hlse':'hlse-1',sending?1:share)+
+      mono(D+size/2,cy,'E11',small?12.7:14,sending||done?'bg':'violet');
+    if(!sending&&done)s+=badge(D+(size+dx)/2,y+dy/2,'hlse');
+  }
+  const x=other?D:D+size, m=(x+C)/2;
+  const name=i===0?(small?'95 more':'95 other experts'):range(i);
+  s+=tile(x,y,C-x,'hlse','hlse-2')+text(m,cy,name,small?11.6:13.3,630,'violet');
+  return s;
+}
+
+// Each long route follows the seams of the intermediate bars. Descending
+// routes turn to the left of the source so the three paths arrive in slice order.
+function route(from,to,source,dest,unit){
+  const depth=Math.abs(source-dest), dir=Math.sign(dest-source);
+  const exit=i=>yOf(i)+(dir===1?dy+h:0), entry=i=>yOf(i)+(dir===1?0:dy+h);
+  let x=from+(dir===1?0:dx), y=exit(source), d='M'+point(x,y);
+  const target=to+(dir===1?dx:0), gutter=pitch-dy-h;
+  const near=dir>0?dest:3-dest;
+  function across(u,v,level){
+    const sign=Math.sign(u-x), span=Math.abs(u-x)/2;
+    const r=Math.min(16,span,Math.abs(level-y)), end=Math.min(16,span,Math.abs(v-level));
+    d+='C'+point(x,y+dir*r*.84)+' '+point(x+sign*r*.27,level)+' '+point(x+sign*r,level)+
+       'H'+num(u-sign*end)+'C'+point(u-sign*end*.27,level)+' '+point(u,v-dir*end*.84)+' '+point(u,v);
+    x=u;y=v;
+  }
+  if(depth>1){
+    const left=unit?from-(depth-1.5)*unit:L-(depth-2)*(small?7:10);
+    const lane=dir===1?left:K+(B-K)*(depth===2?.25:.75);
+    const faceX=lane+(dir===1?dx:0);
+    across(faceX,entry(source+dir),y+dir*gutter*.5);
+    for(let row=source+dir;row!==dest;row+=dir){
+      if(dir===1)d+='l'+point(-dx,dy)+'V'+exit(row);
+      else d+='V'+(yOf(row)+dy)+'l'+point(dx,-dy);
+      x=lane+(dir===1?0:dx); y=exit(row);
+      if(row+dir!==dest){
+        const u=faceX,v=entry(row+dir);
+        d+='C'+point(x,y+dir*gutter*.56)+' '+point(u,v-dir*gutter*.56)+' '+point(u,v);
+        x=u;y=v;
+      }
+    }
+  }
+  across(target,entry(dest),entry(dest)-dir*gutter*(dir===1?near-depth+1:depth)/(near+1));
+  return {d,dir,x:target,y:entry(dest)};
+}
+function replicaRoute(){
+  const x=D+(small?17:28.5), y=yOf(0)+dy+h, end=yOf(3);
+  let d='M'+point(x,y)+'C'+point(x,y+18)+' '+point(D+dx,y+15)+' '+point(D+dx,yOf(1));
+  for(let i=1;i<3;i++){
+    const v=yOf(i)+dy+h;
+    d+='l'+point(-dx,dy)+'V'+v;
+    if(i===1)d+='C'+point(D,v+18)+' '+point(D+dx,v+15)+' '+point(D+dx,yOf(2));
+  }
+  d+='C'+point(D,end-15)+' '+point(x+dx,end-19)+' '+point(x+dx,end);
+  return {d,dir:1,x:x+dx,y:end};
+}
+function packet(c){
+  return face('M-7 0l3-4h11v5l-3 4H-7Z',c,'bg',1.8)+
+    face('M-7 0l3-4h11L4 0Z',c+'-1',c,.9)+
+    path('M-4 2H1','bg',1.2)+path('M-3-1l1.5-2M0-1l1.5-2M3-1l1.5-2',c,.9);
+}
+let links=[];
+function makeLinks(n,target){
+  links=[];
+  const c=n===1?'state':n===3?'change':'hlse';
+  const paths=[];
+  if(n===5)paths.push(replicaRoute());
+  else if(n>0&&n<4){
+    for(let i=0;i<4;i++)if(i!==target){
+      const a=n===1?(L+A)/2:n===2?mid(A,E,target):mid(E,K,target);
+      const b=n===1?mid(C,R,i):n===2?mid(D,C,i):mid(B,D,i);
+      paths.push(route(a,b,i,target,n===1?0:n===2?(E-A)/4:(K-E)/4));
+    }
+  }
+  const width=small?4.6:7;
+  const fabric=paths.map(({d,dir,x,y},j)=>{
+    const arrow='M'+point(x-4.2,y-dir*7)+'l'+point(4.2,dir*7)+'l'+point(4.2,-dir*7)+'l'+point(-4.2,dir*1.7)+'Z';
+    return path(d,'bg',width+2)+path(d,mix(c,46),width)+path(d,mix(c,16),width-1.65)+
+      path(d,c,1.35,'id="line'+j+'"')+face(arrow,c,c,.7);
+  }).join('');
+  html('fabric',group(fabric,'id="wires"')+group('','id="packets"'));
+  paths.forEach((route,j)=>{
+    const wire=$('line'+j), length=wire.getTotalLength(), count=Math.max(1,Math.round(length/(small?123:180)));
+    const packets=[];
+    const origin=wire.getPointAtLength(0);
+    $('wires').insertAdjacentHTML('beforeend',dot(origin.x,origin.y,3.25,'bg',stroke(c,1.6)));
+    for(let k=0;k<count;k++){
+      const node=document.createElementNS($('stage').namespaceURI,'g');
+      node.innerHTML=at(0,0,packet(c),small?.6:1);
+      $('packets').append(node); packets.push(node);
+    }
+    links.push({wire,length,packets});
+  });
+}
+function flow(n,p,t){
+  if(!links.length)return;
+  const a=n===1?.31:n===5?.09:0, b=n===5?.76:.96;
+  const active=part(p,a,b);
+  set('fabric','opacity',num(ramp(p,a,a+.045)*(1-(n===5?.56:.86)*ramp(p,b-.04,b))));
+  links.forEach(({wire,length,packets},j)=>{
+    const travel=(small?105:159)*t/length;
+    packets.forEach((node,k)=>{
+      const pos=(travel+k/packets.length+j*.31)%1;
+      const pt=wire.getPointAtLength(pos*length);
+      const next=wire.getPointAtLength(pos*length+1);
+      const angle=Math.atan2(next.y-pt.y,next.x-pt.x)*180/Math.PI;
+      set(node,'transform','translate('+point(pt.x,pt.y)+') rotate('+num(angle)+')');
+      set(node,'opacity',num(clamp(Math.min(pos,1-pos)*length/16)*clamp((1-active)*26)));
+    });
+  });
+}
+function tokens(t){
+  html('tokens',path('M0 12H165','line',1.2)+path('M160 8l5 4-5 4','state',1.5)+
+    repeat(21,j=>{
+      const f=(j+t*4.4)%21/21, h=j%5===0?14:10;
+      return opacity(rect(f*151,12-h/2,5,h,j%5===0?'hlse':'state'),clamp(10*Math.min(f,1-f)));
+    }));
+}
+function item(icon,words,w=18){
+  return '<span class="item"><svg viewBox="0 0 '+w+' 20" width="'+w+'" height="20" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round">'+icon+'</svg>'+words+'</span>';
+}
+function keyBlock(c,name){
+  return item(face('M1 7l4-5h12v11l-4 5H1Z',mix(c,22),c,1)+face('M1 7h12v11H1Z',c)+path('M13 7l4-5',c),name);
+}
+function legend(n,target,p){
+  const link=c=>item(path('M0 10H29',mix(c,21),7)+path('M0 10H29',c,1.35)+
+    at(12,10,packet(c),.86)+face('M25 6l6 4-6 4Z',c),'NVLink',32);
+  const keep=item(dot(9,10,7.5,'hlse')+use('check',9,10,'bg'),'Zero-copy');
+  const locked=item(use('lock',9,10,'hlse',.93),'Read-only');
+  const name='G'+target+' · '+range(target);
+  if(n===0)return keyBlock('state','Attention')+keyBlock('hlse',name)+keyBlock('change','Request KV');
+  if(n===1)return link('state')+item(dot(9,10,7.5,'state')+use('check',9,10,'bg'),'Local shard')+item(rect(1,3,16,14,'url(#free)',stroke('base')),'Free space');
+  if(n===2)return link('hlse')+locked+keep;
+  if(n===3)return link('change')+keyBlock('change',small?'KV pages':'Committed KV pages')+item(path('M1 10h15m-5-5 5 5-5 5','gold',1.4),'R'+(target+1)+' to GPU '+target);
+  if(n===4)return keyBlock('change','KV arena')+keyBlock('hlse',name)+keyBlock('state','Attention');
+  return link('hlse')+keyBlock('hlse',small?'GPU 0 → 3':'E11 · GPU 0 → GPU 3')+
+    (p>=.76?item(dot(9,10,7.5,'hlse')+use('check',9,10,'bg'),'Replica ready'):item(path('M9 3v7l4 2','state',1.4)+dot(9,10,7.5,'none',stroke('state',1.2)),'Copy in progress'));
+}
+function traffic(p){
+  const moved=Math.round(6*ramp(p,.76,.95));
+  if($('traffic').dataset.moved===String(moved))return;
+  $('traffic').dataset.moved=moved;
+  for(const i of [0,3]){
+    const filled=i===0?12-moved:moved;
+    html('load'+i,repeat(12,k=>rect(k*5.75,1,4,12,k<filled?'hlse':'state-1')));
+  }
+}
+function hits(n){
+  if(n===5)return '';
+  return repeat(4,i=>{
+    const y=yOf(i), height=dy+h, row='data-target="'+i+'"';
+    const col=(a,b)=>repeat(4,j=>rect(a+j*(b-a)/4,y,(b-a)/4,height,'transparent','data-target="'+j+'"'));
+    let s=rect(0,y,L,height,'transparent',row);
+    if(n===0||n===2)s+=col(A,E);
+    if(n===3)s+=col(E,K)+rect(B,y,D-B,height,'transparent',row);
+    if(n===1)s+=rect(C,y,R-C,height,'transparent',row);
+    if(n===2||n===4)s+=rect(D,y,C-D,height,'transparent',row);
+    return s;
+  });
+}
+let layoutKey='', bankKey='', keyState='';
+function scene(n,target){
+  const s=steps[n];
+  if(typeof s.caption==='function')s.note.innerHTML=s.caption(target);
+  put('service',(n<3?'TP4':'DEP4')+' serving');
+  put('stageDesc',s.alt+(n>0&&n<4?' The NVLink paths trace incoming transfers to GPU '+target+'.':''));
+  html('heads',labels(n));
+  html('ranks',repeat(4,i=>processor(i,n>0&&n<5&&i===target)));
+  html('hits',hits(n));
+  makeLinks(n,target);
+  $('inspect').hidden=n===5;
+  $('traffic').hidden=n!==5;
+  put('traceLabel',n===0||n===4?'Trace group':'Trace destination');
+  [...$('rank').children].forEach((button,i)=>{
+    button.textContent=(n===0||n===4?'G':'GPU ')+i;
+    set(button,'aria-pressed',i===target);
+    set(button,'aria-label',n===0||n===4?'Trace expert group G'+i+', experts '+range(i):'Trace transfers to GPU '+i);
+  });
+  [...$('steps').children].forEach((button,i)=>{
+    set(button,'aria-current',i===n);
+    set(steps[i].note,'aria-hidden',i!==n);
+    set(steps[i].heading,'aria-hidden',i!==n);
+  });
+  bankKey='';keyState='';
+  // Mount fixed ranges only once per step. During playback, update just the
+  // ranges whose mapped pages change, keeping labels and hit targets stable.
+  html('banks',repeat(4,i=>{
+    let row='';
+    const layer=(name,content='')=>group(content,'id="'+name+i+'"');
+    if(n<4)row+=oldLayout(i,n,target);
+    if(n===0)row+=tail(i,0);
+    if(n===1)row+=layer('carve');
+    if(n===2)row+=tile(B,yOf(i),D-B,'free');
+    if(n===3)row+=layer('receive');
+    if(n===4)row+=layer('expand')+layer('retire',oldLayout(i,3,-1));
+    if(n===5)row+=expanded(i,1);
+    if(n>=4)row+=received(i,1,target);
+    if(n===2||n===5)row+=layer('weights');
+    if(n===3||n===4)row+=gathered(i,n,1,target);
+    if(n>=2)row+=attention(i,n,1);
+    return group(row,'data-gpu="'+i+'"');
+  }));
+}
+function drawBanks(n,p,target){
+  if(n===0)return;
+  const renderKey=n===5&&p>=.76?'ready':Math.round(p*240);
+  if(renderKey===bankKey)return;
+  bankKey=renderKey;
+  for(let i=0;i<4;i++){
+    if(n===1)html('carve'+i,tail(i,p)+attention(i,n,p));
+    if(n===2)html('weights'+i,gathered(i,n,p,target));
+    if(n===3)html('receive'+i,received(i,p,target));
+    if(n===4){
+      const release=ramp(p,.015+i*.032,.19+i*.032);
+      set('retire'+i,'opacity',num(1-release));
+      set('retire'+i,'display',release===1?'none':'inline');
+      html('expand'+i,expanded(i,p));
+    }
+    if(n===5)html('weights'+i,pool(i,p));
+  }
+}
+const atStep=i=>steps[i].start+steps[i].shot;
+const requested=clamp(Math.floor(Number(params.get('step'))||0),0,6);
+const timed=params.has('t')&&Number.isFinite(Number(params.get('t')));
+let time=timed?clamp(Number(params.get('t')),0,length):requested?atStep(requested-1):still||reduced.matches?atStep(2):0;
+let playing=!(timed||requested||still||reduced.matches), visible=false, frame=0, last=0;
+let chosen=0,preview=null,current=-1;
+function draw(){
+  const n=steps.findLastIndex(s=>time>=s.start), target=preview??chosen;
+  const s=steps[n], p=clamp((time-s.start)/s.duration), key=n+'-'+target;
+  if(layoutKey!==key){
+    current=n;
+    layoutKey=key; scene(n,target);
+  }
+  const label=key+'-'+(n===5&&p>=.76);
+  if(label!==keyState){html('legend',legend(n,target,p));keyState=label}
+  if(n===5)traffic(p);
+  tokens(time); drawBanks(n,p,target); flow(n,p,time);
+  const progress=(n+p)/steps.length;
+  $('seek').value=Math.round(progress*6000);
+  set('seek','aria-valuetext','Step '+(n+1)+' of 6. '+s.name+'.');
+  $('played').style.transform='scaleX('+progress+')';
+  $('handle').style.left=progress*100+'%';
+}
+function tick(now){
+  frame=0;
+  time=Math.min(length,time+clamp((now-last)/1000,0,.1));
+  last=now;
+  draw();
+  if(time>=length){playing=false;sync()}
+  else if(playing&&visible&&!document.hidden)frame=requestAnimationFrame(tick);
+}
+function sync(){
+  const word=playing?'Pause':'Play';
+  $('play').querySelector('span').textContent=word;
+  set('play','aria-label',word+' the animation');
+  set('symbol','d',playing?'M3 2h3.6v12H3zM9.4 2H13v12H9.4z':'M3 1L14 8L3 15Z');
+  const go=playing&&visible&&!document.hidden;
+  if(go&&!frame){last=performance.now();frame=requestAnimationFrame(tick)}
+  if(!go&&frame){cancelAnimationFrame(frame);frame=0}
+}
+function seek(t,run=false){
+  time=t; playing=run&&!still; preview=null;
+  draw();sync();
+}
+$('controls').hidden=still;
+$('play').onclick=()=>seek(time>=length?0:time,!playing);
+$('restart').onclick=()=>{chosen=0;seek(0,true)};
+[...$('steps').children].forEach((b,i)=>{
+  b.onclick=()=>seek(atStep(i));
+  b.onkeydown=e=>{
+    const index={Home:0,End:5,ArrowRight:(i+1)%6,ArrowLeft:(i+5)%6}[e.key];
+    if(index===undefined)return;
+    e.preventDefault();
+    const button=$('steps').children[index]; button.focus();button.click();
+  };
+});
+$('seek').oninput=e=>{
+  const v=e.target.valueAsNumber/1000,n=Math.min(Math.floor(v),5);
+  seek(steps[n].start+(v-n)*steps[n].duration);
+};
+$('seek').onkeydown=e=>{
+  const change={ArrowLeft:-.4,ArrowDown:-.4,ArrowUp:.4,ArrowRight:.4}[e.key];
+  if(change===undefined)return;
+  e.preventDefault();
+  seek(clamp(time+change,0,length));
+};
+function select(i){
+  chosen=i;preview=null;draw();
+}
+[...$('rank').children].forEach((b,i)=>b.onclick=()=>select(i));
+$('hits').addEventListener('click',e=>{
+  if(e.target.hasAttribute('data-target'))select(+e.target.dataset.target);
+});
+$('hits').addEventListener('pointermove',e=>{
+  if(e.pointerType==='touch')return;
+  const next=e.target.hasAttribute('data-target')?+e.target.dataset.target:null;
+  if(preview!==next){preview=next;draw()}
+});
+$('stage').addEventListener('pointermove',e=>{
+  if(preview!==null&&!e.target.hasAttribute('data-target')){preview=null;draw()}
+});
+$('stage').addEventListener('pointerleave',()=>{if(preview!==null){preview=null;draw()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')select(0)});
+function layout(){geometry();layoutKey='';draw()}
+phone.addEventListener('change',layout);
+reduced.addEventListener('change',()=>{if(reduced.matches)seek(atStep(current))});
+document.addEventListener('visibilitychange',sync);
+let lastHeight=0;
+function report(){
+  const height=Math.ceil(document.body.getBoundingClientRect().height);
+  if(height&&height!==lastHeight){
+    lastHeight=height;
+    if(window.parent!==window)window.parent.postMessage({type:'live-figure',height},'*');
+  }
+}
+layout();sync();report();
+new ResizeObserver(report).observe(document.body);
+new IntersectionObserver(entries=>{
+  const e=entries[entries.length-1];
+  visible=e.isIntersecting&&e.intersectionRect.height>=.2*Math.min(innerHeight,e.boundingClientRect.height);
+  sync();
+},{threshold:[0,.05,.1,.15,.2,.25,.5]}).observe($('figure'));
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DeepSeek-V4.1-Flash Autonomous Self-Optimization on HLSE</title>
+  <link rel="stylesheet" href="deepseek-rsi.css?v=2" />
+</head>
+<body>
+  <div class="figure-root" id="rsiRoot" role="region" aria-label="Dual-panel synchronized chart of BS=1 decode latency and live generation speed">
+    <!-- Dual-panel synchronized SVG grid -->
+    <div class="panels-grid" id="panelsGrid">
+      <div class="panel-card" id="panelWrapA">
+        <div class="panel-header">
+          <h2 class="panel-title">(a) Self-Tuned BS=1 Decode Step Latency</h2>
+          <p class="panel-subtitle">4&times; GB200 &middot; TP4 &middot; 219 live hot-updates &middot; 0 restarts</p>
+        </div>
+        <svg id="svgLatency" class="panel-svg" viewBox="0 0 460 320" role="img" aria-label="Self-tuned BS=1 decode step latency dropping from 6.41 ms to 5.26 ms over 11.3 hours with 47 refused hot-updates and 0 crashes"></svg>
+      </div>
+
+      <div class="panel-card" id="panelWrapB">
+        <div class="panel-header">
+          <h2 class="panel-title">(b) DeepSeek-V4.1-Flash&rsquo;s Own Live Generation Speed</h2>
+          <p class="panel-subtitle">2,540 self-inference calls &middot; 384.5M prompt tokens</p>
+        </div>
+        <svg id="svgSpeed" class="panel-svg" viewBox="0 0 460 320" role="img" aria-label="DeepSeek-V4.1-Flash live generation speed rising from 137.9 to 164.7 tokens per second across 2,540 self-inference calls"></svg>
+      </div>
+
+      <!-- Synchronized floating tooltip -->
+      <div class="sync-tooltip" id="syncTooltip" hidden></div>
+    </div>
+
+    <!-- Shared Codex-inspired control bar -->
+    <footer class="controls-dock">
+      <!-- Milestone stepper banner -->
+      <div class="stepper-banner">
+        <div class="stepper-nav">
+          <button type="button" class="step-arrow-btn" id="btnPrevStage" aria-label="Previous milestone">&#9664;</button>
+          <span class="stage-pill" id="stageBadge">Stage 3 / 3</span>
+          <button type="button" class="step-arrow-btn" id="btnNextStage" aria-label="Next milestone">&#9654;</button>
+        </div>
+        <div class="stage-summary" id="stageSummary">
+          <strong class="stage-title" id="stageTitle">TMA L2 prefetch + evict_last</strong>
+          <span class="stage-sep">&mdash;</span>
+          <span class="stage-desc" id="stageDesc">5.27 ms cold-band latency &amp; 164.7 tok/s (+19.4%) at ~218K ctx.</span>
+        </div>
+        <div class="live-readout" aria-live="polite">
+          <span class="readout-chip readout-lat" id="readoutLat">5.26 ms</span>
+          <span class="readout-chip readout-spd" id="readoutSpd">164.7 tok/s</span>
+        </div>
+      </div>
+
+      <!-- Playback controls row -->
+      <div class="playback-row">
+        <button type="button" class="play-btn" id="btnPlay" aria-label="Play or pause synchronized timeline">
+          <svg id="iconPlay" viewBox="0 0 16 16" width="14" height="14" style="display:none"><path d="M4 2.8l9.2 5.2L4 13.2V2.8z" fill="currentColor"/></svg>
+          <svg id="iconPause" viewBox="0 0 16 16" width="14" height="14" style="display:none"><path d="M4 3h2.8v10H4V3zm5.2 0H12v10H9.2V3z" fill="currentColor"/></svg>
+          <svg id="iconReplay" viewBox="0 0 16 16" width="14" height="14" style="display:none"><path d="M12.5 8a4.5 4.5 0 1 1-1.32-3.18L9.5 6.5H14V2l-1.68 1.68A6 6 0 1 0 14 8h-1.5z" fill="currentColor"/></svg>
+          <span id="btnPlayText">Replay</span>
+        </button>
+
+        <div class="scrub-wrap">
+          <span class="scrub-time" id="scrubTime">11h 18m</span>
+          <input type="range" class="scrub-slider" id="scrubSlider" min="0" max="1000" value="1000" aria-label="Synchronized timeline scrubber" />
+          <span class="scrub-calls" id="scrubCalls">2,540 calls</span>
+        </div>
+
+      </div>
+    </footer>
+  </div>
+  <script src="deepseek-rsi.js?v=2"></script>
+</body>
+</html>
