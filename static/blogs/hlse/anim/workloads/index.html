@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One engine, three workloads</title>
+<script>(t=>{if(t)document.documentElement.dataset.theme=t})(new URLSearchParams(location.search).get('theme'))</script>
+<style>
+:root{--bg:#fff;--ink:#1c1e24;--muted:#646a75;--line:#d9dbe2;--hair:#eceef2;--base:#8a909b;--hlse:#5b45c9;--hlse-1:#eeebfa;--change:#b7770d;--change-1:#fbeed2}
+:root[data-theme=dark]{--bg:#1d1e20;--ink:#e6e7ea;--muted:#9a9fa8;--line:#474b54;--hair:#2c2f34;--base:#8a909b;--hlse:#a594ff;--hlse-1:#272345;--change:#e9b44c;--change-1:#3a2e12}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1d1e20;--ink:#e6e7ea;--muted:#9a9fa8;--line:#474b54;--hair:#2c2f34;--hlse:#a594ff;--hlse-1:#272345;--change:#e9b44c;--change-1:#3a2e12}}
+*{box-sizing:border-box}html{background:var(--bg)}body{margin:0;color:var(--ink);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+h2{font-size:21px;line-height:1.25;margin:0;text-wrap:balance}b,strong{font-weight:650}.soft{color:var(--muted)}
+#play{font:inherit;font-size:13px;color:var(--muted);background:none;border:1px solid var(--line);border-radius:6px;padding:3px 10px;cursor:pointer}#play:hover{color:var(--ink)}#play:focus-visible{outline:2px solid var(--hlse);outline-offset:2px}#play[hidden]{display:none}
+.foot{display:flex;flex-wrap:wrap;align-items:center;gap:6px 26px;margin-top:16px;color:var(--muted)}.foot b{color:var(--ink)}.foot #play{margin-left:auto}
+main{padding:4px 0}
+.rows{margin-top:14px}.row{display:grid;grid-template-columns:200px minmax(0,1fr) 190px;gap:8px 28px;align-items:center;padding:18px 0;border-top:1px solid var(--line)}
+.name{font-weight:650;font-size:17px}.bar{display:grid;grid-template-columns:46px minmax(0,1fr);gap:10px;align-items:center;margin:5px 0}.track{display:flex;align-items:center;gap:9px}
+.fill{height:22px;border-radius:3px;background:var(--base);min-width:3px;flex:none}.after .fill{background:var(--hlse)}.val{white-space:nowrap;font-variant-numeric:tabular-nums}.after .val{font-weight:650}
+.gain{text-align:right}.gain b{display:block;font-size:34px;line-height:1.05;font-weight:700;color:var(--hlse)}
+@media(max-width:640px){.row{grid-template-columns:minmax(0,1fr) auto}.bars{grid-column:1/-1;grid-row:2}.gain b{font-size:28px}}
+</style>
+</head>
+<body>
+<main id="fig">
+ <h2>The agent tunes one running engine for three workloads</h2>
+ <div class="rows" id="rows"></div>
+ <div class="foot"><span><b>777,056</b> requests</span><span><b>0</b> failed</span><span><b>13</b> live updates</span><button id="play" type="button">Pause</button></div>
+</main>
+<script src="../play.js?v=4"></script>
+<script src="workloads.js?v=2"></script>
+<script>if(parent!==window){const say=()=>parent.postMessage({type:'live-figure',height:Math.ceil(document.body.getBoundingClientRect().height)},'*');say();new ResizeObserver(say).observe(document.body)}</script>
+</body>
+</html>

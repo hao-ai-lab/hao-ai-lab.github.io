@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>System overhead against true evaluation time</title>
+<script>
+  // ?theme=dark|light pins the palette; otherwise it follows the OS.
+  (function () {
+    var t = new URLSearchParams(location.search).get('theme');
+    if (t) document.documentElement.dataset.theme = t;
+  })();
+</script>
+<link rel="stylesheet" href="overhead-callouts.css?v=5">
+</head>
+<body>
+<figure class="ovh">
+  <div class="topbar">
+    <div class="cases" id="cases" role="group" aria-label="Measurement"></div>
+    <p class="hint"><button type="button" id="replay">Pause</button></p>
+  </div>
+  <div id="plot"></div>
+  <div class="panel">
+    <ol class="phases" id="phases"></ol>
+  </div>
+  <noscript>
+    <p>Testing one edit by restarting vLLM costs minutes to over an hour of start-up before a
+    trial test of a few seconds can run. Nearly all of the check is start-up the edit never touched.</p>
+  </noscript>
+</figure>
+<script>window.OVERHEAD_LAYOUT = 'callouts';</script>
+<script src="../play.js?v=4"></script>
+<script src="overhead-callouts.js?v=6"></script>
+<script>
+  // When embedded in a post, tell the host page the figure drew and how tall it is.
+  if (window.parent !== window && document.querySelector('figure svg')) {
+    var say = function () {
+      parent.postMessage({ type: 'live-figure', height: Math.ceil(document.body.getBoundingClientRect().height) }, '*');
+    };
+    say();
+    new ResizeObserver(say).observe(document.body);
+  }
+</script>
+</body>
+</html>

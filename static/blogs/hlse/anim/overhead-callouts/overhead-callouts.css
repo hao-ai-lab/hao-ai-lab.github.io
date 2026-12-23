@@ -1,0 +1,100 @@
+/* HLSE overhead figure. Same palette as the quadrant: gray is overhead,
+   the one accent (violet) is the evaluation the edit actually needed. */
+:root {
+  --bg: #ffffff; --ink: #1c1e24; --muted: #646a75; --line: #c8ccd4;
+  --acc: #5b45c9; --on: #ffffff;
+  --o1: #d9dce2; --o2: #e6e8ec; --track: #f3f4f6;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #1d1e20; --ink: #e6e7ea; --muted: #9a9fa8; --line: #474b54;
+    --acc: #a594ff; --on: #1d1e20; --o1: #43464e; --o2: #363940; --track: #26272b;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #1d1e20; --ink: #e6e7ea; --muted: #9a9fa8; --line: #474b54;
+  --acc: #a594ff; --on: #1d1e20; --o1: #43464e; --o2: #363940; --track: #26272b;
+}
+
+* { box-sizing: border-box; }
+html { background: var(--bg); }
+body {
+  margin: 0; color: var(--ink);
+  font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+.ovh { max-width: 100%; margin: 0; padding: 4px 0 8px; }
+#plot svg { display: block; width: 100%; height: auto; }
+
+svg text { font-family: inherit; fill: var(--ink); }
+.t-row { font-size: 14px; font-weight: 600; }
+.t-total { font-size: 14px; font-weight: 600; text-anchor: end; font-variant-numeric: tabular-nums; }
+.t-seg { font-size: 12.5px; text-anchor: middle; pointer-events: none; }
+.t-sec { font-size: 12px; text-anchor: middle; fill: var(--muted); pointer-events: none; font-variant-numeric: tabular-nums; }
+.t-brace.is-eval, .t-note.is-eval { fill: var(--acc); font-weight: 600; }
+.t-note { font-size: 13px; }
+.t-sub { font-size: 12px; fill: var(--muted); }
+.t-setup { font-size: 14px; }
+
+.track { fill: var(--track); }
+.seg rect { stroke: var(--bg); stroke-width: 2; cursor: pointer; transition: opacity .15s; }
+.seg.k-o1 rect { fill: var(--o1); }
+.seg.k-o2 rect { fill: var(--o2); }
+.seg.k-eval rect { fill: var(--acc); }
+.seg.k-eval .t-seg, .seg.k-eval .t-sec { fill: var(--on); }
+.seg { outline: none; }
+.seg:focus-visible rect { stroke: var(--acc); }
+.busy .seg:not(.on) { opacity: .45; }
+.seg, .late { transition: opacity .25s; }
+.pending { opacity: 0; }
+.seg.pending rect { opacity: 1; }
+.seg.pending > g, .seg.pending .leader, .seg.pending .leader-dot, .seg.pending .t-out { opacity: 0; }
+.seg > g, .leader, .leader-dot, .t-out { transition: opacity .25s; }
+.t-out { font-size: 12.5px; }
+.leader { fill: none; stroke: var(--muted); stroke-width: 1; }
+.leader-dot { fill: var(--muted); }
+.break-gap { fill: none; stroke: var(--bg); stroke-width: 7; }
+.break-line { fill: none; stroke: var(--ink); stroke-width: 1.2; }
+.phases[hidden] { display: none; }
+.brace { fill: none; stroke: var(--muted); stroke-width: 1.2; }
+.brace.is-eval { stroke: var(--acc); }
+.same { stroke: var(--acc); stroke-width: 1; stroke-dasharray: 2 4; }
+
+.t-brace { font-size: 13px; }
+.t-brace.is-end { text-anchor: end; }
+
+.topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 2px 0 12px; }
+.cases { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
+.cases[hidden] { display: none; }
+.cases button, .hint button {
+  font: inherit; font-size: 13px; color: var(--ink); background: var(--bg);
+  border: 1px solid var(--line); border-radius: 6px; padding: 3px 10px; cursor: pointer;
+}
+.cases button:hover, .hint button:hover { border-color: var(--ink); }
+.cases button:focus-visible, .hint button:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+.cases button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+.panel { margin: 6px 0 0; padding-top: 10px; border-top: 1px solid var(--line); }
+.panel:has(.phases[hidden]) { display: none; }
+.phases { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 2px 28px; font-size: 13.5px; }
+.phases li { display: grid; grid-template-columns: 12px 1fr auto 46px; gap: 8px; align-items: baseline; padding: 1px 0; transition: opacity .15s; }
+.phases i { width: 10px; height: 10px; border-radius: 2px; align-self: center; }
+.phases .k-o1 i { background: var(--o1); } .phases .k-o2 i { background: var(--o2); } .phases .k-eval i { background: var(--acc); }
+.phases b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.phases em { font-style: normal; color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
+.phases .k-eval span, .phases .k-eval b { color: var(--acc); font-weight: 600; }
+.phases.busy li:not(.on) { opacity: .4; }
+.hint { margin: 0 0 0 auto; font-size: 13px; color: var(--muted); }
+.hint button { margin-left: 0; }
+.seg.on rect { stroke: var(--ink); }
+@media (max-width: 560px) { .phases { grid-template-columns: 1fr; } }
+
+@media (prefers-reduced-motion: reduce) { * { transition-duration: .01s !important; } }
+.t-brace.is-end { text-anchor: end; }
+
+/* the outline of every phase is there from the start; the clock fills it */
+.seg.pending { opacity: 1; }
+.seg rect.ghost, .seg.pending rect.ghost { opacity: .45; }
+.seg.pending > g, .seg.pending .leader, .seg.pending .leader-dot, .seg.pending .t-out { opacity: .55; }
+.seg.k-eval.pending .t-seg, .seg.k-eval.pending .t-sec { fill: var(--ink); }
+.seg.now > g, .seg.now .leader, .seg.now .leader-dot, .seg.now .t-out { opacity: 1; }
+.seg.now .t-seg, .seg.now .t-out { font-weight: 700; }

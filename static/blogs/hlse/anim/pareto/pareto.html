@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GB200 Decode Pareto Frontiers</title>
+<script>
+(function(){var q=new URLSearchParams(location.search);if(q.get('theme'))document.documentElement.dataset.theme=q.get('theme');})();
+</script>
+<style>
+:root {
+  --bg: #ffffff; --ink: #1c1e24; --muted: #646a75; --faint: #9aa0aa; --line: #c8ccd4;
+  --panel: #f7f8fa; --on: #ffffff;
+  --state: #4a5261;
+  --state-1: #f3f4f7;
+  --state-2: #dadee6;
+  --keep: #5b45c9;   --keep-1: #eeebfb;   --keep-2: #d4ccf6;
+  --hlse: #5b45c9;   --hlse-1: #eeebfb;   --hlse-2: #d4ccf6;
+  --change: #a86c06; --change-1: #fdf3dc; --change-2: #f3d79a;
+  --fault: #c93426;  --fault-1: #fbe6e3;  --fault-2: #f2b8b0;
+  --base: #8a909b;   --base-1: #f0f1f3;   --base-2: #d9dce2;
+}
+:root[data-theme="dark"] {
+  --bg: #1d1e20; --ink: #e6e7ea; --muted: #9a9fa8; --faint: #6f747d; --line: #474b54;
+  --panel: #24262a; --on: #1d1e20;
+  --state: #aab1bf;
+  --state-1: #26292f;
+  --state-2: #3d424c;
+  --keep: #a594ff;   --keep-1: #272345;   --keep-2: #3d3670;
+  --hlse: #a594ff;   --hlse-1: #272345;   --hlse-2: #3d3670;
+  --change: #e9b44c; --change-1: #3a2e12; --change-2: #5e4a1c;
+  --fault: #ff7a6b;  --fault-1: #3d1b18;  --fault-2: #6a2b25;
+  --base: #8a909b;   --base-1: #2a2c30;   --base-2: #3a3d43;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #1d1e20; --ink: #e6e7ea; --muted: #9a9fa8; --faint: #6f747d; --line: #474b54;
+    --panel: #24262a; --on: #1d1e20;
+    --state: #aab1bf;
+  --state-1: #26292f;
+  --state-2: #3d424c;
+  --keep: #a594ff;   --keep-1: #272345;   --keep-2: #3d3670;
+    --hlse: #a594ff;   --hlse-1: #272345;   --hlse-2: #3d3670;
+    --change: #e9b44c; --change-1: #3a2e12; --change-2: #5e4a1c;
+    --fault: #ff7a6b;  --fault-1: #3d1b18;  --fault-2: #6a2b25;
+    --base: #8a909b;   --base-1: #2a2c30;   --base-2: #3a3d43;
+  }
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { background: var(--bg); }
+body {
+  background: var(--bg); color: var(--ink);
+  font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+.wrap { padding: 10px 12px 6px; position: relative; max-width: 960px; margin: 0 auto; }
+svg { width: 100%; height: auto; display: block; }
+svg text { font-family: inherit; }
+
+.t-title { font-size: 14.5px; font-weight: 700; fill: var(--ink); }
+.t-sub { font-size: 11.5px; fill: var(--muted); }
+.t-ax { font-size: 11px; fill: var(--muted); }
+.t-pt { font-size: 11px; font-weight: 700; fill: var(--ink); }
+.t-pill { font-size: 11px; font-weight: 700; fill: var(--keep); text-anchor: middle; }
+.line-draw { transition: stroke-dashoffset 0.9s cubic-bezier(.4,0,.2,1); }
+.pop { opacity: 0; transition: opacity 0.35s ease; }
+.pop.on { opacity: 1; }
+.hit { cursor: pointer; }
+
+#tip {
+  position: fixed; pointer-events: none; z-index: 99; min-width: 230px;
+  padding: 9px 12px; border-radius: 8px; font-size: 12px; line-height: 1.4;
+  background: var(--panel); color: var(--ink); border: 1px solid var(--line);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25); opacity: 0; transition: opacity 0.12s ease;
+  font-variant-numeric: tabular-nums;
+}
+#tip.on { opacity: 1; }
+#tip .tip-hd { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 6px; padding-bottom: 5px; border-bottom: 1px solid var(--line); }
+#tip .tip-sp { display: inline-block; padding: 1px 6px; border-radius: 999px; font-size: 11px; font-weight: 700; color: var(--keep); background: var(--keep-1); border: 1px solid var(--keep-2); }
+#tip .tip-grid { display: grid; grid-template-columns: auto 1fr 1fr; gap: 3px 14px; align-items: baseline; }
+#tip .tip-col { font-size: 10.5px; color: var(--muted); text-align: right; }
+#tip .tip-lbl { font-weight: 600; white-space: nowrap; }
+#tip .tip-lbl.hl { color: var(--hlse); font-weight: 700; }
+#tip .tip-lbl.base { color: var(--muted); }
+#tip .tip-val { text-align: right; white-space: nowrap; }
+#tip .tip-val.hl { font-weight: 700; color: var(--ink); }
+#tip .tip-val.base { color: var(--muted); }
+
+.replay {
+  display: block; margin: 6px 0 0 auto; font: 13px/1 inherit; font-family: inherit;
+  color: var(--muted); background: transparent; border: 1px solid var(--line); border-radius: 6px;
+  padding: 5px 10px; cursor: pointer;
+}
+.replay:hover { color: var(--ink); border-color: var(--muted); }
+.replay[hidden] { display: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <svg id="fig" viewBox="0 0 920 620" role="img" aria-label="GB200 decode Pareto frontiers across four frontier open models"></svg>
+  <div id="tip"></div>
+  <button type="button" class="replay" id="replay">Replay</button>
+</div>
+<script src="pareto.js?v=2"></script>
+</body>
+</html>

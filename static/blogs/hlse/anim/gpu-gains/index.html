@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Six changes inside the GPU: what was slow, and what fixed it</title>
+<script>(t=>{if(t)document.documentElement.dataset.theme=t})(new URLSearchParams(location.search).get('theme'))</script>
+<style>
+:root{--bg:#fff;--ink:#1c1e24;--muted:#646a75;--line:#d3d6de;--hair:#eef0f4;--old:#7b8494;--old-1:#e3e6ec;--new:#5b45c9;--new-1:#e4dffa;--new-2:#a99bea;--bad:#c93426;--bad-1:#fbdfda;--go:#a86c06}
+:root[data-theme=dark]{--bg:#1d1e20;--ink:#e6e7ea;--muted:#a3a8b1;--line:#474b54;--hair:#292c31;--old:#8f97a5;--old-1:#363a43;--new:#a594ff;--new-1:#352f63;--new-2:#6d5fc0;--bad:#ff7a6b;--bad-1:#4d2420;--go:#e9b44c}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1d1e20;--ink:#e6e7ea;--muted:#a3a8b1;--line:#474b54;--hair:#292c31;--old:#8f97a5;--old-1:#363a43;--new:#a594ff;--new-1:#352f63;--new-2:#6d5fc0;--bad:#ff7a6b;--bad-1:#4d2420;--go:#e9b44c}}
+*{box-sizing:border-box}html{background:var(--bg)}body{margin:0;color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}button:focus-visible{outline:2px solid var(--new);outline-offset:2px}
+#tabs{display:grid;grid-template-columns:repeat(6,1fr);border-bottom:1px solid var(--line)}
+#tabs button{padding:9px 4px;font-size:14px;font-weight:600;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-1px}#tabs button:hover{color:var(--ink)}#tabs button[aria-selected=true]{color:var(--ink);border-color:var(--new)}
+#tabs i{font-style:normal;font-weight:500;margin-right:5px;color:var(--muted)}
+h2{font-size:21px;line-height:1.25;margin:16px 0 8px;text-wrap:balance}
+#words{padding-bottom:16px}.why{display:grid;grid-template-columns:1fr 1fr;gap:6px 28px;}.why p{margin:0;font-size:14.5px}.why b{display:block}.why p:first-child b{color:var(--bad)}.why p:last-child b{color:var(--new)}
+svg{display:block;width:100%;overflow:visible}text{font:13.5px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;fill:var(--ink)}
+.m{fill:var(--muted)}.b{font-weight:650}.h{font-size:16px;font-weight:700}.mid{text-anchor:middle}.end{text-anchor:end}.s{font-size:12.5px}.w{fill:var(--bg);font-weight:600}.xl{font-size:27px;font-weight:700}
+#gain{display:flex;flex-wrap:wrap;align-items:baseline;align-content:flex-start;gap:2px 14px;margin:12px 0 0;padding-top:11px;border-top:1px solid var(--line)}#gain b{font-size:19px;color:var(--new)}
+.foot{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:8px;font-size:13px;color:var(--muted)}
+#play{font-size:13px;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:3px 10px}#play:hover{color:var(--ink)}#play[hidden]{display:none}
+@media(max-width:620px){#tabs{grid-template-columns:repeat(3,1fr)}#tabs button{font-size:13px}.why{grid-template-columns:1fr}h2{font-size:19px}}
+</style>
+</head>
+<body>
+<main id="fig">
+ <nav id="tabs" role="tablist" aria-label="Six changes"></nav>
+ <div id="words"><h2 id="title"></h2><div class="why"><p><b>What was slow</b><span id="slow"></span></p><p><b>What the model changed</b><span id="fix"></span></p></div></div>
+ <svg id="svg" role="img"></svg>
+ <p id="gain"></p>
+ <div class="foot"><span>Counts come from the code. Bar lengths are illustrative: the run recorded no cycle trace.</span><button id="play" type="button">Pause</button></div>
+</main>
+<script src="../play.js?v=5"></script>
+<script src="gpu-gains.js?v=1"></script>
+</body>
+</html>

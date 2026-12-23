@@ -16,14 +16,24 @@
 
 {{- $pages := where .Site.RegularPages "Type" "in" (slice "blogs") -}}
 {{- $paginator := .Paginate $pages -}}
+<style>
+.post-image-themed .cover-img-dark { display: none; }
+body.dark .post-image-themed .cover-img-light { display: none; }
+body.dark .post-image-themed .cover-img-dark { display: block; }
+</style>
 <div class="posts-list">
   {{- range $paginator.Pages -}}
   {{- $post := . -}}
   <article class="post-preview">
     {{- with $post.Params.cover.image -}}
     {{- $coverURL := partial "cover-url.html" (dict "page" $post "image" .) -}}
-    <div class="post-image">
-      <img src="{{ $coverURL }}" alt="{{ $post.Params.cover.alt | default $post.Title }}">
+    {{- $darkCover := $post.Params.cover.darkimage -}}
+    <div class="post-image{{ if $darkCover }} post-image-themed{{ end }}">
+      <img{{ if $darkCover }} class="cover-img-light"{{ end }} src="{{ $coverURL }}" alt="{{ $post.Params.cover.alt | default $post.Title }}">
+      {{- with $darkCover -}}
+      {{- $darkCoverURL := partial "cover-url.html" (dict "page" $post "image" .) -}}
+      <img class="cover-img-dark" src="{{ $darkCoverURL }}" alt="{{ $post.Params.cover.alt | default $post.Title }}">
+      {{- end -}}
     </div>
     {{- end -}}
     <div class="post-details">

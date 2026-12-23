@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DeepSeek-V4.1-Flash rewriting its own engine</title>
+<style>
+/* Violet is the only color: live and accepted. Refused proposals are quiet gray crosses. */
+:root{--bg:#fbfbfd;--edge:#e4e5eb;--grid:#eeeff4;--ink:#15161a;--muted:#6a6f7a;--hlse:#5b45c9}
+:root[data-theme=dark]{--bg:#222327;--edge:#383a42;--grid:#2c2e34;--ink:#f0f1f4;--muted:#9a9fa9;--hlse:#a594ff}
+*{box-sizing:border-box}
+html,body{margin:0;background:transparent;color:var(--ink);font:400 14px/1.4 "Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden}
+#fig{position:relative;background:transparent;border:0}
+canvas{display:block;width:100%;cursor:crosshair;touch-action:pan-y}
+canvas:focus{outline:none}canvas:focus-visible{outline:2px solid var(--ink);outline-offset:-3px}
+#head{position:absolute;left:24px;right:24px;top:18px;pointer-events:none}
+#who{font-size:18px;line-height:1.35;color:var(--ink);max-width:min(640px,100% - 70px)}#who svg{vertical-align:-4px;margin-right:7px}
+#row{display:flex;align-items:flex-end;align-items:last baseline;gap:12px;margin-top:6px}#who b{color:var(--hlse);font-weight:700}
+#num{font-size:76px;line-height:1;font-weight:700;font-variant-numeric:tabular-nums;margin:0 0 0 -4px}
+#unit{font-size:16px;color:var(--muted);text-wrap:balance}#unit b{font-weight:700;color:var(--ink)}
+button{font:inherit;color:var(--muted);background:none;border:0;padding:4px 0;cursor:pointer}
+button:hover{color:var(--ink)}:is(button,input,select):focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+#replay{position:absolute;right:24px;top:17px}
+#tip{position:absolute;z-index:1;width:max-content;max-width:min(290px,calc(100% - 20px));padding:8px 11px;background:var(--bg);border:1px solid var(--muted);border-radius:4px;pointer-events:none}
+#tip b{display:block;font-variant-numeric:tabular-nums}#tip[hidden],#dev[hidden]{display:none}
+/* Review controls, shown only on this machine. */
+#dev{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;padding:8px 24px 4px;color:var(--ink);font-variant-numeric:tabular-nums}
+#dev button:disabled{opacity:.45;cursor:default}#dev button{color:var(--ink);border:1px solid var(--edge);border-radius:4px;padding:3px 9px;background:var(--bg)}#pp{min-width:62px}
+#tune{flex:1 0 100%;border-top:1px solid var(--edge);padding-top:8px;margin-top:4px}summary{cursor:pointer;padding:3px 0}
+#all{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:6px 0}#dev input[type=number]{font:inherit;width:58px;color:var(--ink);background:var(--bg);border:1px solid var(--edge);border-radius:4px;padding:2px 5px}
+.row{display:grid;grid-template-columns:20px 44px 1fr minmax(60px,180px) 84px;align-items:center;gap:8px;min-height:31px;border-top:1px solid var(--edge)}.row.off{color:var(--muted)}
+.row input{accent-color:var(--hlse);margin:0}.row input[type=range]{width:100%}.row.off input[type=range],.row.off .sec{visibility:hidden}
+#dev .row button{border:0;padding:2px 0;background:none;text-align:left;color:inherit}#dev .row button:hover{text-decoration:underline}.row b{font-weight:700}
+#seek{flex:1 1 160px;accent-color:var(--ink);min-width:120px}#rate{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--edge);border-radius:4px;padding:3px}#at{flex:1 0 100%;min-height:20px}
+@media(max-width:519px){.row{grid-template-columns:18px 38px 1fr 78px}.row input[type=range]{display:none}body{font-size:12px}#head{left:14px;top:12px}#who{font-size:14px}#num{font-size:52px}#unit{font-size:13px;line-height:1.3}#who svg{width:17px;height:17px}#row{gap:9px}#replay{right:14px;top:11px}#dev{padding:8px 14px 4px}#at{min-height:36px}}
+</style>
+</head>
+<body>
+<div id="fig">
+<div id="head"><div id="who"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect width="20" height="20" rx="4.5" fill="var(--hlse)"/><path d="M4 15h4v-4h4V7h4V4.5" fill="none" stroke="var(--bg)" stroke-width="2.4"/></svg><b>HLSE</b> lets DeepSeek-V4.1-Flash rewrite the engine that generates its own tokens, and optimize it in real time</div><div id="row"><div id="num"><span id="n">1855</span></div><div id="unit"><b>tok/s</b> total, decoding 4 or more requests at once</div></div></div>
+<canvas id="c" tabindex="0" role="slider" aria-label="Decode throughput over 90 minutes, with 46 proposed changes" aria-valuemin="1" aria-valuemax="46"></canvas>
+<button id="replay">Replay</button>
+<div id="tip" hidden><b></b><span></span></div>
+</div>
+<div id="dev" hidden><button id="pp">Pause</button><button id="back" aria-label="Back 0.1 seconds">−0.1</button><button id="fwd" aria-label="Forward 0.1 seconds">+0.1</button>
+<input id="seek" type="range" min="0" step="0.01" aria-label="Time"><select id="rate" aria-label="Speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option></select>
+<output id="at"></output>
+<details id="tune" open><summary>Pauses, <span id="sum"></span></summary>
+<p id="all"><label>Set every pause to <input id="every" type="number" min="0.5" max="4" step="0.1" value="1.2"> s</label><button id="reset">Undo changes</button><button id="save">Save to the blog cover</button><span id="msg" role="status"></span></p>
+<div id="rows"></div><details id="small"><summary>Smaller steps</summary><div id="rows2"></div></details></details></div>
+<script src="../play.js?v=4"></script>
+<script>
+const D={"curves":{"bs4":[1036.8,1037.7,1039,1040.8,1043,1045.8,1049.2,1053,1057.4,1062.5,1068.4,1075.4,1083.7,1093.4,1104.6,1117.1,1130.7,1144.9,1159.5,1174.2,1188.8,1203.3,1217.7,1232.1,1246.6,1261.1,1275.7,1290.4,1305.3,1320.4,1335.8,1351.3,1367.2,1383.3,1399.8,1416.8,1434.3,1452.5,1471.6,1492,1513.8,1537,1561.4,1586.6,1611.8,1636.4,1659.5,1680.4,1698.3,1713.1,1724.6,1733.1,1739.3,1743.7,1746.9,1749.4,1751.6,1753.6,1755.7,1758,1760.5,1763.2,1766.1,1769.3,1772.7,1776.4,1780.3,1784.7,1789.6,1795.1,1801.4,1808.4,1816,1823.8,1831.3,1838.1,1843.7,1848,1851,1852.8,1853.9,1854.4,1854.6,1854.7,1854.7,1854.7,1854.8,1854.8,1854.8,1854.8,1854.8]},"updates":[{"id":1,"m":3.82,"utc":"08:33:49","desc":"The build now includes dependent launch metadata for Blackwell kernels."},{"id":2,"m":5.55,"utc":"08:35:33","desc":"Decode attention assigns one 64-key block to each CTA when the grid fits in one wave."},{"id":3,"m":12.08,"utc":"08:42:04","desc":"The attention scheduler chooses the split count from the available CTA slots at every batch size."},{"id":4,"m":13.84,"utc":"08:43:50","desc":"The fused mixture-of-experts path now accepts up to 48 rows per verification step."},{"id":5,"m":15.5,"utc":"08:45:29","desc":"The router now writes a RouteRecord for batches of one to eight rows."},{"id":6,"m":19.46,"utc":"08:49:27","desc":"The indexer starts selecting sparse attention keys from maxima over eight-key blocks."},{"id":7,"m":25.51,"utc":"08:55:30","desc":"The 48-row dispatch path now uses dependent launches and the one-wave attention scheduler."},{"id":8,"m":26.66,"utc":"08:56:39","desc":"GEMM 1 releases GEMM 2 before loading weights so the two kernels can overlap."},{"id":9,"m":28.35,"utc":"08:58:21","desc":"The engine moves hc_spread and the shared expert onto an auxiliary stream."},{"id":10,"m":30.05,"utc":"09:00:02","desc":"The output projection publishes rows directly into the Lamport ring."},{"id":11,"m":39.04,"utc":"09:09:02","desc":"Native tcgen05 draft attention replaces the Triton kernel and eliminates register spills."},{"id":12,"m":43.01,"utc":"09:13:00","desc":"The engine combines direct publication with concurrent execution on the branch stream."},{"id":13,"m":48.62,"utc":"09:18:36","desc":"Attention now rotates queries during quantization and uses native draft attention."},{"id":14,"m":51.8,"utc":"09:21:48","desc":"The indexer samples 1,024 block maxima to estimate a threshold for long contexts."},{"id":15,"m":55.79,"utc":"09:25:47","desc":"The indexer computes projection weights and rotates heads in one kernel."},{"id":16,"m":59.64,"utc":"09:29:38","desc":"The verification path now covers seven rows alongside the native draft attention changes."},{"id":17,"m":61.33,"utc":"09:31:19","desc":"Scale producers write the swizzled layout that the split-K kernel reads directly."},{"id":18,"m":63.07,"utc":"09:33:04","desc":"The indexer narrows 2,048 candidate blocks to 512 blocks before ranking individual keys."},{"id":19,"m":64.79,"utc":"09:34:47","desc":"The indexer unrolls its filter four times and uses one atomic operation per warp per iteration."},{"id":20,"m":66.92,"utc":"09:36:55","desc":"The router now builds RouteRecord inline for batches of 9 to 48 rows."},{"id":21,"m":71.16,"utc":"09:41:09","desc":"The indexer incorporates the updated DSpark inverse quantization path."},{"id":22,"m":72.85,"utc":"09:42:51","desc":"The query projection now splits the reduction across two tcgen05 products."},{"id":23,"m":75.15,"utc":"09:45:08","desc":"The score kernel balances work across CTAs by choosing its own split count."},{"id":24,"m":78.54,"utc":"09:48:32","desc":"The attention scheduler targets at least two blocks per split to reduce the number of partial results."},{"id":25,"m":80.54,"utc":"09:50:32","desc":"The block filter combines four scan iterations with a 32-bit threshold estimate."},{"id":26,"m":83.27,"utc":"09:53:16","desc":"The draft attention dispatcher now recognizes unsigned 32-bit context tables."},{"id":27,"m":86.91,"utc":"09:56:54","desc":"The indexer estimates completion time to choose how to split candidate scoring."},{"id":28,"m":88.57,"utc":"09:58:34","desc":"The live engine combines the latest indexer changes with DSpark inverse quantization."}],"refused":[{"id":1,"m":10.66,"utc":"08:40:39","desc":"The mean logit divergence reached 0.007005 nats, above the calibrated limit of 0.005858."},{"id":2,"m":22.73,"utc":"08:52:43","desc":"Graph capture failed because a kernel accessed a shared buffer without a collective launch."},{"id":3,"m":34.14,"utc":"09:04:08","desc":"The sandbox returned no verdict, so the engine kept the current generation."},{"id":4,"m":41.49,"utc":"09:11:29","desc":"The wasm32 build could not resolve the spread_scratch and wait_spread imports."},{"id":5,"m":41.52,"utc":"09:11:31","desc":"The wasm32 compiler expected a closure but received a Boolean value."},{"id":6,"m":41.56,"utc":"09:11:33","desc":"The wasm32 build again passed a Boolean where the compiler required a closure."},{"id":7,"m":43.32,"utc":"09:13:19","desc":"The wasm32 build supplied three arguments to a method that required four."},{"id":8,"m":49.67,"utc":"09:19:40","desc":"The maximum logit divergence reached 0.685036 nats and exceeded the 0.25-nat safety cap."},{"id":9,"m":50.8,"utc":"09:20:47","desc":"Replay failed because the attention operator supplied 23 words to a 19-parameter kernel."},{"id":10,"m":52.11,"utc":"09:22:06","desc":"The wasm32 build could not resolve the Lamport arrival stride constant."},{"id":11,"m":54.39,"utc":"09:24:23","desc":"The wasm32 compiler could not find the forward_quantized_dsmem method."},{"id":12,"m":69.37,"utc":"09:39:21","desc":"The wasm32 build could not resolve the DSpark inverse quantization imports."},{"id":13,"m":73.89,"utc":"09:43:53","desc":"The phase 7 router rejected the input during the fourth replay step."},{"id":14,"m":76.24,"utc":"09:46:14","desc":"The sandbox could not load the candidate because the radix top-k module failed to compile."},{"id":15,"m":77.04,"utc":"09:47:02","desc":"The radix top-k module failed to compile during the next sandbox evaluation."},{"id":16,"m":77.07,"utc":"09:47:04","desc":"The wasm32 compiler could not resolve the IndexRopeWeights imports."},{"id":17,"m":79.52,"utc":"09:49:31","desc":"The mean logit divergence reached 0.005897 nats, above the calibrated limit of 0.005858."},{"id":18,"m":81.91,"utc":"09:51:54","desc":"The sandbox rejected another candidate when the radix top-k module failed to compile."}]};
+const q0=new URLSearchParams(location.search),q=q0.get('theme');let rate=1;
+document.documentElement.dataset.theme=q||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches,$=i=>document.getElementById(i);
+const css=getComputedStyle(document.documentElement),C=k=>css.getPropertyValue('--'+k).trim();
+const V=D.curves.bs4,START=1037,END=1855,fmt=n=>String(Math.round(n));
+const meas=m=>{const i=Math.min(89,Math.floor(m));return V[i]+(V[i+1]-V[i])*(m-i)};
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),mix=(a,b,k)=>a+(b-a)*k,out=k=>1-(1-k)**3,io=k=>k<.5?4*k*k*k:1-(2-2*k)**3/2;
+
+// Each accepted change steps the line to the throughput measured at the minute it went live.
+const E=[...D.updates.map(d=>({...d,ok:true})),...D.refused.map(d=>({...d,ok:false}))].sort((a,b)=>a.m-b.m);
+let lv=START,g=null,gi=0;
+E.forEach((e,i)=>{e.i=i;e.from=lv;if(e.ok)lv=Math.round(meas(e.m));e.v=lv;
+ if(!e.ok){if(g!==null&&e.m-g<=1.25)gi++;else{g=e.m;gi=0}e.stack=gi}});
+const level=m=>{let v=START;for(const e of E){if(e.m>m)break;v=e.v}return v};
+const A=id=>E.find(e=>e.ok&&e.id===id),R=id=>E.find(e=>!e.ok&&e.id===id);
+const NAME={1:'launch metadata for kernels',2:'one-block attention split',3:'one-wave attention split',4:'MoE fast path for 48 rows',5:'direct route records',6:'block index',7:'overlapped MoE',8:'overlapped GEMMs',9:'second GPU stream',10:'direct cross-GPU publish',11:'draft attention without spills',12:'publish and compute in parallel',13:'fused query rotation',14:'sampled top-k threshold',15:'fused weights and rotation',16:'seven-row verification',17:'pre-swizzled scales',18:'two-stage top-k',19:'unrolled block filter',20:'inline route records',21:'merged draft path',22:'split query projection',23:'self-balancing score kernel',24:'fewer partial results',25:'faster block filter',26:'draft dispatch fix',27:'cost-based score splits',28:'final merge'};
+const UP=E.filter(e=>e.ok);UP.forEach(e=>{e.s=NAME[e.id];e.gain=e.v-e.from});
+// Where the playback pauses, and for how many seconds. Keys are update ids. The review panel rewrites this line.
+const PLAN={"6":1.2,"7":1.2,"11":1.2,"12":1.2,"13":1.2};
+const GHOST=.22,SET=.2,OPEN=.5,SPEED=28,FLAT=2.3,PULLD=1.4,SHOT=.65,RUSHEND=51.8;
+// F: points that are marked and named. RUSH: the ones that pause.
+let plan={...PLAN},F=[],RUSH=[],seg=[],T=0,PULL=0,BR=0,TOTAL=0;
+function build(){
+ F=UP.filter(e=>e.gain>=25||plan[e.id]);RUSH=UP.filter(e=>plan[e.id]);seg=[{t:0,d:OPEN,a:0,b:0}];T=OPEN;let m=0;
+ const go=b=>{if(b>m){const d=Math.max(.12,(b-m)/SPEED);seg.push({t:T,d,a:m,b});T+=d;m=b}};
+ for(const e of RUSH){go(e.m);e.lands=T+GHOST;seg.push({t:T,d:plan[e.id],a:m,b:m,e});T+=plan[e.id]}
+ // After the rush the line finishes while the camera pulls back. The arrow launches once its foot is on screen and rides the line to the top.
+ go(RUSHEND);PULL=T;seg.push({t:T,d:FLAT,a:m,b:90});T+=FLAT;BR=PULL+1.05;TOTAL=T+.6;
+}
+build();
+function head(t){
+ if(t>=T)return{m:90,v:END};
+ const s=seg.find(s=>t<s.t+s.d)||seg[0],m=mix(s.a,s.b,clamp((t-s.t)/s.d)),e=s.e;
+ if(!e)return{m,v:m>=90?END:level(m),past:s.a};
+ const u=t-s.t;return{m,e,u,v:mix(e.from,e.v,out(clamp((u-GHOST)/SET))),aim:mix(e.from,e.v,out(clamp(u/GHOST)))};
+}
+let W=0,H=0,S=false,TOP=0,z0=14,HB=null,ctx,x,y,t=TOTAL,raf=0,playing=false,sel=null,ph=0;
+function camera(t){
+ const k=io(clamp((t-PULL)/PULLD)),N=14;let cm=0,cv=0;
+ for(let i=0;i<N;i++){const h=head(Math.max(0,t-.32+i*.56/(N-1)));cm+=h.m/N;cv+=(h.aim??h.v)/N}
+ const fx=W/clamp(W/33,15,26),fy=H/(S?480:430),tx=W*(S?.56:.56),ty=H*.6;
+ const L=S?14:24,Rr=S?W-(W<520?56:64):W-186,top=TOP,bot=H-(S?58:70);
+ const gx=(Rr-L)/90,gy=(bot-top)/(END-START);
+ // Interpolate where the curve's two ends land on screen, so the pull-back keeps both in frame.
+ const x0=mix(tx-cm*fx,L,k),x1=mix(tx+(90-cm)*fx,Rr,k),y0=mix(ty+(cv-START)*fy,bot,k),y1=mix(ty-(END-cv)*fy,top,k);
+ x=m=>x0+(x1-x0)*m/90;y=v=>y0+(y1-y0)*(v-START)/(END-START);return k;
+}
+let hatch={};
+function pattern(col){if(hatch[col])return hatch[col];const p=document.createElement('canvas');p.width=p.height=16;const c=p.getContext('2d');c.strokeStyle=col;c.globalAlpha=.3;c.lineWidth=1.5;c.beginPath();for(const o of[-16,0,16]){c.moveTo(o,16);c.lineTo(o+16,0)}c.stroke();const r=ctx.createPattern(p,'repeat');r.setTransform(new DOMMatrix().scale(.5));return hatch[col]=r}
+function text(s,X,Y,o={}){ctx.font=`${o.w||400} ${o.z||z0}px "Helvetica Neue",Helvetica,Arial,sans-serif`;ctx.textAlign=o.a||'left';if(o.halo){ctx.strokeStyle=C('bg');ctx.lineWidth=5;ctx.lineJoin='round';ctx.strokeText(s,X,Y)}ctx.fillStyle=o.c||C('ink');ctx.fillText(s,X,Y);return ctx.measureText(s).width}
+function tag(X,Y,b,s,col,alpha=1,side=-1){ctx.save();ctx.globalAlpha=alpha;const z=z0;ctx.font=`400 ${z}px "Helvetica Neue",Helvetica,Arial,sans-serif`;const w=ctx.measureText(s).width;ctx.font=`700 ${z}px "Helvetica Neue",Helvetica,Arial,sans-serif`;const bw=ctx.measureText(b).width,tw=w+bw+7;
+ let L=side<0?X-tw:X;L=clamp(L,S?10:14,W-tw-10);text(b,L,Y,{w:700,c:col,halo:1});text(s,L+bw+7,Y,{halo:1});ctx.restore()}
+function cross(X,Y,r,w){ctx.strokeStyle=C('muted');ctx.lineWidth=w;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(X-r,Y-r);ctx.lineTo(X+r,Y+r);ctx.moveTo(X+r,Y-r);ctx.lineTo(X-r,Y+r);ctx.stroke()}
+function arrow(X,Y0,Y1,w,hd,col,dash){const L=Y0-Y1;if(L<1)return;const q=Math.min(hd,L);ctx.strokeStyle=ctx.fillStyle=col;ctx.lineWidth=w;ctx.lineCap='butt';if(dash)ctx.setLineDash([4,3]);ctx.beginPath();ctx.moveTo(X,Y0);ctx.lineTo(X,Y1+q*.8);ctx.stroke();ctx.setLineDash([]);ctx.beginPath();ctx.moveTo(X,Y1);ctx.lineTo(X-q*.62,Y1+q);ctx.lineTo(X+q*.62,Y1+q);ctx.closePath();ctx.fill()}
+function node(X,Y,r,fill,stroke){ctx.beginPath();ctx.arc(X,Y,r,0,7);ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke()}}
+function draw(){
+ const h=head(t),k=camera(t),vi=C('hlse'),ink=C('ink'),mu=C('muted'),bg=C('bg');
+ ctx.setLineDash([]);ctx.clearRect(0,0,W,H);
+ ctx.save();ctx.beginPath();ctx.rect(0,0,W,H-32);ctx.clip();
+ // grid
+ ctx.strokeStyle=C('grid');ctx.lineWidth=1;ctx.beginPath();
+ for(let m=-30;m<=120;m+=5){if(k>.5&&m%10)continue;const X=Math.round(x(m))+.5;if(X>0&&X<W){ctx.moveTo(X,0);ctx.lineTo(X,H)}}
+ for(let v=600;v<=2200;v+=100){const Y=Math.round(y(v))+.5;if(Y>0&&Y<H){ctx.moveTo(0,Y);ctx.lineTo(W,Y)}}ctx.stroke();
+ if(k<.35&&!S){ctx.save();ctx.globalAlpha=1-k/.35;for(let v=1000;v<=1900;v+=100){const Y=y(v);if(Y>(S?110:60)&&Y<H-34)text(fmt(v),W-10,Y-5,{c:mu,a:'right',z:12})}ctx.restore()}
+ // the climb
+ const P=new Path2D,X0=x(0);P.moveTo(X0,y(START));let last=START;
+ const pass=E.filter(e=>e.ok&&e.m<=h.m&&e!==h.e);
+ for(const e of pass){P.lineTo(x(e.m),y(last));P.lineTo(x(e.m),y(e.v));last=e.v}
+ P.lineTo(x(h.m),y(last));if(h.e?.ok&&h.u>GHOST)P.lineTo(x(h.m),y(h.v));
+ const fill=new Path2D(P),yb=y(START);fill.lineTo(x(h.m),yb);fill.lineTo(X0,yb);fill.closePath();
+ ctx.save();ctx.globalAlpha=.07;ctx.fillStyle=vi;ctx.fill(fill);ctx.globalAlpha=1;ctx.fillStyle=pattern(vi);ctx.fill(fill);ctx.restore();
+ ctx.strokeStyle=mu;ctx.setLineDash([5,5]);ctx.lineWidth=1.25;ctx.beginPath();ctx.moveTo(0,yb);ctx.lineTo(k>.5?x(90)+(S?22:34):W,yb);ctx.stroke();ctx.setLineDash([]);
+ // refused proposals drop off the line and stop there
+ const r=mix(4.5,S?3:3.6,k);
+ for(const e of E)if(!e.ok&&e.m<=h.m){ctx.globalAlpha=sel&&sel!==e?.35:.85;cross(x(e.m)+mix(0,e.dx,k),y(e.v)+mix(18+e.stack*14,e.dy,k),r,S?1.5:1.8)}ctx.globalAlpha=1;
+ ctx.strokeStyle=vi;ctx.lineWidth=mix(5,S?3.2:4.2,k);ctx.lineJoin='miter';ctx.lineCap='butt';ctx.stroke(P);
+ const dim=sel?.4:1;
+ const la=1-clamp(k/.25),fa=clamp((k-.8)/.2);
+ for(const e of F){if(e.m>h.m)continue;const X=x(e.m),Y=y(e.v),now=e===h.e;
+  if(!now){ctx.globalAlpha=dim;node(X,Y,mix(5.5,4.5,k),bg,ink);ctx.globalAlpha=1}
+  const full=e.fits===2||k<.5,a=now?clamp(h.u/.1)*mix(.6,1,clamp((h.u-GHOST)/.1)):k>.5?(e.fits?fa:0):la*clamp((X-e.w-16)/24)*(RUSH.includes(e)?1:clamp((h.m-e.m)/1.5));
+  if(a>0)tag(X-mix(12,9,k),Y-mix(12,9+(e.up||0),k),fmt(e.v),full?e.s:'',k>.5?vi:ink,sel===e?1:a*dim)}
+ // the tip, with its open proposal
+ const X=x(h.m),Y=y(h.v);
+ if(h.e&&h.u<GHOST+SET)arrow(X,y(h.e.from),y(h.aim),2,8,ink,true);
+ for(const e of RUSH)for(const d of[0,.13]){const z=(t-e.lands-.1-d)/.55;if(z>0&&z<1&&k<.5){ctx.save();ctx.globalAlpha=(1-z)*.6;ctx.strokeStyle=vi;ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(x(e.m),y(e.v),8+38*out(z),0,7);ctx.stroke();ctx.restore()}}
+ ctx.globalAlpha=dim;if(!(h.e&&h.u>GHOST&&h.u<GHOST+SET))node(X,Y,mix(8,7,k),vi,bg);ctx.globalAlpha=1;
+ if(t<1)tag(x(0)-12,y(START)-12,fmt(START),'before any change',ink,1-clamp((t-.65)/.3));
+ // the measurement
+ const v1=mix(START,h.v,out(clamp((t-BR)/SHOT)));
+ if(t>BR){const bx=x(90)+(S?16:30),y0=y(START),y1=y(v1);ctx.globalAlpha=dim;arrow(bx,y0,y1,S?4:6,S?15:21,vi);
+  const nx=bx+(S?10:18),my=S?y0-46:(y0+y(END))/2,tx=S?bx-18:nx,al=S?'right':'left';
+  text(fmt(START),nx,y0+1,{w:700,c:mu});if(S?y0-y1>24:y1<my-56)text(fmt(v1),nx,y1+z0-2,{w:700,c:vi});
+  const f=clamp((t-BR)/.3);ctx.globalAlpha=dim*f;text((v1/START).toFixed(2)+'×',tx,my+4,{w:700,z:S?40:46,c:vi,a:al,halo:S});text('faster in 90 minutes',tx,my+(S?22:26),{a:al,halo:S,w:700});ctx.globalAlpha=1}
+ if(sel){const X=x(sel.m),Y=y(sel.v);ctx.strokeStyle=ink;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(X+(sel.dx||0),Y+(sel.ok?0:sel.dy+9));ctx.lineTo(X+(sel.dx||0),H-32);ctx.stroke();if(sel.ok)node(X,Y,7,vi,bg);else{ctx.lineCap='round';cross(X+sel.dx,Y+sel.dy,6,2.6)}}
+ ctx.restore();
+ for(let m=0;m<=90;m+=k>.5?30:5){const X=x(m);if(X>=0&&X<W-20)text(m?m+' min':'0',X,H-12,{c:mu,a:m&&!(m==90&&!S)?'center':m?'right':'left',z:12})}
+ // words
+ $('n').textContent=fmt(h.v);hint();review(h);
+}
+function hint(){
+ const p=$('tip');p.hidden=!sel;if(!sel)return;
+ p.children[0].textContent=sel.ok?`${fmt(sel.v)} tok/s`:'Refused';p.children[0].className=sel.ok?'ok':'';p.children[1].textContent=sel.desc;
+ const X=x(sel.m)+(sel.dx||0),Y=y(sel.v)+(sel.dy||0),w=p.offsetWidth,h=p.offsetHeight;
+ let L=X-w-14,T=Y-h-12;if(L<10)L=clamp(X+16,10,W-w-10),T=Y+16;p.style.left=L+'px';p.style.top=clamp(T,8,H-h-8)+'px';
+}
+// Resting view: keep crosses off the line and off each other, and name a step only where its label has room.
+function place(){
+ camera(TOTAL);const r=S?3:3.6,g=2*r+3,put=[],step=m=>E.filter(a=>a.ok&&a.m<=m).pop();
+ for(const e of E)if(!e.ok){const a=step(e.m),X=Math.max(x(e.m),a?x(a.m)+r+5:0);let dy=S?11:14;while(put.some(p=>Math.abs(p[0]-X)<g&&Math.abs(p[1]-y(e.v)-dy)<g))dy+=2;e.dx=X-x(e.m);e.dy=dy;put.push([X,y(e.v)+dy])}
+ const R=['who','num','unit'].map(i=>{const n=$(i),o=document.createRange();o.selectNodeContents(n);const b=o.getBoundingClientRect(),f=$('fig').getBoundingClientRect();return[b.left-f.left,b.top-f.top,b.right-f.left,b.bottom-f.top]}),used=R.slice();
+ R.push([W-80,0,W,44]);used.push(R.at(-1));const font=w=>ctx.font=`${w} ${z0}px "Helvetica Neue",Helvetica,Arial,sans-serif`;
+ for(const e of F){font(700);e.n=ctx.measureText(fmt(e.v)).width;font(400);e.w=e.n+7+ctx.measureText(e.s).width;e.fits=0}
+ for(const tier of[2,1])for(const e of[...F].sort((a,b)=>(b.v-b.from)-(a.v-a.from)))if(!e.fits)for(let up=0;up<=20&&!e.fits;up+=2){
+  const X=x(e.m)-9,Y=y(e.v)-9-up,b=[X-(tier===2?e.w:e.n+7),Y-z0,X,Y+4];
+  if(b[0]>=(S?10:14)&&!used.some(u=>b[0]<u[2]+8&&b[2]>u[0]-8&&b[1]<u[3]+1&&b[3]>u[1]-1)&&!F.some(o=>o!==e&&Math.abs(x(o.m)-clamp(x(o.m),b[0],b[2]))<7&&Math.abs(y(o.v)-clamp(y(o.v),b[1],b[3]))<7)){e.fits=tier;e.up=up;used.push(b)}}
+}
+function size(){W=$('fig').clientWidth;S=W<760;const hb=$('head').offsetTop+$('head').offsetHeight;TOP=hb+(S?40:20);H=TOP+(W<520?280:S?330:390);z0=W<520?12:14;const d=Math.max(2,devicePixelRatio||1),c=$('c');c.width=W*d;c.height=H*d;c.style.height=H+'px';ctx=c.getContext('2d');ctx.setTransform(d,0,0,d,0,0);hatch={};place();draw();post()}
+function run(){cancelAnimationFrame(raf);sel=null;playing=true;let l=0;const f=n=>{t=Math.min(TOTAL,t+(l?(n-l)/1000*rate:0));l=n;if(t>=TOTAL)playing=false;draw();if(playing)raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)}
+function play(){t=0;run()}
+function pause(){cancelAnimationFrame(raf);playing=false;draw()}
+function seek(v){cancelAnimationFrame(raf);playing=false;sel=null;t=clamp(v,0,TOTAL);draw()}
+const dev=q0.get('dev')!=='0'&&/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+function review(h){if(!dev)return;$('seek').value=t;$('pp').textContent=playing?'Pause':'Play';
+ const w=t>=TOTAL?'finished':t>=T?'holding the result':t>=BR?`pulling back, arrow at ${(mix(START,h.v,out(clamp((t-BR)/SHOT)))/START).toFixed(2)}×`:t>=PULL?'pulling back':h.e?`${h.u<GHOST?'proposing':h.u<GHOST+SET?'accepting':'holding'} ${fmt(h.e.v)} ${h.e.s} (+${h.e.v-h.e.from})`:'moving';$('at').textContent=`${t.toFixed(2)} s of ${TOTAL.toFixed(2)}, minute ${h.m.toFixed(1)}, ${w}`}
+function pick(i){cancelAnimationFrame(raf);playing=false;t=TOTAL;sel=i<0?null:E[i];draw();const c=$('c');c.setAttribute('aria-valuenow',sel?i+1:46);c.setAttribute('aria-valuetext',sel?`Proposal ${i+1}, ${sel.ok?'accepted':'refused'}. ${sel.desc} ${fmt(sel.v)} tokens per second.`:'All 46 proposals, 1855 tokens per second')}
+const near=e=>{const r=$('c').getBoundingClientRect(),X=e.clientX-r.left,Y=e.clientY-r.top;let b=0,bd=1e9;for(const e of E){const yy=y(e.v)+(e.ok?0:e.dy),d=Math.hypot(x(e.m)-X,(yy-Y)*.25);if(d<bd){bd=d;b=e.i}}return b};
+const cv=$('c');
+cv.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&!playing&&t>=TOTAL){const i=near(e);if(sel!==E[i])pick(i)}});
+cv.addEventListener('pointerenter',()=>{if(t>=TOTAL)show.hold(true)});cv.addEventListener('pointerleave',()=>show.hold(false));
+cv.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&!playing&&sel)pick(-1)});
+cv.addEventListener('click',e=>{if(!playing&&t>=TOTAL)pick(near(e))});
+cv.addEventListener('mousedown',e=>e.preventDefault());
+cv.addEventListener('blur',()=>{if(sel)pick(-1)});
+cv.addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[e.key];let i=sel?sel.i:-1;if(d)i=i<0?(d>0?0:45):clamp(i+d,0,45);else if(e.key==='Home')i=0;else if(e.key==='End')i=45;else if(e.key==='Escape')i=-1;else return;e.preventDefault();pick(i)});
+const API='http://127.0.0.1:8786/api/timing';
+function panel(){
+ const dirty=JSON.stringify(plan)!==JSON.stringify(PLAN);$('seek').max=TOTAL;$('sum').textContent=`${RUSH.length} of 28 changes, ${TOTAL.toFixed(1)} s in total`;$('reset').disabled=!dirty;$('save').disabled=!dirty;
+ for(const e of UP){const o=e.row;o.className=plan[e.id]?'row':'row off';o.children[0].checked=!!plan[e.id];if(plan[e.id]){o.children[3].value=plan[e.id];const n=o.querySelector('input[type=number]');if(document.activeElement!==n)n.value=plan[e.id].toFixed(1)}}
+}
+function retime(){const end=t>=TOTAL,was=playing;cancelAnimationFrame(raf);playing=false;sel=null;build();t=end?TOTAL:Math.min(t,TOTAL);place();panel();was?run():draw()}
+function rows(){
+ for(const e of[...UP].sort((a,b)=>b.gain-a.gain||a.m-b.m)){
+  const o=document.createElement('div'),sec=v=>{v=Math.round(clamp(+v||1.2,.5,4)*10)/10;plan[e.id]=v;retime()};
+  o.innerHTML=`<input type="checkbox" aria-label="Pause at ${e.v} ${e.s}"><b>+${e.gain}</b><button title="Play from here">${e.v} ${e.s}</button><input type="range" min="0.5" max="4" step="0.1" aria-label="Hold time"><label class="sec"><input type="number" min="0.5" max="4" step="0.1" aria-label="Hold seconds"> s</label>`;
+  const[c,,b,g]=o.children,n=o.querySelector('input[type=number]');e.row=o;
+  c.onchange=()=>{if(c.checked)plan[e.id]=Math.round(clamp(+$('every').value||1.2,.5,4)*10)/10;else delete plan[e.id];retime()};
+  g.oninput=()=>sec(g.value);n.onchange=()=>{sec(n.value);n.value=plan[e.id].toFixed(1)};
+  b.onclick=()=>{const s=seg.find(s=>s.e===e)||seg.find(s=>!s.e&&e.m>s.a&&e.m<=s.b);t=Math.max(0,s.e?s.t-.35:s.t+(e.m-s.a)/(s.b-s.a)*s.d-.35);run()};
+  (e.gain>=25?$('rows'):$('rows2')).append(o)}
+ $('every').onchange=()=>{const v=Math.round(clamp(+$('every').value||1.2,.5,4)*10)/10;$('every').value=v;for(const k in plan)plan[k]=v;retime()};
+ $('reset').onclick=()=>{plan={...PLAN};$('msg').textContent='';retime()};
+ $('save').onclick=async()=>{$('msg').textContent='Saving';try{const a=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(plan)});if(!a.ok)throw Error(await a.text());for(const k in PLAN)delete PLAN[k];Object.assign(PLAN,plan);panel();$('msg').textContent='Saved'}catch(x){$('msg').textContent=x instanceof TypeError?'Not saved. Start the cover history server, see cover-history/README.md':'Not saved. '+x.message}};
+ panel();new ResizeObserver(post).observe($('dev'));
+}
+if(dev){$('dev').hidden=false;rows();$('seek').oninput=e=>seek(+e.target.value);$('back').onclick=()=>seek(t-.1);$('fwd').onclick=()=>seek(t+.1);$('rate').onchange=e=>rate=+e.target.value;
+ const toggle=()=>playing?pause():t>=TOTAL?play():run();$('pp').onclick=toggle;addEventListener('keydown',e=>{if(e.key===' '&&!/BUTTON|SELECT|SUMMARY/.test(e.target.tagName)&&!(e.target.tagName==='INPUT'&&e.target.type!=='range')){e.preventDefault();toggle()}})}
+function post(){const height=Math.ceil($('fig').offsetHeight+$('dev').offsetHeight);if(height!==ph){ph=height;parent.postMessage({type:'live-figure',height},'*')}}
+size();addEventListener('load',()=>{ph=0;post()});
+new ResizeObserver(()=>{if($('fig').clientWidth!==W)size()}).observe($('fig'));
+// The iframe loads before it is scrolled to: hold the finished state until a reader can see it.
+const show=playFigure({el:$('fig'),length:TOTAL+.1,button:$('replay'),draw(v){const was=t;t=Math.min(v,TOTAL);playing=t<TOTAL;if(playing||was<TOTAL){sel=null;draw()}}});
+</script>
+</body>
+</html>
