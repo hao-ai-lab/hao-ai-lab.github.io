@@ -255,43 +255,6 @@ body.dark .hlse-ref-btn:focus-visible {
   text-decoration: underline !important;
 }
 
-/* TBD callout box & inline badge */
-.hlse-tbd-inline {
-  display: inline-block;
-  padding: 1px 7px;
-  border-radius: 5px;
-  font-size: 0.88em;
-  font-weight: 600;
-  background: #fef3c7;
-  color: #92400e;
-  border: 1px solid #fcd34d;
-}
-body.dark .hlse-tbd-inline {
-  background: rgba(180, 83, 9, 0.25);
-  color: #fcd34d;
-  border-color: rgba(252, 211, 77, 0.4);
-}
-.hlse-tbd-box {
-  margin: 1.25rem 0 1.5rem;
-  padding: 1rem 1.25rem;
-  border-radius: 10px;
-  background: #fffbeb;
-  border: 1.5px dashed #f59e0b;
-  color: #78350f;
-}
-body.dark .hlse-tbd-box {
-  background: rgba(120, 53, 15, 0.22);
-  border-color: #d97706;
-  color: #fde68a;
-}
-.hlse-tbd-box h4 {
-  margin: 0 0 0.4rem;
-  font-size: 0.98rem;
-  color: #b45309;
-}
-body.dark .hlse-tbd-box h4 { color: #fbbf24; }
-.hlse-tbd-box p { margin: 0; font-size: 0.93rem; }
-
 /* Collapsible deep-dive details */
 details.hlse-details {
   margin: 16px 0 20px; padding: 0; border-radius: 10px; overflow: hidden;
@@ -892,15 +855,6 @@ Together, these three steps let HLSE apply live updates across control logic, GP
 We evaluate HLSE across static workloads and live traffic to show that agents have the flexibility to do code changes and make the inference engine better.
 
 ### 1. Static workload
-
-<!--
-**DeepSeek-V4.1-Flash AgentX Pareto Frontier.** <span class="hlse-tbd-inline">[TBD: Fill once local 1,800 MHz locked AgentX Pareto sweep vs. latest SGLang and vLLM finishes (matched quantization, sampling, and parallelism configurations across 4-GPU aggregated and multi-node disaggregated points).]</span>
-
-<div class="hlse-tbd-box">
-<h4>[TBD Figure Slot] DeepSeek-V4.1-Flash AgentX Pareto Frontier vs. Latest SGLang &amp; vLLM</h4>
-<p>Reserved for the interactive DeepSeek-V4.1-Flash AgentX Pareto chart (per-user interactivity vs. per-GPU throughput, locked 1,800 MHz SM clocks on GB200, apples-to-apples local measurements against latest SGLang and vLLM releases with matched BF16 draft head / quantization and sampling).</p>
-</div>
--->
 
 **Setup.** We spawned an agent swarm to optimize four open models from scratch (Qwen3.6-35B-A3B, DeepSeek-V4.1-Flash, Qwen3.8-Flash-Next, Amazon Ergo), and iterate on their serving performance directly against a single live HLSE server.
 
