@@ -1,4 +1,5 @@
 +++
+summary = "Jev combines self-evolving decision policies with a low-latency serving engine on Blackwell."
 title = "Real-Time Decisions with Jev: Self-Evolution and a 24 ms Engine on NVIDIA Blackwell"
 date = 2026-10-05T00:00:00-07:00
 authors = ["Minshen (Alex) Zhang", "Junda Chen", "Yuanbo Yang", "Yuxuan Zhang", "Yi Sun", "Shaoxiong Duan", "Lanxiang Hu", "Jiaqi Leng", "Yulun Wu", "Will Lin", "Hao Zhang"]
@@ -255,7 +256,7 @@ We especially thank **NVIDIA**, and every NVIDIA team that provided hardware sup
 
 ## Contributors
 
-[Minshen (Alex) Zhang](https://alexzms.github.io/), [Junda Chen](https://github.com/GindaChen), [Yuanbo Yang](https://freemty.github.io/), [Yuxuan Zhang](https://yuxuandexter.github.io/), [Yi Sun](https://www.linkedin.com/in/yi-sun-mlsys), [Shaoxiong Duan](https://github.com/shaoxiongduan), [Lanxiang Hu](https://snyhlxde1.github.io/), [Jiaqi Leng](https://jacky-leng.github.io/), [Yulun Wu](https://memset0.github.io), [Will Lin](https://github.com/SolitaryThinker), [Hao Zhang](https://haozhang.ai)
+[Minshen (Alex) Zhang](https://alexzms.github.io/), [Junda Chen](https://github.com/GindaChen), [Yuanbo Yang](https://freemty.github.io/), [Yuxuan Zhang](https://yuxuandexter.github.io/), [Yi Sun](https://www.linkedin.com/in/yi-sun-mlsys), [Shaoxiong Duan](https://github.com/shaoxiongduan), [Lanxiang Hu](https://snyhlx.github.io/), [Jiaqi Leng](https://jacky-leng.github.io/), [Yulun Wu](https://memset0.github.io), [Will Lin](https://github.com/SolitaryThinker), [Hao Zhang](https://haozhang.ai)
 
 **Cite us:**
 

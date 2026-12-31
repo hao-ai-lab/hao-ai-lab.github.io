@@ -79,8 +79,8 @@
         {{- $currentPage := . }}
         <ul id="menu">
             {{- if (not site.Params.disableThemeToggle) }}
-            <div style="margin-right: 15px;">
-              <button id="theme-toggle" accesskey="t" title="(Alt + T)">
+            <li class="theme-menu">
+              <button id="theme-toggle" accesskey="t" aria-label="Toggle color theme" title="(Alt + T)">
                   <svg id="moon" xmlns="http://www.w3.org/2000/svg" width="24" height="18" viewBox="0 0 24 24"
                       fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
                       stroke-linejoin="round">
@@ -100,8 +100,8 @@
                       <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
                   </svg>
               </button>
-              {{- end }}
-            </div>
+            </li>
+            {{- end }}
 
             {{- range site.Menus.main }}
             {{- $menu_item_url := (cond (strings.HasSuffix .URL "/") .URL (printf "%s/" .URL) ) | absLangURL }}
@@ -110,12 +110,12 @@
             <li>
                 {{- if eq .Name "GitHub" }}
                   <!-- Replace the text with Font Awesome GitHub icon -->
-                  <a href="{{ .URL | absLangURL }}" title="{{ .Title | default .Name }}">
+                  <a href="{{ .URL | absLangURL }}" title="{{ .Title | default .Name }}" aria-label="{{ .Name }}">
                     <i class="fab fa-github fa-lg"></i>
                   </a>
                 {{- else if eq .Name "Twitter" }}
                   <!-- Replace the text with Font Awesome Twitter icon -->
-                  <a href="{{ .URL | absLangURL }}" title="{{ .Title | default .Name }}">
+                  <a href="{{ .URL | absLangURL }}" title="{{ .Title | default .Name }}" aria-label="{{ .Name }}">
                     <i class="fab fa-x-twitter fa-lg"></i>
                   </a>
                 {{- else }}

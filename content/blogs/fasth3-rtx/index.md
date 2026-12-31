@@ -1,4 +1,5 @@
 +++
+summary = "Bring FastH3 video generation to consumer hardware, including RTX GPUs, DGX Spark and Macs."
 title = "FastH3 on Consumer Hardware: RTX GPUs, DGX Spark and Macs, Plus FastH3 Trim"
 date = 2026-10-06T00:00:00-07:00
 url = "/blogs/fasth3-rtx/"

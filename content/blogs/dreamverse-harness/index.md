@@ -1,4 +1,5 @@
 +++
+summary = "An open-source, local-first filmmaking workspace that combines agentic directing, video generation, and editing."
 title = "FastVideo Dreamverse Harness: Local-First AI Filmmaking on Your Own GPUs"
 date = 2026-11-19T00:00:00Z
 authors = ["FastVideo Team"]

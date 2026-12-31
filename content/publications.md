@@ -1,11 +1,23 @@
 ---
-title: ""
+title: "Publications"
 layout: "publications"
 url: "/publications/"
 summary: publications
 ---
 
 ### 2026
+
+{{< publication title="Recursive Sparse Attention: Million-Token Length Extrapolation at Logarithmic Cost" venue="Preprint 2026" paperLink="https://arxiv.org/abs/2611.07232" codeLink="https://github.com/skywong14/RecSA" award="" project="https://haoailab.com/blogs/recsa/" data-topic="Large Language Models, ML Systems" >}}
+Ruitian Wang*, Xinyu Yang*, Minshen Zhang*, Hao Zhang
+{{< /publication >}}
+
+{{< publication title="JetSpec++: Foresight Parallel Drafting with Self Refinements" venue="Preprint 2026" paperLink="https://arxiv.org/abs/2610.19792" codeLink="https://github.com/hao-ai-lab/JetSpec" award="" project="" data-topic="Large Language Models, ML Systems" >}}
+Zhaoxiang Feng*, Lanxiang Hu*, Haoran Yuan, Yu-Yang Qian, Jihui Yang, Peng Zhao, Yibo Zhu, Tajana Rosing, Hao Zhang
+{{< /publication >}}
+
+{{< publication title="JetSpec: Breaking the Scaling Ceiling of Speculative Decoding with Parallel Tree Drafting" venue="Preprint 2026" paperLink="https://arxiv.org/abs/2606.18394" codeLink="https://github.com/hao-ai-lab/JetSpec" award="" project="https://haoailab.com/blogs/parallel-tree-decoding/" data-topic="Large Language Models, ML Systems" >}}
+Lanxiang Hu, Zhaoxiang Feng, Yulun Wu, Haoran Yuan, Yujie Zhao, Yu-Yang Qian, Bojun Wang, Peng Zhao, Daxin Jiang, Yibo Zhu, Tajana Rosing, Hao Zhang
+{{< /publication >}}
 
 {{< publication title="d3LLM: Ultra-Fast Diffusion LLM using Pseudo-Trajectory Distillation" venue="Preprint 2026" paperLink="https://arxiv.org/pdf/2601.07568" codeLink="https://github.com/hao-ai-lab/d3LLM" award="" project="" data-topic="Selected, Diffusion Models" >}}
 Yu-Yang Qian, Junda Su, Lanxiang Hu, Peiyuan Zhang, Zhijie Deng, Peng Zhao, Hao Zhang
@@ -183,7 +195,7 @@ Lianmin Zheng*, Wei-Lin Chiang*, Ying Sheng*, Siyuan Zhuang, Zhanghao Wu, Yongha
 Hongcheng Gao, Hao Zhang, Yinpeng Dong, Zhijie Deng
 {{< /publication >}}
 
-{{< publication title="Efficient Memory Management for Large Language Model Serving with PagedAttention" venue="SOSP 2023" paperLink="" codeLink="https://github.com/vllm-project/vllm" award="" project="https://vllm.ai/" data-topic="Selected, Large Language Models, ML Systems" >}}
+{{< publication title="Efficient Memory Management for Large Language Model Serving with PagedAttention" venue="SOSP 2023" paperLink="https://arxiv.org/abs/2309.06180" codeLink="https://github.com/vllm-project/vllm" award="" project="https://vllm.ai/" data-topic="Selected, Large Language Models, ML Systems" >}}
 Woosuk Kwon*, Zhuohan Li*, Siyuan Zhuang, Ying Sheng, Lianmin Zheng, Cody Yu, Joey Gonzalez, Hao Zhang, Ion Stoica
 {{< /publication >}}
 
@@ -307,7 +319,7 @@ Xiaodan Liang, Zhiting Hu, Hao Zhang, Chuang Gan, Eric P Xing
 Jincheng Mei, Hao Zhang, Bao-Liang Lu
 {{< /publication >}}
 
-{{< publication title="Geeps: Scalable Deep Learning on Distributed GPUs with a GPU-specialized Parameter Server" venue="EUROSYS 2016" paperLink="https://dl.acm.org/doi/pdf/10.1145/2901318.2901323" codeLink="https://github.com/cuihenggang/geeps" award="" project="" data-topic="Selected, ML Systems" >}}
+{{< publication title="Geeps: Scalable Deep Learning on Distributed GPUs with a GPU-specialized Parameter Server" venue="EUROSYS 2016" paperLink="https://dl.acm.org/doi/pdf/10.1145/2901318.2901323" codeLink="https://github.com/cuihenggang/geeps" award="EuroSys 2026 Test-of-Time Paper Award" project="" data-topic="Selected, ML Systems" >}}
 Henggang Cui, Hao Zhang, Gregory R Ganger, Phillip B Gibbons, Eric P Xing
 {{< /publication >}}
 
@@ -327,15 +339,15 @@ Hao Zhang, Zhiting Hu, Yuntian Deng, Mrinmaya Sachan, Zhicheng Yan, Eric P. Xing
 Zhicheng Yan, Hao Zhang, Baoyuan Wang, Sylvain Paris, Yizhou Yu
 {{< /publication >}}
 
-{{< publication title="Dynamic Topic Modeling for Monitoring Market Competition from Online Text and Image Data" venue="KDD 2015" paperLink="https://citeseerx.ist.psu.edu/document?repid=rep1&type=pdf&doi=848442f9ec47f3c310c3edaf2efc1477172db227" codeLink="" award="" project="https://people.eecs.berkeley.edu/~hao/projects/BrandCompetition/brandcompetition.html" data-topic="Large-scale ML Applications, Scalable ML" >}}
+{{< publication title="Dynamic Topic Modeling for Monitoring Market Competition from Online Text and Image Data" venue="KDD 2015" paperLink="https://doi.org/10.1145/2783258.2783293" codeLink="" award="" project="" data-topic="Large-scale ML Applications, Scalable ML" >}}
 Hao Zhang, Gunhee Kim, Eric P Xing
 {{< /publication >}}
 
-{{< publication title="A Boosting-Based Spatial-Spectral Model for Stroke Patients' EEG Analysis in Rehabilitation Training" venue="Transactions on Neural Systems and Rehabilitation Engineering 2015" paperLink="https://people.eecs.berkeley.edu/~hao/projects/BSSM-TNSRE/07214285.pdf" codeLink="" award="" project="" data-topic="Healthcare" >}}
+{{< publication title="A Boosting-Based Spatial-Spectral Model for Stroke Patients' EEG Analysis in Rehabilitation Training" venue="Transactions on Neural Systems and Rehabilitation Engineering 2015" paperLink="https://doi.org/10.1109/TNSRE.2015.2466079" codeLink="" award="" project="" data-topic="Healthcare" >}}
 Ye Liu, Hao Zhang, Min Chen, Liqing Zhang
 {{< /publication >}}
 
-{{< publication title="HD-CNN: Hierarchical Deep Convolutional Neural Networks for Large Scale Visual Recognition" venue="ICCV 2015" paperLink="https://openaccess.thecvf.com/content_iccv_2015/papers/Yan_HD-CNN_Hierarchical_Deep_ICCV_2015_paper.pdf" codeLink="https://paperswithcode.com/paper/hd-cnn-hierarchical-deep-convolutional-neural#code" award="" project="" data-topic="Selected, Large-scale ML Applications, Scalable ML" >}}
+{{< publication title="HD-CNN: Hierarchical Deep Convolutional Neural Networks for Large Scale Visual Recognition" venue="ICCV 2015" paperLink="https://openaccess.thecvf.com/content_iccv_2015/papers/Yan_HD-CNN_Hierarchical_Deep_ICCV_2015_paper.pdf" codeLink="" award="" project="" data-topic="Selected, Large-scale ML Applications, Scalable ML" >}}
 Zhicheng Yan, Hao Zhang, Robinson Piramuthu, Vignesh Jagadeesh, Dennis DeCoste, Wei Di, Yizhou Yu
 {{< /publication >}}
 
@@ -359,7 +371,7 @@ Ye Liu, Hao Zhang, Qibin Zhao, Liqing Zhang
 Hao Zhang, Ye Liu, Jianyi Liang, Jianting Cao, Liqing Zhang
 {{< /publication >}}
 
-{{< publication title="Single-trial Discrimination of EEG Signals for Stroke Patients: a General Multi-way Analysis" venue="EMBC 2013" paperLink="https://people.eecs.berkeley.edu/~hao/projects/TensorJNM/06609973.pdf" codeLink="" award="" project="" data-topic="" >}}
+{{< publication title="Single-trial Discrimination of EEG Signals for Stroke Patients: a General Multi-way Analysis" venue="EMBC 2013" paperLink="https://doi.org/10.1109/EMBC.2013.6609973" codeLink="" award="" project="" data-topic="" >}}
 Ye Liu, Mingfen Li, Hao Zhang, Junhua Li, Jie Jia, Yi Wu, Jianting Cao, Liqing Zhang
 {{< /publication >}}
 

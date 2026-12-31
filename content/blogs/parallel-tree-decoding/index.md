@@ -1,4 +1,5 @@
 +++
+summary = "JetSpec uses parallel tree drafting to raise acceptance lengths and improve speculative decoding."
 title = "JetSpec: Breaking the Scaling Ceiling of Speculative Decoding with Parallel Tree Drafting"
 date = 2026-06-22T12:00:00-08:00
 authors = ["Lanxiang Hu", "Zhaoxiang Feng", "Yulun Wu", "Haoran Yuan", "Yujie Zhao", "Yu-Yang Qian", "Bojun Wang", "Peng Zhao", "Daxin Jiang", "Yibo Zhu", "Tajana Rosing", "Hao Zhang"]

@@ -1,4 +1,5 @@
 +++
+summary = "Separate prefill and decoding to serve language models efficiently under latency constraints."
 title = "Throughput is Not All You Need: Maximizing Goodput in LLM Serving using Prefill-Decode Disaggregation"
 date = 2024-03-17T12:00:00-08:00
 authors = ["Junda Chen", "Yinmin Zhong", "Shengyu Liu", "Yibo Zhu", "Xin Jin", "Hao Zhang"]

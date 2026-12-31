@@ -1,4 +1,5 @@
 +++
+summary = "An open-weight, four-step sparse-distilled MiniMax H3 model for faster video generation on Blackwell."
 title = "FastVideo FastH3 V1: Open-Weight 4-Step Sparse Distilled Minimax H3 for 14x Speedup on NVIDIA Blackwell GPU"
 date = 2026-08-27T00:00:00-07:00
 authors = ["FastVideo Team"]
