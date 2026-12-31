@@ -193,6 +193,8 @@ a:focus-visible, button:focus-visible {
     display: block;
     width: 100%;
     height: auto;
+    /* Reserve space for lazy-loaded covers; use the intrinsic ratio after loading. */
+    aspect-ratio: auto 16 / 9;
     object-fit: contain;
     border: 0;
     border-radius: var(--radius);
@@ -213,7 +215,7 @@ body.dark .blog-list .post-image-themed .cover-img-dark { display: block; }
     .blog-list .post-details h2 { font-size: 1.25rem; }
 }
 
-/* Minimal, accessible page controls for the blog archive. */
+/* Accessible static pagination fallback when automatic loading is unavailable. */
 .blog-pagination {
     display: flex;
     align-items: center;
@@ -275,6 +277,33 @@ body.dark .blog-list .post-image-themed .cover-img-dark { display: block; }
         padding: 0 6px;
     }
     .blog-pagination .pagination-direction { min-width: 48px; }
+}
+
+/* Infinite archive loading: the fallback nav remains usable without JS or on failure. */
+.blog-pagination[hidden], .blog-scroll-sentinel[hidden] { display: none; }
+.blog-scroll-sentinel {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 52px;
+    margin: 24px 0 12px;
+    color: var(--secondary);
+}
+.blog-scroll-status { margin: 0; text-align: center; font-size: .9rem; }
+.blog-scroll-spinner {
+    display: none;
+    width: 17px;
+    height: 17px;
+    border: 2px solid var(--border);
+    border-top-color: var(--secondary);
+    border-radius: 50%;
+    animation: blog-scroll-spin .8s linear infinite;
+}
+.blog-scroll-sentinel[data-state="loading"] .blog-scroll-spinner { display: inline-block; }
+@keyframes blog-scroll-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+    .blog-scroll-spinner { animation: none; }
 }
 
 /* Keep project and talk cards readable in both color schemes. */

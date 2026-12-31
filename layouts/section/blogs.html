@@ -78,6 +78,11 @@ body.dark .post-image-themed .cover-img-dark { display: block; }
   <span class="pagination-direction is-disabled" aria-disabled="true">Next</span>
   {{- end }}
 </nav>
+<div class="blog-scroll-sentinel" hidden>
+  <span class="blog-scroll-spinner" aria-hidden="true"></span>
+  <p class="blog-scroll-status" role="status" aria-live="polite"></p>
+</div>
+<script src="{{ "js/blog-infinite-scroll.js" | relURL }}" defer></script>
 {{- end -}}
 
 {{- end }}{{/* end profileMode */}}
