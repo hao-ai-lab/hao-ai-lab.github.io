@@ -1,4 +1,5 @@
 +++
+summary = "A faster Pika H3 Flex integration in FastVideo, including near-real-time 4-bit inference."
 title = "Pika H3 Flex in FastVideo: 7x Faster, and Near Real Time in 4-bit"
 date = 2026-11-03T00:00:00Z
 authors = ["Aryan Kumar", "Will Lin", "Hao Zhang"]

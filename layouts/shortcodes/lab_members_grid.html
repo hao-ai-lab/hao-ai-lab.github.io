@@ -4,15 +4,17 @@
 
 <style>
 .lab-members-grid {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0,1fr));
     gap: 1rem; /* This adds space between the items */
 }
 
 .lab-member {
-    width: calc(33.333% - 1rem); /* Sets the width to fit 3 per line, accounting for the gap */
+    width: 100%; min-width: 0; /* Sets the width to fit 3 per line, accounting for the gap */
     display: flex;
     flex-direction: column;
     align-items: center; /* Center-align the content */
 }
+@media (max-width: 600px) { .lab-members-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.lab-member h3, .lab-member p { text-align: center; overflow-wrap: anywhere; }
 </style>

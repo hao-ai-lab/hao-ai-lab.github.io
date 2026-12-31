@@ -1,4 +1,5 @@
 +++
+summary = "A unified open-source framework for accelerating video generation, post-training and inference."
 title = "FastVideo V1: A Unified Framework for Accelerated Video Generation"
 date = 2025-04-24T11:00:00-08:00
 authors = ["FastVideo Team"]
@@ -555,7 +556,7 @@ To try FastVideo, visit our [GitHub repository](https://github.com/hao-ai-lab/Fa
 
 For those interested in technical details:
 - [Sliding Tile Attention blog post](https://hao-ai-lab.github.io/blogs/sta/)
-- [Developer documentation](https://hao-ai-lab.github.io/FastVideo/contributing/overview.html)
+- [Developer documentation](https://github.com/hao-ai-lab/FastVideo/blob/main/CONTRIBUTING.md)
 <!-- - [Model compatibility guide](https://github.com/hao-ai-lab/FastVideo/#supported-models) -->
 
 Join our [Slack Community](https://join.slack.com/t/fastvideo/shared_invite/zt-2zf6ru791-sRwI9lPIUJQq1mIeB_yjJg) and/or [Discord community](https://discord.gg/JA7cksDz86) to share your experiences, get help, and influence the future direction of the project!

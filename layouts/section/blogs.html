@@ -21,42 +21,68 @@
 body.dark .post-image-themed .cover-img-light { display: none; }
 body.dark .post-image-themed .cover-img-dark { display: block; }
 </style>
-<div class="posts-list">
+<div class="posts-list blog-list">
   {{- range $paginator.Pages -}}
   {{- $post := . -}}
+  {{- $destination := $post.Params.redirect_url | default $post.RelPermalink -}}
   <article class="post-preview">
     {{- with $post.Params.cover.image -}}
     {{- $coverURL := partial "cover-url.html" (dict "page" $post "image" .) -}}
     {{- $darkCover := $post.Params.cover.darkimage -}}
-    <div class="post-image{{ if $darkCover }} post-image-themed{{ end }}">
-      <img{{ if $darkCover }} class="cover-img-light"{{ end }} src="{{ $coverURL }}" alt="{{ $post.Params.cover.alt | default $post.Title }}">
+    <a class="post-image{{ if $darkCover }} post-image-themed{{ end }}" href="{{ $destination }}" aria-label="{{ $post.Title }}">
+      <img{{ if $darkCover }} class="cover-img-light"{{ end }} src="{{ $coverURL }}" loading="lazy" decoding="async" alt="{{ $post.Params.cover.alt | default $post.Title }}">
       {{- with $darkCover -}}
       {{- $darkCoverURL := partial "cover-url.html" (dict "page" $post "image" .) -}}
-      <img class="cover-img-dark" src="{{ $darkCoverURL }}" alt="{{ $post.Params.cover.alt | default $post.Title }}">
+      <img class="cover-img-dark" src="{{ $darkCoverURL }}" loading="lazy" decoding="async" alt="{{ $post.Params.cover.alt | default $post.Title }}">
       {{- end -}}
-    </div>
+    </a>
     {{- end -}}
     <div class="post-details">
-      {{- if $post.Params.redirect_url -}}
-        <h2><a href="{{ $post.Params.redirect_url }}" style="color: black !important;">{{ $post.Title }}</a></h2>
-      {{- else -}}
-        <h2><a href="{{ $post.Permalink }}" style="color: black !important;">{{ $post.Title }}</a></h2>
-      {{- end -}}
-      <time datetime="{{ $post.Date }}">{{ $post.Date.Format "January 2, 2006" }}</time>
-      {{- if $post.Params.author -}}
-      <p class="post-author"> {{ $post.Params.author }}</p>
-      {{- else if $post.Params.authors -}}
-      <p class="post-author"> {{ delimit $post.Params.authors ", " }}</p>
-      <p style="text-align: justify;">{{ $post.Summary | markdownify }}</p>
-      {{- end -}}
+      <h2><a href="{{ $destination }}">{{ $post.Title }}</a></h2>
+      <time datetime="{{ $post.Date.Format "2006-01-02" }}">{{ $post.Date.Format "January 2, 2006" }}</time>
+      {{- with (partial "author.html" $post) }}
+      <p class="post-author">{{ . }}</p>
+      {{- else }}
+      {{- with $post.Params.authors }}<p class="post-author">{{ delimit . ", " }}</p>{{- end }}
+      {{- end }}
+      {{- with (or $post.Description $post.Params.summary) }}
+      <p class="post-summary">{{ . | plainify | truncate 220 }}</p>
+      {{- end }}
     </div>
   </article>
   {{- end -}}
 </div>
 {{- if gt $paginator.TotalPages 1 -}}
-<footer class="pagination-footer">
-  {{ template "_internal/pagination.html" . }}
-</footer>
+<nav class="blog-pagination" aria-label="Blog pagination">
+  {{- with $paginator.Prev }}
+  <a class="pagination-direction" href="{{ .URL }}" rel="prev" aria-label="Previous page">Prev</a>
+  {{- else }}
+  <span class="pagination-direction is-disabled" aria-disabled="true">Prev</span>
+  {{- end }}
+  <div class="pagination-pages">
+    {{- $current := $paginator.PageNumber -}}
+    {{- range $paginator.Pagers }}
+      {{- $n := .PageNumber -}}
+      {{- if eq $n $current }}
+        <span class="pagination-current" aria-current="page" aria-label="Page {{ $n }}, current page">{{ $n }}</span>
+      {{- else if or (le $paginator.TotalPages 7) (eq $n 1) (eq $n $paginator.TotalPages) (and (ge $n (sub $current 1)) (le $n (add $current 1))) }}
+        <a href="{{ .URL }}" aria-label="Page {{ $n }}">{{ $n }}</a>
+      {{- else if or (eq $n (sub $current 2)) (eq $n (add $current 2)) }}
+        <span class="pagination-ellipsis" aria-hidden="true">…</span>
+      {{- end }}
+    {{- end }}
+  </div>
+  {{- with $paginator.Next }}
+  <a class="pagination-direction" href="{{ .URL }}" rel="next" aria-label="Next page">Next</a>
+  {{- else }}
+  <span class="pagination-direction is-disabled" aria-disabled="true">Next</span>
+  {{- end }}
+</nav>
+<div class="blog-scroll-sentinel" hidden>
+  <span class="blog-scroll-spinner" aria-hidden="true"></span>
+  <p class="blog-scroll-status" role="status" aria-live="polite"></p>
+</div>
+<script src="{{ "js/blog-infinite-scroll.js" | relURL }}" defer></script>
 {{- end -}}
 
 {{- end }}{{/* end profileMode */}}

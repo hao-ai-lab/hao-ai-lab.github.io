@@ -1,4 +1,5 @@
 +++
+summary = "VideoScience-Bench evaluates scientific understanding and reasoning in generated videos."
 title = "From Physical Commonsense to Scientific Reasoning: Why World Modeling in Video Matters"
 date = 2026-02-12T12:00:00-08:00
 authors = ["Lanxiang Hu", "Abhilash Shankarampeta", "Yixin Huang", "Zilin Dai", "Haoyang Yu", "Yujie Zhao", "Haoqiang Kang", "Daniel Zhao", "Tajana Rosing", "Hao Zhang"]

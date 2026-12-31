@@ -1,10 +1,9 @@
 ---
-title: ""
+title: "People"
 layout: "people"
 url: "/people/"
 summary: people
 ---
-# People
 
 <!-- {{< image src="/img/group-photos/thanksgiving-dinner-2024-orig.jpg" alt="Lab Group Photo" title="Hao AI Lab members enjoying Italian food in La Jolla Cove during Thanksgiving" width="70%" >}} -->
 
@@ -24,7 +23,7 @@ summary: people
 
 {{< lab_member name="Yichao Fu" role="PhD Student" image="yichao_fu.jpg" academic="https://github.com/Viol2000" twitter="https://x.com/fuyichao123">}}
 
-{{< lab_member name="Lanxiang Hu" role="PhD Student" image="lanxiang_hu.jpg" academic="https://snyhlxde1.github.io/" twitter="https://twitter.com/Lanxiang_Hu" >}}
+{{< lab_member name="Lanxiang Hu" role="PhD Student" image="lanxiang_hu.jpg" academic="https://snyhlx.github.io/" twitter="https://twitter.com/Lanxiang_Hu" >}}
 
 {{< lab_member name="Mingjia Huo" role="PhD Student" image="mingjia_huo.jpg" academic="https://mignonjia.github.io/">}}
 

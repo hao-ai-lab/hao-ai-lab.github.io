@@ -1,18 +1,18 @@
 <style>
   .badge-container {
     display: flex;
-    flex-wrap: nowrap;        /* keep items in a single row */
-    gap: 60px;
-    padding-left: 30px;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-left: 0;
     justify-content: flex-start;
-    overflow-x: auto;         /* make it scrollable horizontally */
+    align-items: center;
   }
 
   /* Mobile-friendly layout */
   @media (max-width: 600px) {
     .badge-container {
-      gap: 60px;
-      padding-left: 30px;
+      gap: 12px;
+      padding-left: 0;
     }
     .badge-container a {
       flex-shrink: 0;
@@ -23,25 +23,25 @@
 <div class="badge-container">
     {{ if .Get "github" }}
         <a href="https://github.com/{{ .Get "github" }}" target="_blank" rel="noopener noreferrer">
-          <img src="https://img.shields.io/github/stars/{{ .Get "github" }}?style=social" style="transform: scale(1.5);">
+          <img src="https://img.shields.io/github/stars/{{ .Get "github" }}?style=social" alt="Code on GitHub" style="height: 24px; width: auto;">
         </a>
     {{ end }}
 
     {{ if .Get "arxiv-index" }}
         <a href="https://arxiv.org/abs/{{ .Get "arxiv-index" }}" target="_blank" rel="noopener noreferrer">
-          <img src="https://img.shields.io/badge/arXiv-{{ .Get "arxiv-index" }}-white.svg?style=social" style="transform: scale(1.5);">
+          <img src="https://img.shields.io/badge/arXiv-{{ .Get "arxiv-index" }}-white.svg?style=social" alt="Paper on arXiv" style="height: 24px; width: auto;">
         </a>
     {{ end }}
     
     {{ if .Get "demo" }}
         <a href="{{ .Get "demo" }}" target="_blank" rel="noopener noreferrer">
-          <img src="https://img.shields.io/badge/🎮%20demo--green.svg?style=social" style="transform: scale(1.5);">
+          <img src="https://img.shields.io/badge/🎮%20demo--green.svg?style=social" alt="Interactive demo" style="height: 24px; width: auto;">
         </a>
     {{ end }}
 
     {{ if .Get "huggingface" }}
         <a href="{{ .Get "huggingface" }}" target="_blank" rel="noopener noreferrer">
-          <img src="https://img.shields.io/badge/🤗%20huggingface--green.svg?style=social" style="transform: scale(1.5);">
+          <img src="https://img.shields.io/badge/🤗%20huggingface--green.svg?style=social" alt="Models on Hugging Face" style="height: 24px; width: auto;">
         </a>
     {{ end }}
 
@@ -49,19 +49,19 @@
       <a href="{{ .Get "slack" }}" target="_blank" rel="noopener noreferrer">
         <img src="https://img.shields.io/badge/Slack--4A154B?style=social&logo=slack&logoColor=blue"
             alt="Slack"
-            style="transform: scale(1.5);">
+            style="height: 24px; width: auto;">
       </a>
     {{ end }}
 
     {{ if .Get "x" }}
       <a href="{{ .Get "x" }}" target="_blank" rel="noopener noreferrer">
-        <img src="https://img.shields.io/badge/X-post-000000?style=social&logo=x" alt="X post" style="transform: scale(1.5);">
+        <img src="https://img.shields.io/badge/X-post-000000?style=social&logo=x" alt="X post" style="height: 24px; width: auto;">
       </a>
     {{ end }}
 
     {{ if .Get "discord" }}
       <a href="{{ .Get "discord" }}" target="_blank" rel="noopener noreferrer">
-        <img src="https://img.shields.io/badge/Discord-Join-5865F2?style=flat&logo=discord&logoColor=white" style="transform: scale(1.5);">
+        <img src="https://img.shields.io/badge/Discord-Join-5865F2?style=flat&logo=discord&logoColor=white" style="height: 24px; width: auto;">
       </a>
     {{ end }}
 </div>

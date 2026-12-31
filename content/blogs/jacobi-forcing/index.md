@@ -1,4 +1,5 @@
 +++
+summary = "Jacobi forcing enables fast, accurate parallel decoding with causal language models."
 title = "Fast and Accurate Causal Parallel Decoding using Jacobi Forcing"
 date = 2025-12-16T12:00:00-08:00
 authors = ["Lanxiang Hu*", "Siqi Kou*", "Yichao Fu", "Samyam Rajbhandari", "Tajana Rosing", "Yuxiong He", "Zhijie Deng", "Hao Zhang"]

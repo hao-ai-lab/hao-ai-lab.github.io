@@ -1,4 +1,5 @@
 +++
+summary = "Certainty probing detects when a reasoning model can stop early, reducing unnecessary chain-of-thought computation."
 title = "Dynasor: More Efficient Chain-of-Thought Through Certainty Probing"
 date = 2025-02-16T12:00:00-08:00
 authors = ["Yichao Fu*", "Junda Chen*", "Yonghao Zhuang", "Zheyu Fu", "Ion Stoica", "Hao Zhang"]
@@ -24,7 +25,7 @@ draft = false
 
 **TL;DR:** We observe reasoning models often exhibit poor token efficiency: they waste many tokens second-guessing themselves. We develop **Dynasor-CoT**, a certainty-based approach for dynamically allocating inference compute for reasoning models. The intuition is that by probing reasoning models at intermediate steps, we can identify and early terminate problems where they maintain consistently high certainty in their answers. The method is **plug-and-play, requiring no model modifications or training**, but matches baseline accuracy on benchmarks like AMC23, AIME24, and MATH500 while reducing token consumption by 29% dataset-wide and up to 81% for single problems.
 
-🚀👉Try our [demo](https://e4d417385887b7e801.gradio.live) now!
+🚀👉Try our [demo](https://huggingface.co/spaces/Dynasor-CoT/dynasor) now!
 
 {{< /justify >}}
 
@@ -139,7 +140,7 @@ To validate scalability, we extended our experiments to the larger DeepSeek-R1 m
 
 ## Get started
 {{< justify >}}
-Please see [our paper](https://arxiv.org/abs/2412.20993) for more details. We also invite you to try out [our codebase](https://github.com/hao-ai-lab/Dynasor) and [our demo](https://e4d417385887b7e801.gradio.live)!
+Please see [our paper](https://arxiv.org/abs/2412.20993) for more details. We also invite you to try out [our codebase](https://github.com/hao-ai-lab/Dynasor) and [our demo](https://huggingface.co/spaces/Dynasor-CoT/dynasor)!
 {{< /justify >}}
 
 

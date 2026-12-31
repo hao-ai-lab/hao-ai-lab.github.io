@@ -1,4 +1,5 @@
 +++
+summary = "A preview of CausalWan-MoE using self-forcing distillation on Wan2.2."
 title = "CausalWan-MoE Preview: Applying Self-Forcing Distillation To Wan2.2"
 date = 2025-11-18T11:00:00-08:00
 authors = ["FastVideo Team"]
