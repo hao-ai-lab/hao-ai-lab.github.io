@@ -19,7 +19,7 @@ summary: "home page for Hao Lab @ UCSD"
 
 {{< mission >}}
 <!-- Welcome to the UCSD Hao AI Lab website! We are passionate about designing strong, efficient, and secure machine learning models and algorithms, and in building scalable, practical distributed systems that can support real-world machine learning workloads.
-We also develop and maintain open-source models, evaluations, and systems to democratize the access of large models. We are affiliated with the <a href="https://mlsys-ucsd.org/">UCSD ML System Group</a> and <a href="https://ucsd-nlp.github.io/">UCSD NLP Group</a>. -->
+We also develop and maintain open-source models, evaluations, and systems to democratize the access of large models. -->
 {{< /mission >}}
 
 
@@ -27,8 +27,6 @@ We also develop and maintain open-source models, evaluations, and systems to dem
 
 
 ## News 
-
-Hao received the [NSF CAREER Award](https://haozhang.ai/bio/) in 2026.
 
 {{< news_section >}}
 
@@ -42,8 +40,8 @@ The FastVideo team released [FastPAN2](/blogs/fastpan2/), an eight-step distille
 We open-sourced [Dreamverse Harness](/blogs/dreamverse-harness/), a local-first AI filmmaking workspace built on FastVideo, and introduced [RSIPod](/blogs/rsipod/) for live-editable LLM infrastructure.
 {{< /newsEntry >}}
 
-{{< newsEntry date="2026/11" >}}
-Our work on [Recursive Sparse Attention (RecSA)](/blogs/recsa/) explores million-token length extrapolation at logarithmic selection cost.
+{{< newsEntry date="2026/07" >}}
+Hao received the [NSF CAREER Award](https://haozhang.ai/bio/).
 {{< /newsEntry >}}
 
 {{< newsEntry date="2026/07" >}}
@@ -55,7 +53,7 @@ Congratulations to Will Lin, recipient of the [2026 LMSYS PhD Fellowship](https:
 {{< /newsEntry >}}
 
 {{< newsEntry date="2026/04" >}}
-GeePS, co-authored by Hao, received the [EuroSys 2026 Test-of-Time Paper Award](https://2026.eurosys.org/eurosys-awards.html).
+[GeePS](https://istc-cc.cmu.edu/publications/papers/2016/GeePS-cui-eurosys16.pdf), co-authored by Hao, received the [EuroSys 2026 Test-of-Time Paper Award](https://2026.eurosys.org/eurosys-awards.html).
 {{< /newsEntry >}}
 
 {{< newsEntry date="2026/03" >}}

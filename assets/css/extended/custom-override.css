@@ -169,16 +169,16 @@ a:focus-visible, button:focus-visible {
     outline-offset: 3px;
 }
 
-/* Blog archive: a scannable two-column grid, one column on narrow screens. */
+/* Blog archive: full-width single-column cards with uncropped cover images. */
 .blog-list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr);
     align-items: stretch;
-    gap: 20px;
+    gap: var(--gap);
 }
 .blog-list .post-preview {
     min-width: 0;
     margin: 0;
-    padding: 0;
+    padding: 15px;
     border: 1px solid var(--border);
     background: var(--entry);
     color: var(--primary);
@@ -187,27 +187,95 @@ a:focus-visible, button:focus-visible {
 .blog-list .post-image {
     display: block;
     margin: 0;
-    background: var(--theme);
+    background: transparent;
 }
 .blog-list .post-image img {
     display: block;
     width: 100%;
-    aspect-ratio: 16 / 9;
+    height: auto;
     object-fit: contain;
     border: 0;
-    border-radius: 0;
+    border-radius: var(--radius);
 }
-.blog-list .post-details { padding: 16px; }
-.blog-list .post-details h2 { font-size: 1.25rem; line-height: 1.35; }
+.blog-list .post-details { padding: 18px 15px 15px; }
+.blog-list .post-details h2 { font-size: 1.5rem; line-height: 1.35; }
 .blog-list .post-details h2 a { color: var(--primary); }
 .blog-list .post-details h2 a:hover { text-decoration: underline; }
 .blog-list .post-details time,
 .blog-list .post-details .post-author { color: var(--secondary); margin: 0 0 7px; font-size: .85rem; }
-.blog-list .post-details .post-summary { font-size: .93rem; color: var(--content); margin: 3px 0 0; line-height: 1.5; }
+.blog-list .post-details .post-summary { font-size: 1rem; color: var(--content); margin: 3px 0 0; line-height: 1.5; }
 .blog-list .post-image-themed .cover-img-dark { display: none; }
 body.dark .blog-list .post-image-themed .cover-img-light { display: none; }
 body.dark .blog-list .post-image-themed .cover-img-dark { display: block; }
-@media (max-width: 680px) { .blog-list { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 680px) {
+    .blog-list .post-preview { padding: 12px; }
+    .blog-list .post-details { padding: 14px 4px 6px; }
+    .blog-list .post-details h2 { font-size: 1.25rem; }
+}
+
+/* Minimal, accessible page controls for the blog archive. */
+.blog-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 32px 0 12px;
+    font-size: .9rem;
+    font-variant-numeric: tabular-nums;
+}
+.blog-pagination .pagination-pages {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+.blog-pagination a,
+.blog-pagination .pagination-current,
+.blog-pagination .pagination-direction {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 38px;
+    min-height: 38px;
+    padding: 0 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--primary);
+    background: var(--entry);
+    font-weight: 500;
+    line-height: 1;
+    text-decoration: none;
+    transition: background-color .15s, border-color .15s;
+}
+.blog-pagination .pagination-direction { min-width: 60px; }
+.blog-pagination .pagination-current {
+    background: var(--primary);
+    color: var(--theme);
+    border-color: var(--primary);
+    font-weight: 650;
+}
+.blog-pagination .is-disabled {
+    color: var(--secondary);
+    background: transparent;
+    opacity: .55;
+}
+.blog-pagination a:hover {
+    background: var(--tertiary);
+    border-color: var(--secondary);
+}
+.blog-pagination .pagination-ellipsis { color: var(--secondary); padding: 0 3px; }
+@media (max-width: 480px) {
+    .blog-pagination { gap: 5px; font-size: .85rem; margin: 24px 0 8px; }
+    .blog-pagination .pagination-pages { gap: 4px; }
+    .blog-pagination a, .blog-pagination .pagination-current, .blog-pagination .pagination-direction {
+        min-width: 32px;
+        min-height: 36px;
+        padding: 0 6px;
+    }
+    .blog-pagination .pagination-direction { min-width: 48px; }
+}
 
 /* Keep project and talk cards readable in both color schemes. */
 .posts-grid .post-preview, .talks-grid .talk-card {

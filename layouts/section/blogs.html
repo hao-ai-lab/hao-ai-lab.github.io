@@ -53,9 +53,31 @@ body.dark .post-image-themed .cover-img-dark { display: block; }
   {{- end -}}
 </div>
 {{- if gt $paginator.TotalPages 1 -}}
-<footer class="pagination-footer">
-  {{ template "_internal/pagination.html" . }}
-</footer>
+<nav class="blog-pagination" aria-label="Blog pagination">
+  {{- with $paginator.Prev }}
+  <a class="pagination-direction" href="{{ .URL }}" rel="prev" aria-label="Previous page">Prev</a>
+  {{- else }}
+  <span class="pagination-direction is-disabled" aria-disabled="true">Prev</span>
+  {{- end }}
+  <div class="pagination-pages">
+    {{- $current := $paginator.PageNumber -}}
+    {{- range $paginator.Pagers }}
+      {{- $n := .PageNumber -}}
+      {{- if eq $n $current }}
+        <span class="pagination-current" aria-current="page" aria-label="Page {{ $n }}, current page">{{ $n }}</span>
+      {{- else if or (le $paginator.TotalPages 7) (eq $n 1) (eq $n $paginator.TotalPages) (and (ge $n (sub $current 1)) (le $n (add $current 1))) }}
+        <a href="{{ .URL }}" aria-label="Page {{ $n }}">{{ $n }}</a>
+      {{- else if or (eq $n (sub $current 2)) (eq $n (add $current 2)) }}
+        <span class="pagination-ellipsis" aria-hidden="true">…</span>
+      {{- end }}
+    {{- end }}
+  </div>
+  {{- with $paginator.Next }}
+  <a class="pagination-direction" href="{{ .URL }}" rel="next" aria-label="Next page">Next</a>
+  {{- else }}
+  <span class="pagination-direction is-disabled" aria-disabled="true">Next</span>
+  {{- end }}
+</nav>
 {{- end -}}
 
 {{- end }}{{/* end profileMode */}}
