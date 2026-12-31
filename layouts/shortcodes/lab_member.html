@@ -1,4 +1,4 @@
-<head>
+
     <!-- Other head elements -->
     <style>
         .lab-member img,
@@ -32,21 +32,21 @@
     </style>
     <!-- Include Font Awesome CSS -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
-</head>
+
 
 <div class="lab-member">
-    <img src="/img/members/{{ .Get "image" }}" alt="{{ .Get "name" }}" class="{{ if eq (.Get "fit") "contain" }}fit-contain{{ end }}" style="lab-member">
+    <img src="/img/members/{{ .Get "image" }}" alt="{{ .Get "name" }}" class="{{ if eq (.Get "fit") "contain" }}fit-contain{{ end }}" loading="lazy" decoding="async">
     <h3>{{ .Get "name" }}</h3>
     <p>{{ .Get "role" }}</p>
     <div class="social-links">
         {{ if .Get "twitter" }}
-        <a href="{{ .Get "twitter" }}"><i class="fab fa-x-twitter"></i></a>
+        <a href="{{ .Get "twitter" }}" aria-label="{{ .Get "name" }} on X"><i class="fab fa-x-twitter" aria-hidden="true"></i></a>
         {{ end }}
         {{ if .Get "academic" }}
-        <a href="{{ .Get "academic" }}"><i class="fas fa-home"></i></a>
+        <a href="{{ .Get "academic" }}" aria-label="{{ .Get "name" }} homepage"><i class="fas fa-home" aria-hidden="true"></i></a>
         {{ end }}
         {{ if .Get "linkedin" }}
-            <a href="{{ .Get "linkedin" }}"><i class="fab fa-linkedin"></i></a>
+            <a href="{{ .Get "linkedin" }}" aria-label="{{ .Get "name" }} on LinkedIn"><i class="fab fa-linkedin" aria-hidden="true"></i></a>
         {{ end }}
     </div>
 </div>

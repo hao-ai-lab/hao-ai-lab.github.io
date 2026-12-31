@@ -1,4 +1,5 @@
 +++
+summary = "A benchmark that turns live computer games into standardized evaluations of AI agents."
 title = "From Pokémon Red to Standardized Game-as-an-Eval"
 date = 2025-06-20T12:00:00-08:00
 authors = ["Game Arena Team"]

@@ -1,4 +1,5 @@
 +++
+summary = "FastWan combines quantization-aware distillation and GPU acceleration for low-latency video generation."
 title = "FastWan-QAD: FastVideo generates a 5-Second Video in 1.8 Seconds on a Single NVIDIA GeForce RTX 5090 via Quantization-Aware Distillation"
 date = 2026-06-15T12:00:00-07:00
 authors = ["FastVideo Team"]
@@ -149,7 +150,7 @@ FASTVIDEO_DISABLE_ATTENTION_COMPILE=0 FASTVIDEO_ATTENTION_BACKEND=ATTN_QAT_INFER
 
 Optimizing the 1.3B architecture is just the beginning. We are actively extending the QAD recipe to scale up to larger frontier models, including Wan2.1-14B and the NVIDIA Cosmos 2.5 / 3 families. Furthermore, we are exploring image-to-video (I2V) distillation to bring **Dreamverse**, our interactive vibe directing workspace, off of enterprise hardware and directly onto consumer GPUs. Stay tuned!
 
-We welcome and value any feedback, contributions, and collaboration. If you have a feature or model request for Dreamverse, feel free to join our [Slack](https://join.slack.com/t/fastvideo/shared_invite/zt-412taon6b-~Ijpdj2UCeJPDjdgve~r3A) channel or submit an issue at our [repo](https://github.com/hao-ai-lab/FastVideo). To contribute, please check out [Contributing to FastVideo](https://hao-ai-lab.github.io/FastVideo/contributing/overview.html) for how to get involved!
+We welcome and value any feedback, contributions, and collaboration. If you have a feature or model request for Dreamverse, feel free to join our [Slack](https://join.slack.com/t/fastvideo/shared_invite/zt-412taon6b-~Ijpdj2UCeJPDjdgve~r3A) channel or submit an issue at our [repo](https://github.com/hao-ai-lab/FastVideo). To contribute, please check out [Contributing to FastVideo](https://github.com/hao-ai-lab/FastVideo/blob/main/CONTRIBUTING.md) for how to get involved!
 
 ## Acknowledgements
 

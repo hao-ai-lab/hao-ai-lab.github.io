@@ -1,4 +1,5 @@
 +++
+summary = "Sliding tile attention accelerates video generation using structured sparse attention."
 title = "Fast Video Generation with Sliding Tile Attention"
 date = 2025-02-18T11:00:00-08:00
 authors = ["Peiyuan Zhang", "Yongqi Chen", "Runlong Su", "Hangliang Ding", "Ion Stoica", "Zhengzhong Liu", "Hao Zhang"]

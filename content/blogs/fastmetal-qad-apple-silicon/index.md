@@ -1,4 +1,5 @@
 +++
+summary = "Fast local video generation on Apple Silicon through FastMetal and quantization-aware distillation."
 title = "FastMetal-QAD: Fast Local Video Generation on Apple Silicon"
 date = 2026-08-10T00:00:00-07:00
 url = "/blogs/fastmetal/"
@@ -243,7 +244,7 @@ FastMetal-QAD is the beginning of the Mac track. The near-term work is making de
 
 Image-to-video is a major next step. Our goal is to bring workflows such as **Dreamverse**, FastVideo’s interactive vibe-directing workspace, from high-end server hardware toward local and consumer systems. We expect this to require both runtime work and new Mac-oriented distillation/quantization recipes.
 
-We welcome feedback, contributions, and collaboration. If you have a feature or model request, join our [Slack](https://join.slack.com/t/fastvideo/shared_invite/zt-412taon6b-~Ijpdj2UCeJPDjdgve~r3A) channel or open an issue in the [FastVideo repo](https://github.com/hao-ai-lab/FastVideo). To contribute, see [Contributing to FastVideo](https://hao-ai-lab.github.io/FastVideo/contributing/overview.html).
+We welcome feedback, contributions, and collaboration. If you have a feature or model request, join our [Slack](https://join.slack.com/t/fastvideo/shared_invite/zt-412taon6b-~Ijpdj2UCeJPDjdgve~r3A) channel or open an issue in the [FastVideo repo](https://github.com/hao-ai-lab/FastVideo). To contribute, see [Contributing to FastVideo](https://github.com/hao-ai-lab/FastVideo/blob/main/CONTRIBUTING.md).
 
 ## Acknowledgements
 

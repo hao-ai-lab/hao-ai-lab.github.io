@@ -1,4 +1,5 @@
 +++
+summary = "A study of the relationship between decoding accuracy and parallelism in diffusion language models."
 title = "AUP: when Accuracy Meets Parallelism in Diffusion Language Models"
 date = 2025-12-10T12:00:00-08:00
 authors = ["Yu-Yang Qian", "Junda Su", "Lanxiang Hu", "Peiyuan Zhang", "Zhijie Deng", "Peng Zhao", "Hao Zhang"]

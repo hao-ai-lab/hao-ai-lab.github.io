@@ -1,4 +1,5 @@
 +++
+summary = "A game-based evaluation platform for measuring LLM reasoning in interactive environments."
 title = "GameArena: Evaluating LLM Reasoning through Live Computer Games"
 date = 2025-02-10T12:00:00-08:00
 authors = ["Game Arena Team"]

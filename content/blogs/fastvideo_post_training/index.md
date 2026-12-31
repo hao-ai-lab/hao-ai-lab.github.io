@@ -1,4 +1,5 @@
 +++
+summary = "Sparse distillation for faster video generation in the FastWan model family."
 title = "FastWan: Generating a 5-Second Video in 5 Seconds via Sparse Distillation"
 date = 2025-08-04T11:00:00-08:00
 authors = ["FastVideo Team"]

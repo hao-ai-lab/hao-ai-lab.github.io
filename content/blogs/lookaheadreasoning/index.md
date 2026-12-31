@@ -1,4 +1,5 @@
 +++
+summary = "Scaling speculative decoding through lookahead reasoning."
 title = "Scaling Speculative Decoding with Lookahead Reasoning"
 date = 2025-09-22T12:00:00-08:00
 authors = ["Yichao Fu", "Yiming Zhao", "Rui Ge", "Hao Zhang"]

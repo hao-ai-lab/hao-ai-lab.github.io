@@ -75,20 +75,20 @@
     .posts-list {
         grid-template-columns: 1fr;
     }
-} */
+}
 
 .post-content a {
     text-decoration: underline;
-    color: blue;
+    color: #0f33b5;
+    text-underline-offset: 0.14em;
+}
+
+.dark .post-content a {
+    color: #79c8ed;
 }
 
 .post-content a:hover {
-    opacity: 100%;
-    transition: opacity 200ms;
-}
-
-.post-content a:hover {
-    opacity: 75%;
+    opacity: 0.8;
 }
 
 .project-title h5 {
@@ -136,4 +136,200 @@
 .post-content table.video-grid video {
     max-width: 100%;
     height: auto;
+}
+
+
+/* Shared responsive, accessible navigation and content. */
+@media (max-width: 768px) {
+    .nav { line-height: 1.45; }
+    .nav .logo { margin: 0 var(--gap) 8px; }
+    #menu {
+        flex-wrap: wrap;
+        gap: 4px 14px;
+        width: calc(100% - 2 * var(--gap));
+        min-width: 0;
+        margin: 0 var(--gap) 12px;
+        white-space: normal;
+        overflow: visible;
+        align-items: center;
+    }
+    #menu li + li { margin-inline-start: 0; }
+    #menu a { padding: 4px 0; font-size: 15px; }
+    #menu .theme-menu { margin-right: 0; }
+    .post-content, .post-content figure, .post-content div { min-width: 0; }
+    .post-content img, .post-content video, .post-content iframe { max-width: 100%; }
+    .post-content figure { max-width: 100%; overflow-wrap: anywhere; }
+    .post-content p, .post-content li, .post-content figcaption { overflow-wrap: anywhere; }
+    .post-content .highlight, .post-content pre { max-width: 100%; overflow-x: auto; }
+    .post-content .MathJax, .post-content .katex-display { max-width: 100%; overflow-x: auto; }
+    .footer { overflow-wrap: anywhere; padding-inline: var(--gap); }
+}
+a:focus-visible, button:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+}
+
+/* Blog archive: full-width single-column cards with uncropped cover images. */
+.blog-list {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
+    gap: var(--gap);
+}
+.blog-list .post-preview {
+    min-width: 0;
+    margin: 0;
+    padding: 15px;
+    border: 1px solid var(--border);
+    background: var(--entry);
+    color: var(--primary);
+    box-shadow: 0 1px 3px rgba(0,0,0,.08);
+}
+.blog-list .post-image {
+    display: block;
+    margin: 0;
+    background: transparent;
+}
+.blog-list .post-image img {
+    display: block;
+    width: 100%;
+    height: auto;
+    /* Reserve space for lazy-loaded covers; use the intrinsic ratio after loading. */
+    aspect-ratio: auto 16 / 9;
+    object-fit: contain;
+    border: 0;
+    border-radius: var(--radius);
+}
+.blog-list .post-details { padding: 18px 15px 15px; }
+.blog-list .post-details h2 { font-size: 1.5rem; line-height: 1.35; }
+.blog-list .post-details h2 a { color: var(--primary); }
+.blog-list .post-details h2 a:hover { text-decoration: underline; }
+.blog-list .post-details time,
+.blog-list .post-details .post-author { color: var(--secondary); margin: 0 0 7px; font-size: .85rem; }
+.blog-list .post-details .post-summary { font-size: 1rem; color: var(--content); margin: 3px 0 0; line-height: 1.5; }
+.blog-list .post-image-themed .cover-img-dark { display: none; }
+body.dark .blog-list .post-image-themed .cover-img-light { display: none; }
+body.dark .blog-list .post-image-themed .cover-img-dark { display: block; }
+@media (max-width: 680px) {
+    .blog-list .post-preview { padding: 12px; }
+    .blog-list .post-details { padding: 14px 4px 6px; }
+    .blog-list .post-details h2 { font-size: 1.25rem; }
+}
+
+/* Accessible static pagination fallback when automatic loading is unavailable. */
+.blog-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 32px 0 12px;
+    font-size: .9rem;
+    font-variant-numeric: tabular-nums;
+}
+.blog-pagination .pagination-pages {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+.blog-pagination a,
+.blog-pagination .pagination-current,
+.blog-pagination .pagination-direction {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 38px;
+    min-height: 38px;
+    padding: 0 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--primary);
+    background: var(--entry);
+    font-weight: 500;
+    line-height: 1;
+    text-decoration: none;
+    transition: background-color .15s, border-color .15s;
+}
+.blog-pagination .pagination-direction { min-width: 60px; }
+.blog-pagination .pagination-current {
+    background: var(--primary);
+    color: var(--theme);
+    border-color: var(--primary);
+    font-weight: 650;
+}
+.blog-pagination .is-disabled {
+    color: var(--secondary);
+    background: transparent;
+    opacity: .55;
+}
+.blog-pagination a:hover {
+    background: var(--tertiary);
+    border-color: var(--secondary);
+}
+.blog-pagination .pagination-ellipsis { color: var(--secondary); padding: 0 3px; }
+@media (max-width: 480px) {
+    .blog-pagination { gap: 5px; font-size: .85rem; margin: 24px 0 8px; }
+    .blog-pagination .pagination-pages { gap: 4px; }
+    .blog-pagination a, .blog-pagination .pagination-current, .blog-pagination .pagination-direction {
+        min-width: 32px;
+        min-height: 36px;
+        padding: 0 6px;
+    }
+    .blog-pagination .pagination-direction { min-width: 48px; }
+}
+
+/* Infinite archive loading: the fallback nav remains usable without JS or on failure. */
+.blog-pagination[hidden], .blog-scroll-sentinel[hidden] { display: none; }
+.blog-scroll-sentinel {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 52px;
+    margin: 24px 0 12px;
+    color: var(--secondary);
+}
+.blog-scroll-status { margin: 0; text-align: center; font-size: .9rem; }
+.blog-scroll-spinner {
+    display: none;
+    width: 17px;
+    height: 17px;
+    border: 2px solid var(--border);
+    border-top-color: var(--secondary);
+    border-radius: 50%;
+    animation: blog-scroll-spin .8s linear infinite;
+}
+.blog-scroll-sentinel[data-state="loading"] .blog-scroll-spinner { display: inline-block; }
+@keyframes blog-scroll-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+    .blog-scroll-spinner { animation: none; }
+}
+
+/* Keep project and talk cards readable in both color schemes. */
+.posts-grid .post-preview, .talks-grid .talk-card {
+    color: var(--primary); background: var(--entry); border: 1px solid var(--border);
+}
+.posts-grid .post-details h2 a, .talks-grid .card-title { color: var(--primary); }
+.posts-grid .post-details p, .talks-grid .card-description { color: var(--secondary); }
+.posts-grid .post-details { min-width: 0; overflow-wrap: anywhere; }
+
+.blog-citation { border-top: 1px solid var(--border); margin-top: 2rem; padding-top: 1rem; }
+.blog-citation p { overflow-wrap: anywhere; }
+
+@media (prefers-reduced-motion: reduce) {
+    .posts-grid .post-preview, .talks-grid .talk-card { transition: none; }
+    .posts-grid .post-preview:hover, .talks-grid .talk-card:hover { transform: none; }
+}
+
+@media (max-width: 768px) {
+    .footer > span { display: block; white-space: normal; margin: 0; }
+    .post-content .highlight pre { max-width: 100%; overflow-x: auto; }
+    .post-content .highlight { width: 100%; }
+}
+
+@media (max-width: 768px) {
+    .footer span:last-child { white-space: normal; }
+    .post-content figure { overflow-x: auto; }
+    .post-content .usd-step-head, .post-content .usd-actions { flex-wrap: wrap; min-width: 0; }
 }

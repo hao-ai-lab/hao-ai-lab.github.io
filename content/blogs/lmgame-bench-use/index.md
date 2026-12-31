@@ -1,4 +1,5 @@
 +++
+summary = "A practical guide to running agent evaluations with LMGame-Bench."
 title = "A Practical Guideline to Using Lmgame-Bench"
 date = 2025-08-21T12:00:00-08:00
 authors = ["Game Arena Team"]

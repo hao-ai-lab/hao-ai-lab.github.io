@@ -1,4 +1,5 @@
 +++
+summary = "Updates to FastH3 quantization-aware distillation, NVFP4 VAE decoders and community LoRAs."
 title = "FastH3-QAD-v2 and NVFP4 VAE Decoders: Better Quality, Faster Decoding, and Community LoRAs"
 date = 2026-10-19T00:00:00-07:00
 url = "/blogs/fasth3-v21/"

@@ -1,4 +1,5 @@
 +++
+summary = "Running accelerated FastH3 video generation locally on NVIDIA DGX Spark and Apple Silicon."
 title = "FastVideo FastH3 Goes Local: 7x Speedup on NVIDIA DGX Spark and Apple Silicon"
 date = 2026-09-02T00:00:00-07:00
 url = "/blogs/fasth3-local/"

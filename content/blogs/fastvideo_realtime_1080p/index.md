@@ -1,4 +1,5 @@
 +++
+summary = "Real-time 1080p generation experiments using FastVideo on a single GPU."
 title = "Create a 5s 1080p Video in 4.5s with FastVideo on a Single GPU"
 date = 2026-03-11T12:00:00-08:00
 authors = ["FastVideo Team"]

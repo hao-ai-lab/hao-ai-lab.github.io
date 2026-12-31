@@ -57,7 +57,7 @@ menu:
   main:
     - identifier: Home
       name: Home
-      url: /home/
+      url: /
       weight: 10
     - identifier: Blogs
       name: Blogs
