@@ -1,0 +1,69 @@
+<div class="p2col-wrap">
+  <div class="p2col-grid">
+    <figure class="p2col-tile span-8 row-2">
+      <video src="media/collage_honey.mp4" poster="media/collage_honey_poster.jpg" autoplay muted loop playsinline preload="metadata"></video>
+      <figcaption><b>Fluid viscosity &amp; refraction</b><span>4 calls · NVFP4 · 704×1248</span></figcaption>
+    </figure>
+
+    <figure class="p2col-tile span-4">
+      <video src="media/06_contact_flash.mp4" poster="media/06_contact_flash_poster.jpg" autoplay muted loop playsinline preload="metadata"></video>
+      <figcaption><b>Billiard momentum</b><span>White &rarr; blue</span></figcaption>
+    </figure>
+    <figure class="p2col-tile span-4">
+      <video src="media/07_robotics_flash.mp4" poster="media/07_robotics_flash_poster.jpg" autoplay muted loop playsinline preload="metadata"></video>
+      <figcaption><b>Tabletop gripper</b><span>Pick &amp; place</span></figcaption>
+    </figure>
+
+    <figure class="p2col-tile span-5">
+      <video src="media/08_style_flash.mp4" poster="media/08_style_flash_poster.jpg" autoplay muted loop playsinline preload="metadata"></video>
+      <figcaption><b>Origami paper fox</b><span>Stop-motion folds</span></figcaption>
+    </figure>
+    <figure class="p2col-tile span-7">
+      <video src="media/collage_cyclist.mp4" poster="media/collage_cyclist_poster.jpg" autoplay muted loop playsinline preload="metadata"></video>
+      <figcaption><b>Puddle spray tracking</b><span>Water dispersion &amp; speed</span></figcaption>
+    </figure>
+
+    <figure class="p2col-tile span-6">
+      <video src="media/04_detail_flash.mp4" poster="media/04_detail_flash_poster.jpg" autoplay muted loop playsinline preload="metadata"></video>
+      <figcaption><b>Carved wood &amp; text</b><span>Weathered PINE sign</span></figcaption>
+    </figure>
+    <figure class="p2col-tile span-6">
+      <video src="media/dec_03_order_fastvae.mp4" poster="media/dec_03_order_fastvae_poster.jpg" autoplay muted loop playsinline preload="metadata"></video>
+      <figcaption><b>Hand &amp; wicker basket</b><span>FastVAE-1 · 54 ms</span></figcaption>
+    </figure>
+  </div>
+</div>
+
+<style>
+.p2col-wrap {
+  --co-surface: #f7f6f2;
+  --co-border: #e4e3dd;
+  --co-fg: #181816;
+  --co-muted: #686762;
+  margin: 1.4rem 0 1.8rem;
+}
+.dark .p2col-wrap, body.dark .p2col-wrap {
+  --co-surface: #24252a;
+  --co-border: #34363e;
+  --co-fg: #ededf0;
+  --co-muted: #9b9ca4;
+}
+.p2col-grid { display:grid; grid-template-columns:repeat(12, minmax(0,1fr)); grid-auto-rows: 175px; gap:8px; }
+@media (max-width:720px) { .p2col-grid { grid-template-columns:1fr; grid-auto-rows: 205px; } .p2col-tile { grid-column: span 1 !important; grid-row: span 1 !important; } }
+.p2col-tile { position:relative; margin:0; border-radius:4px; overflow:hidden; background:#121316; border:1px solid var(--co-border); }
+.p2col-tile.span-4 { grid-column:span 4; }
+.p2col-tile.span-5 { grid-column:span 5; }
+.p2col-tile.span-6 { grid-column:span 6; }
+.p2col-tile.span-7 { grid-column:span 7; }
+.p2col-tile.span-8 { grid-column:span 8; }
+.p2col-tile.row-2  { grid-row:span 2; }
+.p2col-tile video { width:100%; height:100%; object-fit:cover; display:block; }
+.p2col-tile figcaption {
+  position:absolute; left:0; right:0; bottom:0; padding:24px 10px 8px;
+  background:linear-gradient(transparent, rgba(0,0,0,.74)); color:#fff;
+  display:flex; justify-content:space-between; align-items:baseline; gap:6px; flex-wrap:wrap;
+  font-family:-apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+.p2col-tile figcaption b { font-size:11.5px; font-weight:550; }
+.p2col-tile figcaption span { font-family:"SF Mono",Menlo,Consolas,monospace; font-size:9.3px; opacity:.82; }
+</style>

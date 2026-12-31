@@ -1,0 +1,203 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 308" class="p2-svg p2-f4" role="img" aria-label="44-block omission sensitivity profile and DiT weight waterfall from 67.4 GB down to 11.66 GB">
+  <style>
+
+.p2-svg {
+  --s-ink: #181816;
+  --s-muted: #686762;
+  --s-faint: #9e9d96;
+  --s-rule: #e4e3dd;
+  --s-stage: #f7f6f2;
+  --s-accent: #E8400C;
+  --s-accent-2: #ff8f6b;
+  --s-accent-soft: rgba(232, 64, 12, 0.11);
+  --s-top: #ffffff;
+  --s-left: #f1f0eb;
+  --s-right: #e0ded7;
+  --s-stroke: #30302d;
+  --s-m-top: #f4f3ee;
+  --s-m-left: #e6e4dc;
+  --s-m-right: #d5d2c8;
+  --s-m-stroke: #7c7b74;
+  --s-k-top: #3c3c39;
+  --s-k-left: #282826;
+  --s-k-right: #191917;
+  --s-k-stroke: #141413;
+  --s-a-top: #ff7043;
+  --s-a-left: #E8400C;
+  --s-a-right: #b52e05;
+  --s-a-stroke: #8c2203;
+  --s-bar-1: #d4d3cc;
+  --s-bar-2: #8a8983;
+  --s-bar-3: #3a3a37;
+  --s-bar-hi: #E8400C;
+  --s-sans: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --s-serif: "Iowan Old Style", "Charter", Georgia, serif;
+  --s-mono: "SF Mono", Menlo, Consolas, monospace;
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: hidden;
+  font-family: var(--s-sans);
+}
+.dark .p2-svg, body.dark .p2-svg {
+  --s-ink: #ededf0;
+  --s-muted: #9b9ca4;
+  --s-faint: #676973;
+  --s-rule: #34363e;
+  --s-stage: #24252a;
+  --s-accent: #FF6333;
+  --s-accent-2: #ff9c7a;
+  --s-accent-soft: rgba(255, 99, 51, 0.17);
+  --s-top: #373942;
+  --s-left: #2c2e36;
+  --s-right: #22242a;
+  --s-stroke: #5c5f6c;
+  --s-m-top: #2f3138;
+  --s-m-left: #26282e;
+  --s-m-right: #1e2025;
+  --s-m-stroke: #4c4f5a;
+  --s-k-top: #4b4e5a;
+  --s-k-left: #3a3d47;
+  --s-k-right: #2b2d35;
+  --s-k-stroke: #696d7c;
+  --s-a-top: #ff7c52;
+  --s-a-left: #f2511e;
+  --s-a-right: #bd3409;
+  --s-a-stroke: #ff9f7f;
+  --s-bar-1: #434650;
+  --s-bar-2: #727582;
+  --s-bar-3: #b4b6c0;
+  --s-bar-hi: #FF6333;
+}
+.p2-svg .iso-n .f-top { fill: var(--s-top); stroke: var(--s-stroke); stroke-width: 1.05; stroke-linejoin: round; }
+.p2-svg .iso-n .f-left { fill: var(--s-left); stroke: var(--s-stroke); stroke-width: 1.05; stroke-linejoin: round; }
+.p2-svg .iso-n .f-right { fill: var(--s-right); stroke: var(--s-stroke); stroke-width: 1.05; stroke-linejoin: round; }
+.p2-svg .iso-m .f-top { fill: var(--s-m-top); stroke: var(--s-m-stroke); stroke-width: 0.95; stroke-linejoin: round; }
+.p2-svg .iso-m .f-left { fill: var(--s-m-left); stroke: var(--s-m-stroke); stroke-width: 0.95; stroke-linejoin: round; }
+.p2-svg .iso-m .f-right { fill: var(--s-m-right); stroke: var(--s-m-stroke); stroke-width: 0.95; stroke-linejoin: round; }
+.p2-svg .iso-k .f-top { fill: var(--s-k-top); stroke: var(--s-k-stroke); stroke-width: 1.05; stroke-linejoin: round; }
+.p2-svg .iso-k .f-left { fill: var(--s-k-left); stroke: var(--s-k-stroke); stroke-width: 1.05; stroke-linejoin: round; }
+.p2-svg .iso-k .f-right { fill: var(--s-k-right); stroke: var(--s-k-stroke); stroke-width: 1.05; stroke-linejoin: round; }
+.p2-svg .iso-a .f-top { fill: var(--s-a-top); stroke: var(--s-a-stroke); stroke-width: 1.05; stroke-linejoin: round; }
+.p2-svg .iso-a .f-left { fill: var(--s-a-left); stroke: var(--s-a-stroke); stroke-width: 1.05; stroke-linejoin: round; }
+.p2-svg .iso-a .f-right { fill: var(--s-a-right); stroke: var(--s-a-stroke); stroke-width: 1.05; stroke-linejoin: round; }
+.p2-svg .t-serif { font-family: var(--s-serif); fill: var(--s-ink); }
+.p2-svg .t-sans { font-family: var(--s-sans); fill: var(--s-ink); }
+.p2-svg .t-muted { font-family: var(--s-sans); fill: var(--s-muted); }
+.p2-svg .t-mono { font-family: var(--s-mono); fill: var(--s-muted); }
+.p2-svg .t-acc { fill: var(--s-accent); }
+.p2-svg .rule { stroke: var(--s-rule); stroke-width: 1; }
+.p2-svg .leader { stroke: var(--s-faint); stroke-width: 0.95; fill: none; }
+@media (prefers-reduced-motion: reduce) {
+  .p2-svg * { animation: none !important; transition: none !important; }
+}
+
+    .p2-f4 .cut-bar { animation: f4Pulse 3.2s ease-in-out infinite; }
+    .p2-f4 .valley-box { fill: var(--s-accent-soft); animation: f4Valley 3.2s ease-in-out infinite; }
+    .p2-f4 .wf-hi { animation: f4Sheen 3.2s ease-in-out infinite; }
+    @keyframes f4Pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.62; } }
+    @keyframes f4Valley { 0%, 100% { opacity: 0.9; } 50% { opacity: 0.4; } }
+    @keyframes f4Sheen { 0%, 100% { opacity: 1; } 50% { opacity: 0.82; } }
+  </style>
+
+  <text x="20" y="26" class="t-serif" font-size="15.5" font-weight="600">Single-block omission sensitivity</text>
+  <text x="20" y="43" class="t-mono" font-size="9.8">44 transformer blocks · relative L2 shift when skipped</text>
+
+  <text x="502" y="26" class="t-serif" font-size="15.5" font-weight="600">DiT storage waterfall</text>
+  <text x="502" y="43" class="t-mono" font-size="9.8">Zero-error folding + 50/50 T2V/I2V NVFP4 QAD</text>
+
+  <line x1="480" y1="18" x2="480" y2="290" class="rule"/>
+
+  <line x1="44" y1="250" x2="458" y2="250" class="rule" />
+    <text x="37" y="253.5" text-anchor="end" class="t-mono" font-size="9.2">0.00</text>
+  <line x1="44" y1="170" x2="458" y2="170" class="rule" stroke-dasharray="2 3"/>
+    <text x="37" y="173.5" text-anchor="end" class="t-mono" font-size="9.2">0.25</text>
+  <line x1="44" y1="90" x2="458" y2="90" class="rule" stroke-dasharray="2 3"/>
+    <text x="37" y="93.5" text-anchor="end" class="t-mono" font-size="9.2">0.50</text>
+
+  <rect x="343.1" y="90" width="114.9" height="160" fill="var(--s-stage)" opacity="0.85"/>
+  <rect x="117.3" y="90" width="39.6" height="160" class="valley-box"/>
+
+  <rect x="44" y="175.4" width="6.77" height="74.6" rx="1.2" fill="var(--s-bar-3)" class=""/>
+  <rect x="53.4" y="181.8" width="6.77" height="68.2" rx="1.2" fill="var(--s-bar-3)" class=""/>
+  <rect x="62.8" y="103.1" width="6.77" height="146.9" rx="1.2" fill="var(--s-bar-3)" class=""/>
+  <rect x="72.2" y="205.2" width="6.77" height="44.8" rx="1.2" fill="var(--s-bar-1)" class=""/>
+  <rect x="81.6" y="221.5" width="6.77" height="28.5" rx="1.2" fill="var(--s-bar-1)" class=""/>
+  <rect x="91" y="223.4" width="6.77" height="26.6" rx="1.2" fill="var(--s-bar-1)" class=""/>
+  <rect x="100.5" y="223.4" width="6.77" height="26.6" rx="1.2" fill="var(--s-bar-1)" class=""/>
+  <rect x="109.9" y="219.9" width="6.77" height="30.1" rx="1.2" fill="var(--s-bar-1)" class=""/>
+  <rect x="119.3" y="226.6" width="6.77" height="23.4" rx="1.2" fill="var(--s-bar-hi)" class="cut-bar"/>
+  <rect x="128.7" y="226" width="6.77" height="24" rx="1.2" fill="var(--s-bar-1)" class=""/>
+  <rect x="138.1" y="229.5" width="6.77" height="20.5" rx="1.2" fill="var(--s-bar-hi)" class="cut-bar"/>
+  <rect x="147.5" y="227" width="6.77" height="23" rx="1.2" fill="var(--s-bar-hi)" class="cut-bar"/>
+  <rect x="156.9" y="223.4" width="6.77" height="26.6" rx="1.2" fill="var(--s-bar-1)" class=""/>
+  <rect x="166.3" y="219.9" width="6.77" height="30.1" rx="1.2" fill="var(--s-bar-1)" class=""/>
+  <rect x="175.7" y="225.7" width="6.77" height="24.3" rx="1.2" fill="var(--s-bar-1)" class=""/>
+  <rect x="185.1" y="225.7" width="6.77" height="24.3" rx="1.2" fill="var(--s-bar-1)" class=""/>
+  <rect x="194.5" y="222.5" width="6.77" height="27.5" rx="1.2" fill="var(--s-bar-1)" class=""/>
+  <rect x="204" y="224.4" width="6.77" height="25.6" rx="1.2" fill="var(--s-bar-1)" class=""/>
+  <rect x="213.4" y="221.5" width="6.77" height="28.5" rx="1.2" fill="var(--s-bar-1)" class=""/>
+  <rect x="222.8" y="218.6" width="6.77" height="31.4" rx="1.2" fill="var(--s-bar-1)" class=""/>
+  <rect x="232.2" y="221.8" width="6.77" height="28.2" rx="1.2" fill="var(--s-bar-1)" class=""/>
+  <rect x="241.6" y="219.9" width="6.77" height="30.1" rx="1.2" fill="var(--s-bar-1)" class=""/>
+  <rect x="251" y="221.8" width="6.77" height="28.2" rx="1.2" fill="var(--s-bar-1)" class=""/>
+  <rect x="260.4" y="215.1" width="6.77" height="34.9" rx="1.2" fill="var(--s-bar-1)" class=""/>
+  <rect x="269.8" y="214.8" width="6.77" height="35.2" rx="1.2" fill="var(--s-bar-1)" class=""/>
+  <rect x="279.2" y="213.2" width="6.77" height="36.8" rx="1.2" fill="var(--s-bar-1)" class=""/>
+  <rect x="288.6" y="203.6" width="6.77" height="46.4" rx="1.2" fill="var(--s-bar-1)" class=""/>
+  <rect x="298" y="206.2" width="6.77" height="43.8" rx="1.2" fill="var(--s-bar-1)" class=""/>
+  <rect x="307.5" y="208.7" width="6.77" height="41.3" rx="1.2" fill="var(--s-bar-1)" class=""/>
+  <rect x="316.9" y="203.6" width="6.77" height="46.4" rx="1.2" fill="var(--s-bar-1)" class=""/>
+  <rect x="326.3" y="200.7" width="6.77" height="49.3" rx="1.2" fill="var(--s-bar-1)" class=""/>
+  <rect x="335.7" y="204.6" width="6.77" height="45.4" rx="1.2" fill="var(--s-bar-1)" class=""/>
+  <rect x="345.1" y="211" width="6.77" height="39" rx="1.2" fill="var(--s-bar-2)" class=""/>
+  <rect x="354.5" y="212.9" width="6.77" height="37.1" rx="1.2" fill="var(--s-bar-2)" class=""/>
+  <rect x="363.9" y="217.4" width="6.77" height="32.6" rx="1.2" fill="var(--s-bar-2)" class=""/>
+  <rect x="373.3" y="216.4" width="6.77" height="33.6" rx="1.2" fill="var(--s-bar-2)" class=""/>
+  <rect x="382.7" y="212.6" width="6.77" height="37.4" rx="1.2" fill="var(--s-bar-2)" class=""/>
+  <rect x="392.1" y="206.8" width="6.77" height="43.2" rx="1.2" fill="var(--s-bar-2)" class=""/>
+  <rect x="401.5" y="207.4" width="6.77" height="42.6" rx="1.2" fill="var(--s-bar-2)" class=""/>
+  <rect x="411" y="207.1" width="6.77" height="42.9" rx="1.2" fill="var(--s-bar-2)" class=""/>
+  <rect x="420.4" y="174.8" width="6.77" height="75.2" rx="1.2" fill="var(--s-bar-3)" class=""/>
+  <rect x="429.8" y="179.6" width="6.77" height="70.4" rx="1.2" fill="var(--s-bar-3)" class=""/>
+  <rect x="439.2" y="189.5" width="6.77" height="60.5" rx="1.2" fill="var(--s-bar-3)" class=""/>
+  <rect x="448.6" y="102.8" width="6.77" height="147.2" rx="1.2" fill="var(--s-bar-3)" class=""/>
+
+  <text x="58" y="78" text-anchor="middle" class="t-mono" font-size="9">Anchors</text>
+  <text x="137.1" y="78" text-anchor="middle" class="t-mono t-acc" font-size="9.4" font-weight="600">Cut 8, 10, 11</text>
+  <text x="400.55" y="78" text-anchor="middle" class="t-mono" font-size="9.2">Freeze text 32–43</text>
+
+  <text x="47.4" y="266" text-anchor="middle" class="t-mono" font-size="9.2">0</text>
+  <text x="141.5" y="266" text-anchor="middle" class="t-mono" font-size="9.2">10</text>
+  <text x="235.6" y="266" text-anchor="middle" class="t-mono" font-size="9.2">20</text>
+  <text x="329.7" y="266" text-anchor="middle" class="t-mono" font-size="9.2">30</text>
+  <text x="452" y="266" text-anchor="middle" class="t-mono" font-size="9.2">43</text>
+  <text x="251" y="283" text-anchor="middle" class="t-muted" font-size="10">Transformer block index (0 → 43)</text>
+
+  <g>
+      <text x="502" y="84" class="t-sans" font-size="11" font-weight="550">Base PAN 2 (44 blk)</text>
+      <rect x="502" y="90" width="196" height="15" rx="2.5" fill="var(--s-stage)"/>
+      <rect x="502" y="90" width="196" height="15" rx="2.5" fill="var(--s-bar-1)" />
+      <text x="707" y="101.5" class="t-mono" font-size="10" font-weight="500">67.4 GB · 29.2B</text>
+    </g>
+  <g>
+      <text x="502" y="129" class="t-sans" font-size="11" font-weight="550">Prune + Text Freeze</text>
+      <rect x="502" y="135" width="196" height="15" rx="2.5" fill="var(--s-stage)"/>
+      <rect x="502" y="135" width="159.6" height="15" rx="2.5" fill="var(--s-bar-2)" />
+      <text x="707" y="146.5" class="t-mono" font-size="10" font-weight="500">54.9 GB · 25.3B</text>
+    </g>
+  <g>
+      <text x="502" y="174" class="t-sans" font-size="11" font-weight="550">Lossless Fold (BF16)</text>
+      <rect x="502" y="180" width="196" height="15" rx="2.5" fill="var(--s-stage)"/>
+      <rect x="502" y="180" width="120.4" height="15" rx="2.5" fill="var(--s-bar-3)" />
+      <text x="707" y="191.5" class="t-mono" font-size="10" font-weight="500">41.4 GB · 20.1B</text>
+    </g>
+  <g>
+      <text x="502" y="219" class="t-sans t-acc" font-size="11" font-weight="650">Packed NVFP4 QAD</text>
+      <rect x="502" y="225" width="196" height="15" rx="2.5" fill="var(--s-stage)"/>
+      <rect x="502" y="225" width="33.9" height="15" rx="2.5" fill="var(--s-bar-hi)" class="wf-hi"/>
+      <text x="707" y="236.5" class="t-mono t-acc" font-size="10" font-weight="700">11.66 GB · 5.8×</text>
+    </g>
+
+  <text x="502" y="282" class="t-muted" font-size="9.6">AdaLN LUT (8.1 MB) + hoisted refiner + 30-layer Qwen: 0.0 RGB diff.</text>
+</svg>

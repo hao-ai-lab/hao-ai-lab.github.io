@@ -1,0 +1,163 @@
+<div class="p2live" id="pan2-live-clock">
+  <div class="p2l-head">
+    <div>
+      <div class="p2l-title">What a user sees during a 3.2-second single-GPU generation</div>
+      <div class="p2l-sub">Single wall clock on 1× GB200 · shared CUDA stream · +3.9% overhead (0/74 final-frame diffs)</div>
+    </div>
+    <span class="p2l-clk" id="p2l-clk">0.00 s</span>
+  </div>
+
+  <div class="p2l-cards">
+    <div class="p2l-card">
+      <div class="p2l-chead"><strong>Live off</strong><span id="p2l-st-off">Denoising</span></div>
+      <div class="p2l-vp off" id="p2l-scr-off">
+        <div class="p2l-wave-off" id="p2l-w-off"></div>
+        <span class="p2l-vp-lbl" id="p2l-txt-off">Blank until 3.12 s</span>
+      </div>
+      <div class="p2l-track"><div class="p2l-bar g" id="p2l-b-off"></div></div>
+    </div>
+
+    <div class="p2l-card pop">
+      <div class="p2l-chead pop"><strong>Live on (FastVAE-1)</strong><span id="p2l-st-on">Starting</span></div>
+      <div class="p2l-vp on" id="p2l-scr-on">
+        <div class="p2l-wave-on" id="p2l-w-on"></div>
+        <span class="p2l-vp-lbl" id="p2l-txt-on">Call 1 running</span>
+      </div>
+      <div class="p2l-track"><div class="p2l-bar a" id="p2l-b-on"></div></div>
+    </div>
+  </div>
+
+  <div class="p2l-stages">
+    <div class="p2l-st" id="p2l-m1"><b>0.90 s</b><span>Rough scene layout (312×176)</span></div>
+    <div class="p2l-st" id="p2l-m2"><b>1.20 s</b><span>24 fps motion preview — judge physics early</span></div>
+    <div class="p2l-st" id="p2l-m3"><b>3.25 s</b><span>Full 704×1248 frame ready (+0.13 s vs 3.12 s)</span></div>
+  </div>
+</div>
+
+<style>
+.p2live {
+  --l-surface: #f7f6f2;
+  --l-border: #e4e3dd;
+  --l-fg: #181816;
+  --l-muted: #686762;
+  --l-pop: #E8400C;
+  --l-g: #9c9b94;
+  padding: 16px 0 14px;
+  margin: 1.4rem 0 1.6rem;
+  border-top: 1px solid var(--l-border);
+  border-bottom: 1px solid var(--l-border);
+  color: var(--l-fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+.dark .p2live, body.dark .p2live {
+  --l-surface: #24252a;
+  --l-border: #34363e;
+  --l-fg: #ededf0;
+  --l-muted: #9b9ca4;
+  --l-pop: #FF6333;
+  --l-g: #6c6f7a;
+}
+.p2l-head { display:flex; justify-content:space-between; align-items:flex-end; gap:12px; flex-wrap:wrap; margin-bottom:13px; }
+.p2l-title { font-family:"Iowan Old Style","Charter",Georgia,serif; font-size:1.06rem; font-weight:600; color:var(--l-fg); }
+.p2l-sub { font-size:11.5px; color:var(--l-muted); margin-top:2px; }
+.p2l-clk { font-family:"SF Mono",Menlo,Consolas,monospace; font-size:1.15rem; font-weight:600; color:var(--l-pop); font-variant-numeric:tabular-nums; }
+.p2l-cards { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+@media (max-width:620px) { .p2l-cards { grid-template-columns:1fr; } }
+.p2l-card { background:var(--l-surface); border:1px solid var(--l-border); border-radius:4px; padding:10px 12px; }
+.p2l-card.pop { border-color:var(--l-pop); }
+.p2l-chead { display:flex; justify-content:space-between; align-items:baseline; gap:6px; margin-bottom:8px; font-size:12px; }
+.p2l-chead.pop strong { color:var(--l-pop); }
+.p2l-chead span { font-family:"SF Mono",Menlo,Consolas,monospace; font-size:10px; color:var(--l-muted); }
+.p2l-vp {
+  position:relative; height:64px; border-radius:3px; overflow:hidden;
+  border:1px solid var(--l-border); background:var(--theme, #ffffff);
+  display:flex; align-items:center; justify-content:center;
+  transition:background .25s ease, border-color .25s ease;
+}
+.dark .p2l-vp, body.dark .p2l-vp { background:#18191d; }
+.p2l-vp-lbl { position:relative; z-index:2; font-family:"SF Mono",Menlo,Consolas,monospace; font-size:10.5px; color:var(--l-muted); transition:color .2s; }
+.p2l-wave-on, .p2l-wave-off { position:absolute; inset:0; opacity:0; transition:opacity .3s ease, filter .35s ease; pointer-events:none; }
+.p2l-wave-on {
+  background: repeating-linear-gradient(115deg, rgba(232,64,12,.14) 0 14px, transparent 14px 28px);
+  background-size: 56px 56px;
+}
+.dark .p2l-wave-on, body.dark .p2l-wave-on {
+  background: repeating-linear-gradient(115deg, rgba(255,99,51,.19) 0 14px, transparent 14px 28px);
+  background-size: 56px 56px;
+}
+.p2l-vp.live-1 .p2l-wave-on { opacity:0.65; filter:blur(5px); }
+.p2l-vp.live-1 .p2l-vp-lbl { color:var(--l-pop); font-weight:600; }
+.p2l-vp.live-2 .p2l-wave-on { opacity:1; filter:blur(0.6px); animation: p2lSlide 0.85s linear infinite; }
+.p2l-vp.live-2 .p2l-vp-lbl { color:var(--l-pop); font-weight:600; }
+.p2l-vp.live-3 { background:var(--l-pop); border-color:var(--l-pop); }
+.p2l-vp.live-3 .p2l-wave-on { opacity:0; }
+.p2l-vp.live-3 .p2l-vp-lbl { color:#ffffff; font-weight:600; }
+.p2l-vp.ready { background:var(--l-fg); border-color:var(--l-fg); }
+.p2l-vp.ready .p2l-vp-lbl { color:var(--theme, #ffffff); font-weight:600; }
+.dark .p2l-vp.ready .p2l-vp-lbl, body.dark .p2l-vp.ready .p2l-vp-lbl { color:#1d1e20; }
+@keyframes p2lSlide { from { background-position: 0 0; } to { background-position: 56px 0; } }
+@media (prefers-reduced-motion: reduce) { .p2l-vp.live-2 .p2l-wave-on { animation: none; } }
+
+.p2l-track { height:4px; background:var(--l-border); border-radius:2px; overflow:hidden; margin-top:9px; }
+.p2l-bar { height:100%; width:0%; border-radius:2px; }
+.p2l-bar.g { background:var(--l-g); }
+.p2l-bar.a { background:var(--l-pop); }
+.p2l-stages { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:12px; }
+@media (max-width:620px) { .p2l-stages { grid-template-columns:1fr; } }
+.p2l-st { border-top:1.5px solid var(--l-border); padding-top:6px; font-size:11.5px; color:var(--l-muted); transition:border-color .2s, color .2s; }
+.p2l-st b { display:block; font-family:"SF Mono",Menlo,Consolas,monospace; font-size:11px; color:var(--l-fg); margin-bottom:2px; font-weight:600; }
+.p2l-st.hit { border-top-color:var(--l-pop); color:var(--l-fg); }
+.p2l-st.hit b { color:var(--l-pop); }
+</style>
+
+<script>
+(function(){
+  const clk = document.getElementById('p2l-clk');
+  if (!clk) return;
+  const bOff = document.getElementById('p2l-b-off'), bOn = document.getElementById('p2l-b-on');
+  const sOff = document.getElementById('p2l-scr-off'), sOn = document.getElementById('p2l-scr-on');
+  const tOff = document.getElementById('p2l-txt-off'), tOn = document.getElementById('p2l-txt-on');
+  const stOff = document.getElementById('p2l-st-off'), stOn = document.getElementById('p2l-st-on');
+  const m1 = document.getElementById('p2l-m1'), m2 = document.getElementById('p2l-m2'), m3 = document.getElementById('p2l-m3');
+
+  const RUN_T = 3.40, HOLD_T = 1.65, CYCLE = RUN_T + HOLD_T;
+
+  function render(t) {
+    const tc = Math.min(t, RUN_T);
+    clk.textContent = `${tc.toFixed(2)} s`;
+    bOff.style.width = `${(Math.min(tc, 3.12) / RUN_T * 100).toFixed(1)}%`;
+    bOn.style.width  = `${(Math.min(tc, 3.25) / RUN_T * 100).toFixed(1)}%`;
+
+    if (tc < 3.12) {
+      sOff.className = 'p2l-vp off'; tOff.textContent = 'Blank screen (waiting)'; stOff.textContent = 'Denoising';
+    } else {
+      sOff.className = 'p2l-vp ready'; tOff.textContent = '704×1248 frame ready'; stOff.textContent = 'Done · 3.12 s';
+    }
+
+    if (tc < 0.90) {
+      sOn.className = 'p2l-vp on'; tOn.textContent = 'Call 1 running'; stOn.textContent = 'Starting';
+    } else if (tc < 1.20) {
+      sOn.className = 'p2l-vp live-1'; tOn.textContent = 'Stage 1 · Layout visible (312×176)'; stOn.textContent = 'First preview';
+    } else if (tc < 3.25) {
+      sOn.className = 'p2l-vp live-2'; tOn.textContent = 'Stage 2 · 24 fps live motion'; stOn.textContent = 'Motion · 1.2 s';
+    } else {
+      sOn.className = 'p2l-vp live-3'; tOn.textContent = 'Stage 3 · Final 704×1248 locked'; stOn.textContent = 'Done · 3.25 s';
+    }
+
+    m1.classList.toggle('hit', tc >= 0.90);
+    m2.classList.toggle('hit', tc >= 1.20);
+    m3.classList.toggle('hit', tc >= 3.25);
+  }
+
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    render(RUN_T);
+    return;
+  }
+  const t0 = performance.now();
+  function loop(now) {
+    render(((now - t0) / 1000) % CYCLE);
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>

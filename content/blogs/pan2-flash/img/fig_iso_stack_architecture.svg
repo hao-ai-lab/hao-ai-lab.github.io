@@ -1,0 +1,221 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 432" class="p2-svg p2-f1" role="img" aria-label="Exploded isometric comparison of PAN 2 or FastPAN2 (106.3 GB) versus PAN2-Flash Compact (33.6 GB)">
+  <style>
+
+.p2-svg {
+  --s-ink: #181816;
+  --s-muted: #686762;
+  --s-faint: #9e9d96;
+  --s-rule: #e4e3dd;
+  --s-stage: #f7f6f2;
+  --s-accent: #E8400C;
+  --s-accent-2: #ff8f6b;
+  --s-accent-soft: rgba(232, 64, 12, 0.11);
+  --s-top: #ffffff;
+  --s-left: #f1f0eb;
+  --s-right: #e0ded7;
+  --s-stroke: #30302d;
+  --s-m-top: #f4f3ee;
+  --s-m-left: #e6e4dc;
+  --s-m-right: #d5d2c8;
+  --s-m-stroke: #7c7b74;
+  --s-k-top: #3c3c39;
+  --s-k-left: #282826;
+  --s-k-right: #191917;
+  --s-k-stroke: #141413;
+  --s-a-top: #ff7043;
+  --s-a-left: #E8400C;
+  --s-a-right: #b52e05;
+  --s-a-stroke: #8c2203;
+  --s-bar-1: #d4d3cc;
+  --s-bar-2: #8a8983;
+  --s-bar-3: #3a3a37;
+  --s-bar-hi: #E8400C;
+  --s-sans: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --s-serif: "Iowan Old Style", "Charter", Georgia, serif;
+  --s-mono: "SF Mono", Menlo, Consolas, monospace;
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: hidden;
+  font-family: var(--s-sans);
+}
+.dark .p2-svg, body.dark .p2-svg {
+  --s-ink: #ededf0;
+  --s-muted: #9b9ca4;
+  --s-faint: #676973;
+  --s-rule: #34363e;
+  --s-stage: #24252a;
+  --s-accent: #FF6333;
+  --s-accent-2: #ff9c7a;
+  --s-accent-soft: rgba(255, 99, 51, 0.17);
+  --s-top: #373942;
+  --s-left: #2c2e36;
+  --s-right: #22242a;
+  --s-stroke: #5c5f6c;
+  --s-m-top: #2f3138;
+  --s-m-left: #26282e;
+  --s-m-right: #1e2025;
+  --s-m-stroke: #4c4f5a;
+  --s-k-top: #4b4e5a;
+  --s-k-left: #3a3d47;
+  --s-k-right: #2b2d35;
+  --s-k-stroke: #696d7c;
+  --s-a-top: #ff7c52;
+  --s-a-left: #f2511e;
+  --s-a-right: #bd3409;
+  --s-a-stroke: #ff9f7f;
+  --s-bar-1: #434650;
+  --s-bar-2: #727582;
+  --s-bar-3: #b4b6c0;
+  --s-bar-hi: #FF6333;
+}
+.p2-svg .iso-n .f-top { fill: var(--s-top); stroke: var(--s-stroke); stroke-width: 1.05; stroke-linejoin: round; }
+.p2-svg .iso-n .f-left { fill: var(--s-left); stroke: var(--s-stroke); stroke-width: 1.05; stroke-linejoin: round; }
+.p2-svg .iso-n .f-right { fill: var(--s-right); stroke: var(--s-stroke); stroke-width: 1.05; stroke-linejoin: round; }
+.p2-svg .iso-m .f-top { fill: var(--s-m-top); stroke: var(--s-m-stroke); stroke-width: 0.95; stroke-linejoin: round; }
+.p2-svg .iso-m .f-left { fill: var(--s-m-left); stroke: var(--s-m-stroke); stroke-width: 0.95; stroke-linejoin: round; }
+.p2-svg .iso-m .f-right { fill: var(--s-m-right); stroke: var(--s-m-stroke); stroke-width: 0.95; stroke-linejoin: round; }
+.p2-svg .iso-k .f-top { fill: var(--s-k-top); stroke: var(--s-k-stroke); stroke-width: 1.05; stroke-linejoin: round; }
+.p2-svg .iso-k .f-left { fill: var(--s-k-left); stroke: var(--s-k-stroke); stroke-width: 1.05; stroke-linejoin: round; }
+.p2-svg .iso-k .f-right { fill: var(--s-k-right); stroke: var(--s-k-stroke); stroke-width: 1.05; stroke-linejoin: round; }
+.p2-svg .iso-a .f-top { fill: var(--s-a-top); stroke: var(--s-a-stroke); stroke-width: 1.05; stroke-linejoin: round; }
+.p2-svg .iso-a .f-left { fill: var(--s-a-left); stroke: var(--s-a-stroke); stroke-width: 1.05; stroke-linejoin: round; }
+.p2-svg .iso-a .f-right { fill: var(--s-a-right); stroke: var(--s-a-stroke); stroke-width: 1.05; stroke-linejoin: round; }
+.p2-svg .t-serif { font-family: var(--s-serif); fill: var(--s-ink); }
+.p2-svg .t-sans { font-family: var(--s-sans); fill: var(--s-ink); }
+.p2-svg .t-muted { font-family: var(--s-sans); fill: var(--s-muted); }
+.p2-svg .t-mono { font-family: var(--s-mono); fill: var(--s-muted); }
+.p2-svg .t-acc { fill: var(--s-accent); }
+.p2-svg .rule { stroke: var(--s-rule); stroke-width: 1; }
+.p2-svg .leader { stroke: var(--s-faint); stroke-width: 0.95; fill: none; }
+@media (prefers-reduced-motion: reduce) {
+  .p2-svg * { animation: none !important; transition: none !important; }
+}
+
+    .p2-f1 .ground { fill: var(--s-stage); stroke: var(--s-rule); stroke-width: 1; }
+    .p2-f1 .shaft { stroke: var(--s-faint); stroke-width: 1.2; stroke-dasharray: 3 4; fill: none; }
+    .p2-f1 .shaft-hi { stroke: var(--s-accent); stroke-width: 1.4; stroke-dasharray: 4 4; fill: none; opacity: 0.72; }
+    .p2-f1 .pulse-slow { animation: f1Slow 4.8s cubic-bezier(.4,0,.2,1) infinite; }
+    .p2-f1 .pulse-fast { animation: f1Fast 2.1s cubic-bezier(.25,.8,.25,1) infinite; }
+    .p2-f1 .pulse-fast-2 { animation: f1Fast 2.1s cubic-bezier(.25,.8,.25,1) 1.05s infinite; }
+    .p2-f1 .float-vae { animation: f1Float 3.6s ease-in-out infinite; }
+    @keyframes f1Slow {
+      0%   { transform: translateY(0px); opacity: 0; }
+      10%  { opacity: 0.85; }
+      90%  { opacity: 0.85; }
+      100% { transform: translateY(-192px); opacity: 0; }
+    }
+    @keyframes f1Fast {
+      0%   { transform: translateY(0px); opacity: 0; }
+      12%  { opacity: 1; }
+      88%  { opacity: 1; }
+      100% { transform: translateY(-162px); opacity: 0; }
+    }
+    @keyframes f1Float {
+      0%, 100% { transform: translateY(0px); }
+      50%      { transform: translateY(-3.5px); }
+    }
+  </style>
+
+  <!-- Column headers -->
+  <text x="20" y="28" class="t-serif" font-size="16" font-weight="600">Standard PAN 2 / FastPAN2</text>
+  <text x="20" y="46" class="t-mono" font-size="10.5">106.3 GB unique weights · 4 separate models</text>
+  <line x1="20" y1="56" x2="400" y2="56" class="rule"/>
+
+  <text x="436" y="28" class="t-serif" font-size="16" font-weight="600">PAN2-Flash Compact</text>
+  <text x="436" y="46" class="t-mono t-acc" font-size="10.5" font-weight="600">33.6 GB estimated (−68.4%)</text>
+  <line x1="436" y1="56" x2="820" y2="56" class="rule"/>
+
+  <line x1="418" y1="22" x2="418" y2="394" class="rule" stroke-dasharray="3 4"/>
+
+  <!-- LEFT STACK -->
+  <polygon class="ground" points="138,297.2 238.6,355.28 168.48,395.76 67.89,337.68"/>
+  <line x1="153.24" y1="328.88" x2="153.24" y2="138.8" class="shaft"/>
+  <g class="iso-k">
+      <polygon class="f-left" points="89.23,334.16 168.48,379.92 168.48,355.28 89.23,309.52"/>
+      <polygon class="f-right" points="217.26,351.76 168.48,379.92 168.48,355.28 217.26,327.12"/>
+      <polygon class="f-top" points="138,281.36 217.26,327.12 168.48,355.28 89.23,309.52"/>
+    </g>
+  <g class="iso-m">
+      <polygon class="f-left" points="95.32,277.84 168.48,320.08 168.48,295.44 95.32,253.2"/>
+      <polygon class="f-right" points="211.16,295.44 168.48,320.08 168.48,295.44 211.16,270.8"/>
+      <polygon class="f-top" points="138,228.56 211.16,270.8 168.48,295.44 95.32,253.2"/>
+    </g>
+  <g class="iso-n">
+      <polygon class="f-left" points="84.65,228.56 168.48,276.96 168.48,222.4 84.65,174"/>
+      <polygon class="f-right" points="221.83,246.16 168.48,276.96 168.48,222.4 221.83,191.6"/>
+      <polygon class="f-top" points="138,143.2 221.83,191.6 168.48,222.4 84.65,174"/>
+    </g>
+  <g class="iso-m">
+      <polygon class="f-left" points="104.47,151.12 168.48,188.08 168.48,170.48 104.47,133.52"/>
+      <polygon class="f-right" points="202.02,168.72 168.48,188.08 168.48,170.48 202.02,151.12"/>
+      <polygon class="f-top" points="138,114.16 202.02,151.12 168.48,170.48 104.47,133.52"/>
+    </g>
+  <circle cx="153.24" cy="328.88" r="3.8" fill="var(--s-muted)" class="pulse-slow"/>
+
+  <!-- Left annotations -->
+  <line x1="201.31" y1="169.07" x2="238" y2="169.07" class="leader"/>
+  <text x="244" y="167.07" class="t-sans" font-size="11.5" font-weight="600">Wan2.2 Decoder</text>
+  <text x="244" y="181.07" class="t-mono" font-size="9.8">1.11 GB · 779 ms</text>
+
+  <line x1="205.31" y1="230.67" x2="238" y2="230.67" class="leader"/>
+  <text x="244" y="228.67" class="t-sans" font-size="11.5" font-weight="600">29.2B DiT (BF16)</text>
+  <text x="244" y="242.67" class="t-mono" font-size="9.8">67.4 GB · 100 or 8 fwd</text>
+
+  <line x1="201.31" y1="290.51" x2="238" y2="290.51" class="leader"/>
+  <text x="244" y="288.51" class="t-sans" font-size="11.5" font-weight="600">Qwen3.5 9B Encoder</text>
+  <text x="244" y="302.51" class="t-mono" font-size="9.8">15.87 GB · separate pass</text>
+
+  <line x1="201.31" y1="350.35" x2="238" y2="350.35" class="leader"/>
+  <text x="244" y="348.35" class="t-sans" font-size="11.5" font-weight="600">Inkling / Wren</text>
+  <text x="244" y="362.35" class="t-mono" font-size="9.8">20.2 GB · planner only</text>
+
+  <!-- RIGHT STACK -->
+  <polygon class="ground" points="546,297.2 646.6,355.28 576.48,395.76 475.89,337.68"/>
+  <line x1="561.24" y1="328.88" x2="561.24" y2="168.72" class="shaft-hi"/>
+  <g class="iso-k">
+      <polygon class="f-left" points="497.23,334.16 576.48,379.92 576.48,355.28 497.23,309.52"/>
+      <polygon class="f-right" points="625.26,351.76 576.48,379.92 576.48,355.28 625.26,327.12"/>
+      <polygon class="f-top" points="546,281.36 625.26,327.12 576.48,355.28 497.23,309.52"/>
+    </g>
+  <g class="iso-a">
+      <polygon class="f-left" points="518.56,274.32 576.48,307.76 576.48,298.96 518.56,265.52"/>
+      <polygon class="f-right" points="603.92,291.92 576.48,307.76 576.48,298.96 603.92,283.12"/>
+      <polygon class="f-top" points="546,249.68 603.92,283.12 576.48,298.96 518.56,265.52"/>
+    </g>
+  <g class="iso-a">
+      <polygon class="f-left" points="512.47,235.6 576.48,272.56 576.48,249.68 512.47,212.72"/>
+      <polygon class="f-right" points="610.02,253.2 576.48,272.56 576.48,249.68 610.02,230.32"/>
+      <polygon class="f-top" points="546,193.36 610.02,230.32 576.48,249.68 512.47,212.72"/>
+    </g>
+  <g class="float-vae">
+    <g class="iso-a">
+      <polygon class="f-left" points="527.71,179.28 576.48,207.44 576.48,197.76 527.71,169.6"/>
+      <polygon class="f-right" points="594.77,196.88 576.48,207.44 576.48,197.76 594.77,187.2"/>
+      <polygon class="f-top" points="546,159.04 594.77,187.2 576.48,197.76 527.71,169.6"/>
+    </g>
+  </g>
+  <circle cx="561.24" cy="328.88" r="4" fill="var(--s-accent)" class="pulse-fast"/>
+  <circle cx="561.24" cy="328.88" r="2.8" fill="var(--s-accent-2)" class="pulse-fast-2"/>
+
+  <!-- Right annotations -->
+  <line x1="595.12" y1="193.71" x2="646" y2="193.71" class="leader"/>
+  <text x="652" y="191.71" class="t-sans t-acc" font-size="11.5" font-weight="600">FastVAE-1</text>
+  <text x="652" y="205.71" class="t-mono" font-size="9.8">86 MB · 54 ms (14.4×)</text>
+
+  <line x1="604.74" y1="249.15" x2="646" y2="249.15" class="leader"/>
+  <text x="652" y="247.15" class="t-sans t-acc" font-size="11.5" font-weight="600">4-Step NVFP4 DiT</text>
+  <text x="652" y="261.15" class="t-mono" font-size="9.8">11.66 GB · 4 calls (5.8×)</text>
+
+  <line x1="601.69" y1="293.15" x2="646" y2="293.15" class="leader"/>
+  <text x="652" y="291.15" class="t-sans t-acc" font-size="11.5" font-weight="600">Encoder Bridge</text>
+  <text x="652" y="305.15" class="t-mono" font-size="9.8">0.52 GB · −15.35 GB</text>
+
+  <line x1="609.31" y1="350.35" x2="646" y2="350.35" class="leader"/>
+  <text x="652" y="348.35" class="t-sans" font-size="11.5" font-weight="600">Inkling / Wren</text>
+  <text x="652" y="362.35" class="t-mono" font-size="9.8">19.6 GB · shared base</text>
+
+  <!-- Clean bottom rule + footnote well below ground planes -->
+  <line x1="20" y1="402" x2="820" y2="402" class="rule"/>
+  <text x="20" y="420" class="t-muted" font-size="10.2">The 1.43 s benchmark uses the Flash DiT with Qwen and Wan on four GB200 GPUs. It starts from a prepared plan.</text>
+</svg>

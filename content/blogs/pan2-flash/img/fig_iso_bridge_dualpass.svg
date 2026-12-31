@@ -1,0 +1,240 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 374" class="p2-svg p2-f3" role="img" aria-label="Animated isometric diagram of one shared Inkling/Wren backbone running Pass 1 planning with LoRA docked and Pass 2 encoding through the 0.52 GB bridge with LoRA lifted">
+  <style>
+
+.p2-svg {
+  --s-ink: #181816;
+  --s-muted: #686762;
+  --s-faint: #9e9d96;
+  --s-rule: #e4e3dd;
+  --s-stage: #f7f6f2;
+  --s-accent: #E8400C;
+  --s-accent-2: #ff8f6b;
+  --s-accent-soft: rgba(232, 64, 12, 0.11);
+  --s-top: #ffffff;
+  --s-left: #f1f0eb;
+  --s-right: #e0ded7;
+  --s-stroke: #30302d;
+  --s-m-top: #f4f3ee;
+  --s-m-left: #e6e4dc;
+  --s-m-right: #d5d2c8;
+  --s-m-stroke: #7c7b74;
+  --s-k-top: #3c3c39;
+  --s-k-left: #282826;
+  --s-k-right: #191917;
+  --s-k-stroke: #141413;
+  --s-a-top: #ff7043;
+  --s-a-left: #E8400C;
+  --s-a-right: #b52e05;
+  --s-a-stroke: #8c2203;
+  --s-bar-1: #d4d3cc;
+  --s-bar-2: #8a8983;
+  --s-bar-3: #3a3a37;
+  --s-bar-hi: #E8400C;
+  --s-sans: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --s-serif: "Iowan Old Style", "Charter", Georgia, serif;
+  --s-mono: "SF Mono", Menlo, Consolas, monospace;
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: hidden;
+  font-family: var(--s-sans);
+}
+.dark .p2-svg, body.dark .p2-svg {
+  --s-ink: #ededf0;
+  --s-muted: #9b9ca4;
+  --s-faint: #676973;
+  --s-rule: #34363e;
+  --s-stage: #24252a;
+  --s-accent: #FF6333;
+  --s-accent-2: #ff9c7a;
+  --s-accent-soft: rgba(255, 99, 51, 0.17);
+  --s-top: #373942;
+  --s-left: #2c2e36;
+  --s-right: #22242a;
+  --s-stroke: #5c5f6c;
+  --s-m-top: #2f3138;
+  --s-m-left: #26282e;
+  --s-m-right: #1e2025;
+  --s-m-stroke: #4c4f5a;
+  --s-k-top: #4b4e5a;
+  --s-k-left: #3a3d47;
+  --s-k-right: #2b2d35;
+  --s-k-stroke: #696d7c;
+  --s-a-top: #ff7c52;
+  --s-a-left: #f2511e;
+  --s-a-right: #bd3409;
+  --s-a-stroke: #ff9f7f;
+  --s-bar-1: #434650;
+  --s-bar-2: #727582;
+  --s-bar-3: #b4b6c0;
+  --s-bar-hi: #FF6333;
+}
+.p2-svg .iso-n .f-top { fill: var(--s-top); stroke: var(--s-stroke); stroke-width: 1.05; stroke-linejoin: round; }
+.p2-svg .iso-n .f-left { fill: var(--s-left); stroke: var(--s-stroke); stroke-width: 1.05; stroke-linejoin: round; }
+.p2-svg .iso-n .f-right { fill: var(--s-right); stroke: var(--s-stroke); stroke-width: 1.05; stroke-linejoin: round; }
+.p2-svg .iso-m .f-top { fill: var(--s-m-top); stroke: var(--s-m-stroke); stroke-width: 0.95; stroke-linejoin: round; }
+.p2-svg .iso-m .f-left { fill: var(--s-m-left); stroke: var(--s-m-stroke); stroke-width: 0.95; stroke-linejoin: round; }
+.p2-svg .iso-m .f-right { fill: var(--s-m-right); stroke: var(--s-m-stroke); stroke-width: 0.95; stroke-linejoin: round; }
+.p2-svg .iso-k .f-top { fill: var(--s-k-top); stroke: var(--s-k-stroke); stroke-width: 1.05; stroke-linejoin: round; }
+.p2-svg .iso-k .f-left { fill: var(--s-k-left); stroke: var(--s-k-stroke); stroke-width: 1.05; stroke-linejoin: round; }
+.p2-svg .iso-k .f-right { fill: var(--s-k-right); stroke: var(--s-k-stroke); stroke-width: 1.05; stroke-linejoin: round; }
+.p2-svg .iso-a .f-top { fill: var(--s-a-top); stroke: var(--s-a-stroke); stroke-width: 1.05; stroke-linejoin: round; }
+.p2-svg .iso-a .f-left { fill: var(--s-a-left); stroke: var(--s-a-stroke); stroke-width: 1.05; stroke-linejoin: round; }
+.p2-svg .iso-a .f-right { fill: var(--s-a-right); stroke: var(--s-a-stroke); stroke-width: 1.05; stroke-linejoin: round; }
+.p2-svg .t-serif { font-family: var(--s-serif); fill: var(--s-ink); }
+.p2-svg .t-sans { font-family: var(--s-sans); fill: var(--s-ink); }
+.p2-svg .t-muted { font-family: var(--s-sans); fill: var(--s-muted); }
+.p2-svg .t-mono { font-family: var(--s-mono); fill: var(--s-muted); }
+.p2-svg .t-acc { fill: var(--s-accent); }
+.p2-svg .rule { stroke: var(--s-rule); stroke-width: 1; }
+.p2-svg .leader { stroke: var(--s-faint); stroke-width: 0.95; fill: none; }
+@media (prefers-reduced-motion: reduce) {
+  .p2-svg * { animation: none !important; transition: none !important; }
+}
+
+    .p2-f3 .ground { fill: var(--s-stage); stroke: var(--s-rule); stroke-width: 1; }
+    .p2-f3 .tap-path { fill: none; stroke: var(--s-faint); stroke-width: 1.25; }
+    .p2-f3 .tap-0 { animation: f3Tap 5.6s ease-in-out 0.00s infinite; }
+    .p2-f3 .tap-1 { animation: f3Tap 5.6s ease-in-out 0.14s infinite; }
+    .p2-f3 .tap-2 { animation: f3Tap 5.6s ease-in-out 0.28s infinite; }
+    .p2-f3 .tap-3 { animation: f3Tap 5.6s ease-in-out 0.42s infinite; }
+    .p2-f3 .lora-cap { animation: f3Lora 5.6s cubic-bezier(.42,0,.22,1) infinite; }
+    .p2-f3 .phase1-hi { animation: f3P1 5.6s ease-in-out infinite; }
+    .p2-f3 .phase2-hi { animation: f3P2 5.6s ease-in-out infinite; }
+    .p2-f3 .bridge-pulse { animation: f3Bridge 5.6s ease-in-out infinite; }
+    @keyframes f3Lora {
+      0%, 34%   { transform: translateY(0px); }
+      46%, 88%  { transform: translateY(-34px); }
+      100%      { transform: translateY(0px); }
+    }
+    @keyframes f3P1 {
+      0%, 34%  { opacity: 1; }
+      42%, 94% { opacity: 0.34; }
+      100%     { opacity: 1; }
+    }
+    @keyframes f3P2 {
+      0%, 40%  { opacity: 0.34; }
+      50%, 88% { opacity: 1; }
+      96%, 100%{ opacity: 0.34; }
+    }
+    @keyframes f3Tap {
+      0%, 44%   { stroke: var(--s-faint); stroke-width: 1.15; opacity: 0.45; }
+      56%, 82%  { stroke: var(--s-accent); stroke-width: 2.1; opacity: 1; }
+      94%, 100% { stroke: var(--s-faint); stroke-width: 1.15; opacity: 0.45; }
+    }
+    @keyframes f3Bridge {
+      0%, 52%, 90%, 100% { opacity: 1; }
+      70% { opacity: 0.80; filter: brightness(1.1); }
+    }
+  </style>
+
+  <!-- Header -->
+  <text x="20" y="28" class="t-serif" font-size="16" font-weight="600">One resident backbone, two clean passes</text>
+  <text x="20" y="46" class="t-mono" font-size="10.2">0.52 GB (261M) bridge replaces 15.87 GB Qwen3.5 · zero DiT retraining</text>
+  <line x1="20" y1="56" x2="820" y2="56" class="rule"/>
+
+  <!-- Quiet inline phase readout (top right) -->
+  <g class="phase1-hi">
+    <circle cx="546" cy="24" r="3.8" fill="var(--s-ink)"/>
+    <text x="556" y="28" class="t-mono" font-size="9.8" font-weight="600" style="fill:var(--s-ink)">Pass 1 · LoRA docked (plan)</text>
+  </g>
+  <g class="phase2-hi">
+    <circle cx="546" cy="43" r="3.8" fill="var(--s-accent)"/>
+    <text x="556" y="47" class="t-mono t-acc" font-size="9.8" font-weight="600">Pass 2 · LoRA off, KV cleared (encode)</text>
+  </g>
+
+  <!-- Backbone ground stage -->
+  <polygon class="ground" points="169,240.68 269.59,298.76 201,338.36 100.41,280.28"/>
+
+  <!-- Backbone 4 strata (-31, -19, -7, -1) -->
+  <g class="iso-k">
+      <polygon class="f-left" points="121.75,276.76 201,322.52 201,303.16 121.75,257.4"/>
+      <polygon class="f-right" points="248.25,295.24 201,322.52 201,303.16 248.25,275.88"/>
+      <polygon class="f-top" points="169,230.12 248.25,275.88 201,303.16 121.75,257.4"/>
+    </g>
+  <g class="iso-k">
+      <polygon class="f-left" points="121.75,252.12 201,297.88 201,278.52 121.75,232.76"/>
+      <polygon class="f-right" points="248.25,270.6 201,297.88 201,278.52 248.25,251.24"/>
+      <polygon class="f-top" points="169,205.48 248.25,251.24 201,278.52 121.75,232.76"/>
+    </g>
+  <g class="iso-k">
+      <polygon class="f-left" points="121.75,227.48 201,273.24 201,253.88 121.75,208.12"/>
+      <polygon class="f-right" points="248.25,245.96 201,273.24 201,253.88 248.25,226.6"/>
+      <polygon class="f-top" points="169,180.84 248.25,226.6 201,253.88 121.75,208.12"/>
+    </g>
+  <g class="iso-k">
+      <polygon class="f-left" points="121.75,202.84 201,248.6 201,229.24 121.75,183.48"/>
+      <polygon class="f-right" points="248.25,221.32 201,248.6 201,229.24 248.25,201.96"/>
+      <polygon class="f-top" points="169,156.2 248.25,201.96 201,229.24 121.75,183.48"/>
+    </g>
+
+  <!-- Planning LoRA cap (animates up/down along world z) -->
+  <g class="lora-cap">
+    <g class="iso-n">
+      <polygon class="f-left" points="136.99,178.2 197.96,213.4 197.96,201.96 136.99,166.76"/>
+      <polygon class="f-right" points="233.01,193.16 197.96,213.4 197.96,201.96 233.01,181.72"/>
+      <polygon class="f-top" points="172.04,146.52 233.01,181.72 197.96,201.96 136.99,166.76"/>
+    </g>
+  </g>
+
+  <!-- Layer tap labels cleanly aligned on the left -->
+  <text x="92" y="268" text-anchor="end" class="t-mono" font-size="9.4">layer −31</text>
+  <text x="92" y="243" text-anchor="end" class="t-mono" font-size="9.4">layer −19</text>
+  <text x="92" y="218" text-anchor="end" class="t-mono" font-size="9.4">layer −7</text>
+  <text x="92" y="193" text-anchor="end" class="t-mono" font-size="9.4">layer −1</text>
+
+  <!-- Pass 1 indicator above backbone -->
+  <g class="phase1-hi">
+    <line x1="185" y1="126" x2="185" y2="96" class="leader"/>
+    <text x="185" y="88" text-anchor="middle" class="t-sans" font-size="11" font-weight="600">Planning LoRA → Scene Plan W</text>
+  </g>
+
+  <!-- 4 curved layer taps feeding Span Aligner -->
+  <path d="M226.15,297.44 C270.1,297.44 352.1,212.16 392.09,212.16" class="tap-path tap-0"/>
+  <path d="M226.15,272.8 C270.1,272.8 352.1,212.16 392.09,212.16" class="tap-path tap-1"/>
+  <path d="M226.15,248.16 C270.1,248.16 352.1,212.16 392.09,212.16" class="tap-path tap-2"/>
+  <path d="M226.15,223.52 C270.1,223.52 352.1,212.16 392.09,212.16" class="tap-path tap-3"/>
+
+  <!-- Right pipeline stages (level horizontal alignment!) -->
+  <g class="iso-n">
+      <polygon class="f-left" points="370.75,249.12 419.52,277.28 419.52,245.6 370.75,217.44"/>
+      <polygon class="f-right" points="465.25,250.88 419.52,277.28 419.52,245.6 465.25,219.2"/>
+      <polygon class="f-top" points="416.48,191.04 465.25,219.2 419.52,245.6 370.75,217.44"/>
+    </g>
+  <line x1="443.91" y1="242.08" x2="541.47" y2="207.76" class="tap-path tap-2"/>
+
+  <g class="bridge-pulse">
+    <g class="iso-a">
+      <polygon class="f-left" points="517.08,246.48 581.1,283.44 581.1,242.96 517.08,206"/>
+      <polygon class="f-right" points="632.92,253.52 581.1,283.44 581.1,242.96 632.92,213.04"/>
+      <polygon class="f-top" points="568.9,176.08 632.92,213.04 581.1,242.96 517.08,206"/>
+    </g>
+  </g>
+  <line x1="608.53" y1="246.48" x2="710.09" y2="212.16" class="tap-path tap-3"/>
+
+  <g class="iso-m">
+      <polygon class="f-left" points="688.75,249.12 737.52,277.28 737.52,245.6 688.75,217.44"/>
+      <polygon class="f-right" points="783.25,250.88 737.52,277.28 737.52,245.6 783.25,219.2"/>
+      <polygon class="f-top" points="734.48,191.04 783.25,219.2 737.52,245.6 688.75,217.44"/>
+    </g>
+
+  <!-- Clean non-overlapping captions below each stage -->
+  <text x="185" y="346" text-anchor="middle" class="t-sans" font-size="11.5" font-weight="600">Inkling / Wren Base</text>
+  <text x="185" y="361" text-anchor="middle" class="t-mono" font-size="9.6">20.2 GB resident</text>
+
+  <text x="418" y="308" text-anchor="middle" class="t-sans" font-size="11" font-weight="600">Char-Interval Aligner</text>
+  <text x="418" y="322" text-anchor="middle" class="t-mono" font-size="9.5">fixes tokenizer drift</text>
+
+  <text x="575" y="308" text-anchor="middle" class="t-sans t-acc" font-size="11.5" font-weight="600">8-Layer Bridge</text>
+  <text x="575" y="322" text-anchor="middle" class="t-mono" font-size="9.5">261M · 0.52 GB · 4096-d</text>
+
+  <text x="736" y="308" text-anchor="middle" class="t-sans" font-size="11.5" font-weight="600">Frozen Refiner</text>
+  <text x="736" y="322" text-anchor="middle" class="t-mono" font-size="9.5">unchanged → DiT</text>
+
+  <!-- Quiet bottom replacement note -->
+  <line x1="365" y1="340" x2="800" y2="340" class="rule" stroke-dasharray="3 3"/>
+  <text x="582" y="357" text-anchor="middle" class="t-mono" font-size="9.8">
+    <tspan text-decoration="line-through">Qwen3.5 9B (15.87 GB)</tspan>
+    <tspan dx="10" class="t-acc" font-weight="600">removed · −15.35 GB encoder weights</tspan>
+  </text>
+</svg>

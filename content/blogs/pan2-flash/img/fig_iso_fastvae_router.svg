@@ -1,0 +1,287 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 368" class="p2-svg p2-f2" role="img" aria-label="Animated isometric diagram of FastVAE-1 selective 25% tile refinement loop">
+  <style>
+
+.p2-svg {
+  --s-ink: #181816;
+  --s-muted: #686762;
+  --s-faint: #9e9d96;
+  --s-rule: #e4e3dd;
+  --s-stage: #f7f6f2;
+  --s-accent: #E8400C;
+  --s-accent-2: #ff8f6b;
+  --s-accent-soft: rgba(232, 64, 12, 0.11);
+  --s-top: #ffffff;
+  --s-left: #f1f0eb;
+  --s-right: #e0ded7;
+  --s-stroke: #30302d;
+  --s-m-top: #f4f3ee;
+  --s-m-left: #e6e4dc;
+  --s-m-right: #d5d2c8;
+  --s-m-stroke: #7c7b74;
+  --s-k-top: #3c3c39;
+  --s-k-left: #282826;
+  --s-k-right: #191917;
+  --s-k-stroke: #141413;
+  --s-a-top: #ff7043;
+  --s-a-left: #E8400C;
+  --s-a-right: #b52e05;
+  --s-a-stroke: #8c2203;
+  --s-bar-1: #d4d3cc;
+  --s-bar-2: #8a8983;
+  --s-bar-3: #3a3a37;
+  --s-bar-hi: #E8400C;
+  --s-sans: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --s-serif: "Iowan Old Style", "Charter", Georgia, serif;
+  --s-mono: "SF Mono", Menlo, Consolas, monospace;
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: hidden;
+  font-family: var(--s-sans);
+}
+.dark .p2-svg, body.dark .p2-svg {
+  --s-ink: #ededf0;
+  --s-muted: #9b9ca4;
+  --s-faint: #676973;
+  --s-rule: #34363e;
+  --s-stage: #24252a;
+  --s-accent: #FF6333;
+  --s-accent-2: #ff9c7a;
+  --s-accent-soft: rgba(255, 99, 51, 0.17);
+  --s-top: #373942;
+  --s-left: #2c2e36;
+  --s-right: #22242a;
+  --s-stroke: #5c5f6c;
+  --s-m-top: #2f3138;
+  --s-m-left: #26282e;
+  --s-m-right: #1e2025;
+  --s-m-stroke: #4c4f5a;
+  --s-k-top: #4b4e5a;
+  --s-k-left: #3a3d47;
+  --s-k-right: #2b2d35;
+  --s-k-stroke: #696d7c;
+  --s-a-top: #ff7c52;
+  --s-a-left: #f2511e;
+  --s-a-right: #bd3409;
+  --s-a-stroke: #ff9f7f;
+  --s-bar-1: #434650;
+  --s-bar-2: #727582;
+  --s-bar-3: #b4b6c0;
+  --s-bar-hi: #FF6333;
+}
+.p2-svg .iso-n .f-top { fill: var(--s-top); stroke: var(--s-stroke); stroke-width: 1.05; stroke-linejoin: round; }
+.p2-svg .iso-n .f-left { fill: var(--s-left); stroke: var(--s-stroke); stroke-width: 1.05; stroke-linejoin: round; }
+.p2-svg .iso-n .f-right { fill: var(--s-right); stroke: var(--s-stroke); stroke-width: 1.05; stroke-linejoin: round; }
+.p2-svg .iso-m .f-top { fill: var(--s-m-top); stroke: var(--s-m-stroke); stroke-width: 0.95; stroke-linejoin: round; }
+.p2-svg .iso-m .f-left { fill: var(--s-m-left); stroke: var(--s-m-stroke); stroke-width: 0.95; stroke-linejoin: round; }
+.p2-svg .iso-m .f-right { fill: var(--s-m-right); stroke: var(--s-m-stroke); stroke-width: 0.95; stroke-linejoin: round; }
+.p2-svg .iso-k .f-top { fill: var(--s-k-top); stroke: var(--s-k-stroke); stroke-width: 1.05; stroke-linejoin: round; }
+.p2-svg .iso-k .f-left { fill: var(--s-k-left); stroke: var(--s-k-stroke); stroke-width: 1.05; stroke-linejoin: round; }
+.p2-svg .iso-k .f-right { fill: var(--s-k-right); stroke: var(--s-k-stroke); stroke-width: 1.05; stroke-linejoin: round; }
+.p2-svg .iso-a .f-top { fill: var(--s-a-top); stroke: var(--s-a-stroke); stroke-width: 1.05; stroke-linejoin: round; }
+.p2-svg .iso-a .f-left { fill: var(--s-a-left); stroke: var(--s-a-stroke); stroke-width: 1.05; stroke-linejoin: round; }
+.p2-svg .iso-a .f-right { fill: var(--s-a-right); stroke: var(--s-a-stroke); stroke-width: 1.05; stroke-linejoin: round; }
+.p2-svg .t-serif { font-family: var(--s-serif); fill: var(--s-ink); }
+.p2-svg .t-sans { font-family: var(--s-sans); fill: var(--s-ink); }
+.p2-svg .t-muted { font-family: var(--s-sans); fill: var(--s-muted); }
+.p2-svg .t-mono { font-family: var(--s-mono); fill: var(--s-muted); }
+.p2-svg .t-acc { fill: var(--s-accent); }
+.p2-svg .rule { stroke: var(--s-rule); stroke-width: 1; }
+.p2-svg .leader { stroke: var(--s-faint); stroke-width: 0.95; fill: none; }
+@media (prefers-reduced-motion: reduce) {
+  .p2-svg * { animation: none !important; transition: none !important; }
+}
+
+    .p2-f2 .tray-base { fill: var(--s-stage); stroke: var(--s-rule); stroke-width: 1; }
+    .p2-f2 .socket { fill: var(--s-accent-soft); stroke: var(--s-accent); stroke-width: 0.75; stroke-dasharray: 2 2; }
+    .p2-f2 .flow-line { stroke: var(--s-faint); stroke-width: 1.3; stroke-dasharray: 4 4; fill: none; }
+    .p2-f2 .flow-hi { stroke: var(--s-accent); stroke-width: 1.4; stroke-dasharray: 4 4; fill: none; }
+    .p2-f2 .scan-beam { fill: var(--s-accent); opacity: 0; animation: f2Scan 4.8s ease-in-out infinite; }
+    .p2-f2 .lift-group { animation: f2Lift 4.8s cubic-bezier(.42,0,.22,1) infinite; }
+    .p2-f2 .ref-block { animation: f2Pulse 4.8s ease-in-out infinite; }
+    .p2-f2 .out-pulse { animation: f2Out 4.8s ease-in-out infinite; }
+    @keyframes f2Scan {
+      0%   { transform: translate(0px, 0px); opacity: 0; }
+      6%   { opacity: 0.26; }
+      26%  { transform: translate(96px, 55.4px); opacity: 0.26; }
+      32%  { transform: translate(96px, 55.4px); opacity: 0; }
+      100% { transform: translate(0px, 0px); opacity: 0; }
+    }
+    @keyframes f2Lift {
+      0%, 24%   { transform: translateY(0px); }
+      44%, 66%  { transform: translateY(-58px); }
+      84%, 100% { transform: translateY(0px); }
+    }
+    @keyframes f2Pulse {
+      0%, 42%, 72%, 100% { opacity: 1; }
+      56% { opacity: 0.80; filter: brightness(1.12); }
+    }
+    @keyframes f2Out {
+      0%, 76% { opacity: 0; transform: translate(0px, 0px); }
+      82%     { opacity: 1; }
+      96%     { opacity: 1; transform: translate(198.7px, -50.0px); }
+      100%    { opacity: 0; transform: translate(198.7px, -50.0px); }
+    }
+  </style>
+
+  <!-- Title -->
+  <text x="20" y="28" class="t-serif" font-size="16" font-weight="600">Low-resolution trunk + selective 25% tile refinement</text>
+  <text x="20" y="46" class="t-mono" font-size="10.2">43.1M BF16 (86 MB) · 54 ms on 1× GB200 · drops onto PAN 2, FastPAN2, and PAN2-Flash</text>
+  <line x1="20" y1="56" x2="820" y2="56" class="rule"/>
+
+  <!-- Stage connectors (level left-to-right flow) -->
+  <line x1="114.5" y1="230.1" x2="183.03" y2="210.3" class="flow-line"/>
+  <line x1="264.09" y1="233.7" x2="388.35" y2="196.64" class="flow-line"/>
+  <line x1="507.65" y1="263.88" x2="706.38" y2="213.9" class="flow-hi"/>
+
+  <!-- Stage 1: 48-ch Latent cube -->
+  <g class="iso-k">
+      <polygon class="f-left" points="56.82,241.8 86.44,258.9 86.44,228.3 56.82,211.2"/>
+      <polygon class="f-right" points="120.74,239.1 86.44,258.9 86.44,228.3 120.74,208.5"/>
+      <polygon class="f-top" points="91.12,191.4 120.74,208.5 86.44,228.3 56.82,211.2"/>
+    </g>
+
+  <!-- Stage 2: Low-Res 7-Block Causal Trunk -->
+  <g class="iso-n">
+      <polygon class="f-left" points="167.44,239.1 223.56,271.5 223.56,233.7 167.44,201.3"/>
+      <polygon class="f-right" points="276.56,240.9 223.56,271.5 223.56,233.7 276.56,203.1"/>
+      <polygon class="f-top" points="220.44,170.7 276.56,203.1 223.56,233.7 167.44,201.3"/>
+    </g>
+
+  <!-- Stage 3: Tile Tray + Vertical +z Lift -->
+  <polygon class="tray-base" points="429.54,178.6 551.68,249.12 466.46,298.32 344.32,227.8"/>
+  <line x1="448" y1="224.52" x2="448" y2="150.72" class="flow-hi" opacity="0.5"/>
+  <g class="iso-n">
+      <polygon class="f-left" points="414.62,192.95 429.54,201.56 429.54,195.82 414.62,187.21"/>
+      <polygon class="f-right" points="444.45,192.95 429.54,201.56 429.54,195.82 444.45,187.21"/>
+      <polygon class="f-top" points="429.54,178.6 444.45,187.21 429.54,195.82 414.62,187.21"/>
+    </g><g class="iso-n">
+      <polygon class="f-left" points="433.09,203.61 448,212.22 448,206.48 433.09,197.87"/>
+      <polygon class="f-right" points="462.91,203.61 448,212.22 448,206.48 462.91,197.87"/>
+      <polygon class="f-top" points="448,189.26 462.91,197.87 448,206.48 433.09,197.87"/>
+    </g><g class="iso-n">
+      <polygon class="f-left" points="451.55,214.27 466.46,222.88 466.46,217.14 451.55,208.53"/>
+      <polygon class="f-right" points="481.38,214.27 466.46,222.88 466.46,217.14 481.38,208.53"/>
+      <polygon class="f-top" points="466.46,199.92 481.38,208.53 466.46,217.14 451.55,208.53"/>
+    </g><g class="iso-n">
+      <polygon class="f-left" points="470.01,224.93 484.93,233.54 484.93,227.8 470.01,219.19"/>
+      <polygon class="f-right" points="499.84,224.93 484.93,233.54 484.93,227.8 499.84,219.19"/>
+      <polygon class="f-top" points="484.93,210.58 499.84,219.19 484.93,227.8 470.01,219.19"/>
+    </g><g class="iso-n">
+      <polygon class="f-left" points="488.48,235.59 503.39,244.2 503.39,238.46 488.48,229.85"/>
+      <polygon class="f-right" points="518.3,235.59 503.39,244.2 503.39,238.46 518.3,229.85"/>
+      <polygon class="f-top" points="503.39,221.24 518.3,229.85 503.39,238.46 488.48,229.85"/>
+    </g><g class="iso-n">
+      <polygon class="f-left" points="506.94,246.25 521.85,254.86 521.85,249.12 506.94,240.51"/>
+      <polygon class="f-right" points="536.77,246.25 521.85,254.86 521.85,249.12 536.77,240.51"/>
+      <polygon class="f-top" points="521.85,231.9 536.77,240.51 521.85,249.12 506.94,240.51"/>
+    </g><g class="iso-n">
+      <polygon class="f-left" points="396.16,203.61 411.07,212.22 411.07,206.48 396.16,197.87"/>
+      <polygon class="f-right" points="425.99,203.61 411.07,212.22 411.07,206.48 425.99,197.87"/>
+      <polygon class="f-top" points="411.07,189.26 425.99,197.87 411.07,206.48 396.16,197.87"/>
+    </g><polygon class="socket" points="429.54,205.66 444.45,214.27 429.54,222.88 414.62,214.27"/><polygon class="socket" points="448,216.32 462.91,224.93 448,233.54 433.09,224.93"/><polygon class="socket" points="466.46,226.98 481.38,235.59 466.46,244.2 451.55,235.59"/><g class="iso-n">
+      <polygon class="f-left" points="470.01,246.25 484.93,254.86 484.93,249.12 470.01,240.51"/>
+      <polygon class="f-right" points="499.84,246.25 484.93,254.86 484.93,249.12 499.84,240.51"/>
+      <polygon class="f-top" points="484.93,231.9 499.84,240.51 484.93,249.12 470.01,240.51"/>
+    </g><g class="iso-n">
+      <polygon class="f-left" points="488.48,256.91 503.39,265.52 503.39,259.78 488.48,251.17"/>
+      <polygon class="f-right" points="518.3,256.91 503.39,265.52 503.39,259.78 518.3,251.17"/>
+      <polygon class="f-top" points="503.39,242.56 518.3,251.17 503.39,259.78 488.48,251.17"/>
+    </g><g class="iso-n">
+      <polygon class="f-left" points="377.7,214.27 392.61,222.88 392.61,217.14 377.7,208.53"/>
+      <polygon class="f-right" points="407.52,214.27 392.61,222.88 392.61,217.14 407.52,208.53"/>
+      <polygon class="f-top" points="392.61,199.92 407.52,208.53 392.61,217.14 377.7,208.53"/>
+    </g><g class="iso-n">
+      <polygon class="f-left" points="396.16,224.93 411.07,233.54 411.07,227.8 396.16,219.19"/>
+      <polygon class="f-right" points="425.99,224.93 411.07,233.54 411.07,227.8 425.99,219.19"/>
+      <polygon class="f-top" points="411.07,210.58 425.99,219.19 411.07,227.8 396.16,219.19"/>
+    </g><polygon class="socket" points="429.54,226.98 444.45,235.59 429.54,244.2 414.62,235.59"/><polygon class="socket" points="448,237.64 462.91,246.25 448,254.86 433.09,246.25"/><polygon class="socket" points="466.46,248.3 481.38,256.91 466.46,265.52 451.55,256.91"/><g class="iso-n">
+      <polygon class="f-left" points="470.01,267.57 484.93,276.18 484.93,270.44 470.01,261.83"/>
+      <polygon class="f-right" points="499.84,267.57 484.93,276.18 484.93,270.44 499.84,261.83"/>
+      <polygon class="f-top" points="484.93,253.22 499.84,261.83 484.93,270.44 470.01,261.83"/>
+    </g><g class="iso-n">
+      <polygon class="f-left" points="359.23,224.93 374.15,233.54 374.15,227.8 359.23,219.19"/>
+      <polygon class="f-right" points="389.06,224.93 374.15,233.54 374.15,227.8 389.06,219.19"/>
+      <polygon class="f-top" points="374.15,210.58 389.06,219.19 374.15,227.8 359.23,219.19"/>
+    </g><g class="iso-n">
+      <polygon class="f-left" points="377.7,235.59 392.61,244.2 392.61,238.46 377.7,229.85"/>
+      <polygon class="f-right" points="407.52,235.59 392.61,244.2 392.61,238.46 407.52,229.85"/>
+      <polygon class="f-top" points="392.61,221.24 407.52,229.85 392.61,238.46 377.7,229.85"/>
+    </g><g class="iso-n">
+      <polygon class="f-left" points="396.16,246.25 411.07,254.86 411.07,249.12 396.16,240.51"/>
+      <polygon class="f-right" points="425.99,246.25 411.07,254.86 411.07,249.12 425.99,240.51"/>
+      <polygon class="f-top" points="411.07,231.9 425.99,240.51 411.07,249.12 396.16,240.51"/>
+    </g><g class="iso-n">
+      <polygon class="f-left" points="414.62,256.91 429.54,265.52 429.54,259.78 414.62,251.17"/>
+      <polygon class="f-right" points="444.45,256.91 429.54,265.52 429.54,259.78 444.45,251.17"/>
+      <polygon class="f-top" points="429.54,242.56 444.45,251.17 429.54,259.78 414.62,251.17"/>
+    </g><g class="iso-n">
+      <polygon class="f-left" points="433.09,267.57 448,276.18 448,270.44 433.09,261.83"/>
+      <polygon class="f-right" points="462.91,267.57 448,276.18 448,270.44 462.91,261.83"/>
+      <polygon class="f-top" points="448,253.22 462.91,261.83 448,270.44 433.09,261.83"/>
+    </g><g class="iso-n">
+      <polygon class="f-left" points="451.55,278.23 466.46,286.84 466.46,281.1 451.55,272.49"/>
+      <polygon class="f-right" points="481.38,278.23 466.46,286.84 466.46,281.1 481.38,272.49"/>
+      <polygon class="f-top" points="466.46,263.88 481.38,272.49 466.46,281.1 451.55,272.49"/>
+    </g>
+  <polygon points="429.54,173.68 440.9,180.24 365.62,223.7 354.26,217.14" class="scan-beam"/>
+  <g class="lift-group">
+    <g class="iso-a">
+      <polygon class="f-left" points="414.62,213.45 429.54,222.06 429.54,214.68 414.62,206.07"/>
+      <polygon class="f-right" points="444.45,213.45 429.54,222.06 429.54,214.68 444.45,206.07"/>
+      <polygon class="f-top" points="429.54,197.46 444.45,206.07 429.54,214.68 414.62,206.07"/>
+    </g><g class="iso-a">
+      <polygon class="f-left" points="433.09,224.11 448,232.72 448,225.34 433.09,216.73"/>
+      <polygon class="f-right" points="462.91,224.11 448,232.72 448,225.34 462.91,216.73"/>
+      <polygon class="f-top" points="448,208.12 462.91,216.73 448,225.34 433.09,216.73"/>
+    </g><g class="iso-a">
+      <polygon class="f-left" points="451.55,234.77 466.46,243.38 466.46,236 451.55,227.39"/>
+      <polygon class="f-right" points="481.38,234.77 466.46,243.38 466.46,236 481.38,227.39"/>
+      <polygon class="f-top" points="466.46,218.78 481.38,227.39 466.46,236 451.55,227.39"/>
+    </g><g class="iso-a">
+      <polygon class="f-left" points="414.62,234.77 429.54,243.38 429.54,236 414.62,227.39"/>
+      <polygon class="f-right" points="444.45,234.77 429.54,243.38 429.54,236 444.45,227.39"/>
+      <polygon class="f-top" points="429.54,218.78 444.45,227.39 429.54,236 414.62,227.39"/>
+    </g><g class="iso-a">
+      <polygon class="f-left" points="433.09,245.43 448,254.04 448,246.66 433.09,238.05"/>
+      <polygon class="f-right" points="462.91,245.43 448,254.04 448,246.66 462.91,238.05"/>
+      <polygon class="f-top" points="448,229.44 462.91,238.05 448,246.66 433.09,238.05"/>
+    </g><g class="iso-a">
+      <polygon class="f-left" points="451.55,256.09 466.46,264.7 466.46,257.32 451.55,248.71"/>
+      <polygon class="f-right" points="481.38,256.09 466.46,264.7 466.46,257.32 481.38,248.71"/>
+      <polygon class="f-top" points="466.46,240.1 481.38,248.71 466.46,257.32 451.55,248.71"/>
+    </g>
+  </g>
+  <g class="ref-block">
+    <g class="iso-a">
+      <polygon class="f-left" points="394.03,144.16 462.2,183.52 462.2,171.22 394.03,131.86"/>
+      <polygon class="f-right" points="504.81,158.92 462.2,183.52 462.2,171.22 504.81,146.62"/>
+      <polygon class="f-top" points="436.64,107.26 504.81,146.62 462.2,171.22 394.03,131.86"/>
+    </g>
+  </g>
+
+  <!-- Stage 4: Output RGB Frame -->
+  <g class="iso-m">
+      <polygon class="f-left" points="675.21,242.7 731.32,275.1 731.32,263.4 675.21,231"/>
+      <polygon class="f-right" points="796.79,237.3 731.32,275.1 731.32,263.4 796.79,225.6"/>
+      <polygon class="f-top" points="740.68,193.2 796.79,225.6 731.32,263.4 675.21,231"/>
+    </g>
+  <polygon class="socket" points="740.68,197.7 787.44,224.7 731.32,257.1 684.56,230.1"/>
+  <circle cx="507.65" cy="263.88" r="4" fill="var(--s-accent)" class="out-pulse"/>
+
+  <!-- Clean non-overlapping stage labels -->
+  <text x="448" y="75" text-anchor="middle" class="t-sans t-acc" font-size="11.5" font-weight="600">Shared 2nd-Pass Block</text>
+  <text x="448" y="88" text-anchor="middle" class="t-mono" font-size="9.6">Refines top 25% tiles ranked by Δ-gain</text>
+
+  <text x="88" y="320" text-anchor="middle" class="t-sans" font-size="11.5" font-weight="600">48-ch Latent</text>
+  <text x="88" y="335" text-anchor="middle" class="t-mono" font-size="9.6">31×44×78</text>
+
+  <text x="222" y="320" text-anchor="middle" class="t-sans" font-size="11.5" font-weight="600">Low-Res Trunk</text>
+  <text x="222" y="335" text-anchor="middle" class="t-mono" font-size="9.6">7 causal blocks · 58 ms</text>
+
+  <text x="448" y="338" text-anchor="middle" class="t-sans" font-size="11.5" font-weight="600">61×88×156 Spatial Tile Tray</text>
+  <text x="448" y="353" text-anchor="middle" class="t-mono" font-size="9.6">858 / 3,432 complex tiles (text, hands, foliage)</text>
+
+  <text x="736" y="320" text-anchor="middle" class="t-sans" font-size="11.5" font-weight="600">704×1248 RGB</text>
+  <text x="736" y="335" text-anchor="middle" class="t-mono t-acc" font-size="9.8" font-weight="600">54 ms · 36.08 dB</text>
+</svg>
