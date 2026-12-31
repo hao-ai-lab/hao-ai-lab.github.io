@@ -1,0 +1,11 @@
+{{- if and (eq .Section "blogs") (not .Params.redirect_url) -}}
+  {{- if not (or (findRE "(?im)^#{1,6}\\s+\\*{0,2}(citation|cite this|bibtex)" .RawContent) (in (lower .RawContent) "```bibtex") (findRE "(?is)<h[1-6][^>]*>\\s*(citation|cite this|bibtex)" .RawContent)) -}}
+    {{- $author := partial "author.html" . -}}
+    {{- if and $author (not .Date.IsZero) -}}
+      <section class="blog-citation post-content" aria-label="Citation">
+        <h2>Cite this post</h2>
+        <p>{{ $author }}. “{{ .Title }}.” Hao AI Lab, {{ .Date.Format "January 2, 2006" }}. <a href="{{ .Permalink }}">{{ .Permalink }}</a></p>
+      </section>
+    {{- end -}}
+  {{- end -}}
+{{- end -}}

@@ -21,34 +21,33 @@
 body.dark .post-image-themed .cover-img-light { display: none; }
 body.dark .post-image-themed .cover-img-dark { display: block; }
 </style>
-<div class="posts-list">
+<div class="posts-list blog-list">
   {{- range $paginator.Pages -}}
   {{- $post := . -}}
+  {{- $destination := $post.Params.redirect_url | default $post.RelPermalink -}}
   <article class="post-preview">
     {{- with $post.Params.cover.image -}}
     {{- $coverURL := partial "cover-url.html" (dict "page" $post "image" .) -}}
     {{- $darkCover := $post.Params.cover.darkimage -}}
-    <div class="post-image{{ if $darkCover }} post-image-themed{{ end }}">
-      <img{{ if $darkCover }} class="cover-img-light"{{ end }} src="{{ $coverURL }}" alt="{{ $post.Params.cover.alt | default $post.Title }}">
+    <a class="post-image{{ if $darkCover }} post-image-themed{{ end }}" href="{{ $destination }}" aria-label="{{ $post.Title }}">
+      <img{{ if $darkCover }} class="cover-img-light"{{ end }} src="{{ $coverURL }}" loading="lazy" decoding="async" alt="{{ $post.Params.cover.alt | default $post.Title }}">
       {{- with $darkCover -}}
       {{- $darkCoverURL := partial "cover-url.html" (dict "page" $post "image" .) -}}
-      <img class="cover-img-dark" src="{{ $darkCoverURL }}" alt="{{ $post.Params.cover.alt | default $post.Title }}">
+      <img class="cover-img-dark" src="{{ $darkCoverURL }}" loading="lazy" decoding="async" alt="{{ $post.Params.cover.alt | default $post.Title }}">
       {{- end -}}
-    </div>
+    </a>
     {{- end -}}
     <div class="post-details">
-      {{- if $post.Params.redirect_url -}}
-        <h2><a href="{{ $post.Params.redirect_url }}" style="color: black !important;">{{ $post.Title }}</a></h2>
-      {{- else -}}
-        <h2><a href="{{ $post.Permalink }}" style="color: black !important;">{{ $post.Title }}</a></h2>
-      {{- end -}}
-      <time datetime="{{ $post.Date }}">{{ $post.Date.Format "January 2, 2006" }}</time>
-      {{- if $post.Params.author -}}
-      <p class="post-author"> {{ $post.Params.author }}</p>
-      {{- else if $post.Params.authors -}}
-      <p class="post-author"> {{ delimit $post.Params.authors ", " }}</p>
-      <p style="text-align: justify;">{{ $post.Summary | markdownify }}</p>
-      {{- end -}}
+      <h2><a href="{{ $destination }}">{{ $post.Title }}</a></h2>
+      <time datetime="{{ $post.Date.Format "2006-01-02" }}">{{ $post.Date.Format "January 2, 2006" }}</time>
+      {{- with (partial "author.html" $post) }}
+      <p class="post-author">{{ . }}</p>
+      {{- else }}
+      {{- with $post.Params.authors }}<p class="post-author">{{ delimit . ", " }}</p>{{- end }}
+      {{- end }}
+      {{- with (or $post.Description $post.Params.summary) }}
+      <p class="post-summary">{{ . | plainify | truncate 220 }}</p>
+      {{- end }}
     </div>
   </article>
   {{- end -}}

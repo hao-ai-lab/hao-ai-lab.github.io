@@ -1,4 +1,5 @@
 +++
+summary = "Interactive real-time video generation and directing with FastVideo."
 title = "Into the Dreamverse: Vibe Directing in FastVideo"
 date = 2026-03-15T12:00:00-08:00
 authors = ["FastVideo Team"]

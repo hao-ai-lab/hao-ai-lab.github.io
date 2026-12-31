@@ -1,4 +1,5 @@
 +++
+summary = "Flexible spatial and temporal multiplexing for serving multiple language models."
 title = "MuxServe: Flexible Spatial-Temporal Multiplexing for Multiple LLM Serving"
 date = 2024-05-20T12:00:00-08:00
 authors = ["Jiangfei Duan", "Runyu Lu", "Haojie Duanmu", "Xiuhong Li", "Xingcheng Zhang", "Dahua Lin", "Ion Stoica", "Hao Zhang"]

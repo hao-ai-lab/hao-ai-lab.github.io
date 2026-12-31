@@ -1,4 +1,5 @@
 +++
+summary = "An investigation into whether reinforcement learning on games transfers to other LLM reasoning tasks."
 title = "Can RL-based LLM post-training on games generalize to other tasks? (GRL)"
 date = 2025-08-27T12:00:00-08:00
 authors = ["Game Arena Team"]

@@ -1,16 +1,12 @@
 ---
-title: ""
+title: "Contact"
 layout: "contact"
 url: "/contact/"
-summary: contact
+summary: Contact and recruiting information for Hao AI Lab.
 ---
 
-### Prospective Lab Members
+## Prospective Lab Members
 
-{{< justify >}}
+Thank you for your interest in Hao AI Lab at UC San Diego! We welcome researchers interested in machine learning and systems.
 
-Thank you for your interest in our lab at UC San Diego! If you work on machine learning and systems, and are interested in joining us, please [**read the page**](https://haozhang.ai/prospective_student) on how to get involved. 
-In general, please first [**fill out this form**](https://docs.google.com/forms/d/e/1FAIpQLScjH_OmxxVck2BDgxBoVQPNbqscb7j4RKQjWxsuHGuoFqMSYw/viewform). 
-After submitting the form, please drop an email to Prof. Hao Zhang (haozhang@ucsd.edu).
-
-{{< /justify >}}
+Please start with [Prof. Hao Zhang's prospective students and postdocs page](https://haozhang.ai/prospective_student/), which provides the current application form and instructions for PhD students, postdocs, UCSD students, and visiting researchers. Follow the instructions for your applicant category; a separate email is not needed for PhD or current UCSD student inquiries.

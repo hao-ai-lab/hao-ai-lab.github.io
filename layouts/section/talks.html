@@ -27,7 +27,7 @@
     display: flex;
     flex-direction: column;
     height: 100%;
-    background-color: #fff;
+    background-color: var(--entry);
   }
 
   .talk-card:hover {
@@ -74,7 +74,7 @@
   .card-title {
     font-size: 1.2em;
     margin-bottom: 10px;
-    color: #333;
+    color: var(--primary);
   }
 
   .card-title a {
@@ -88,7 +88,7 @@
 
   .card-description {
     font-size: 0.9em;
-    color: #666;
+    color: var(--secondary);
     margin-top: 10px;
   }
 
@@ -116,14 +116,14 @@
       {{ else }}
       <iframe 
         src="{{ .url }}" 
-        title="{{ .title }}" 
+        title="{{ .title }}" loading="lazy"
         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
         allowfullscreen>
       </iframe>
       {{ end }}
     </div>
     <div class="card-body">
-      <h4 class="card-title"><a href="{{ .url }}" target="_blank" rel="noopener noreferrer">{{ .title }}</a></h4>
+      <h4 class="card-title"><a href="{{ replace (replace .url "youtube.com/embed/" "youtube.com/watch?v=") "?si=" "&si=" }}" target="_blank" rel="noopener noreferrer">{{ .title }}</a></h4>
       {{ with .description }}
       <p class="card-description">{{ . }}</p>
       {{ end }}

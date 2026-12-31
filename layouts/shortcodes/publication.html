@@ -1,6 +1,6 @@
-<div class="publication-reference" style="text-align: justify;" data-topic="{{ .Params.topic }}">
+<div class="publication-reference" data-topic="{{ .Get "data-topic" }}">
     <p>
-    <a href="{{ .Get "paperLink" }}">{{ .Get "title" }}</a><br>
+    {{ with .Get "paperLink" }}<a href="{{ . }}">{{ $.Get "title" }}</a>{{ else }}{{ .Get "title" }}{{ end }}<br>
     {{ .Inner }}<br>
     <strong>{{ .Get "venue" }}</strong>
     {{ with .Get "award" }}

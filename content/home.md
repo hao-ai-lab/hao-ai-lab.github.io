@@ -28,25 +28,51 @@ We also develop and maintain open-source models, evaluations, and systems to dem
 
 ## News 
 
+Hao received the [NSF CAREER Award](https://haozhang.ai/bio/) in 2026.
+
 {{< news_section >}}
 
 <!-- <div class="news-year">2025</div> -->
+
+{{< newsEntry date="2026/12" >}}
+The FastVideo team released [FastPAN2](/blogs/fastpan2/), an eight-step distilled world model with VSA2 sparse attention.
+{{< /newsEntry >}}
+
+{{< newsEntry date="2026/11" >}}
+We open-sourced [Dreamverse Harness](/blogs/dreamverse-harness/), a local-first AI filmmaking workspace built on FastVideo, and introduced [RSIPod](/blogs/rsipod/) for live-editable LLM infrastructure.
+{{< /newsEntry >}}
+
+{{< newsEntry date="2026/11" >}}
+Our work on [Recursive Sparse Attention (RecSA)](/blogs/recsa/) explores million-token length extrapolation at logarithmic selection cost.
+{{< /newsEntry >}}
+
+{{< newsEntry date="2026/07" >}}
+We released [FastAFD](/blogs/fastafd/), an open-source attention–FFN disaggregation prototype for Blackwell NVL72.
+{{< /newsEntry >}}
+
+{{< newsEntry date="2026/06" >}}
+Congratulations to Will Lin, recipient of the [2026 LMSYS PhD Fellowship](https://www.lmsys.org/blog/2026-06-08-lmsys-phd-fellowship/), and to the team on the release of [JetSpec](/blogs/parallel-tree-decoding/).
+{{< /newsEntry >}}
+
+{{< newsEntry date="2026/04" >}}
+GeePS, co-authored by Hao, received the [EuroSys 2026 Test-of-Time Paper Award](https://2026.eurosys.org/eurosys-awards.html).
+{{< /newsEntry >}}
 
 {{< newsEntry date="2026/03" >}}
 We released [Dreamverse](https://haoailab.com/blogs/dreamverse/): vibe direct 1080p 30s videos in real time.
 {{< /newsEntry >}}
 
 {{< newsEntry date="2026/02" >}}
-Hao was awarded the [Sloan Research Fellow](https://sloan.org/fellowships/2026-Fellows) in 2026.
+Hao was named a [Sloan Research Fellow](https://sloan.org/fellowships/2026-Fellows) in 2026.
 {{< /newsEntry >}}
 
 {{< newsEntry date="2025/12" >}}
-🎉🎉 In 2025, We have 3 ICLR, 1 ICML, 1 ACL, 1 TPAMI, and 3 NeurIPS papers. Kudos to our lab members for another productive year!
+🎉🎉 In 2025, we had 3 ICLR, 1 ICML, 1 ACL, 1 TPAMI, and 3 NeurIPS papers. Kudos to our lab members for another productive year!
 {{< /newsEntry >}}
 
 
 {{< newsEntry date="2025/12" >}}
-AMD gifted our lab with a Mi350x node! See our [recent post](https://x.com/haoailab/status/1999559320007283063) here.
+AMD gifted our lab an MI350X node! See our [recent post](https://x.com/haoailab/status/1999559320007283063) here.
 {{< /newsEntry >}}
 
 
@@ -57,7 +83,7 @@ Hao was awarded with [Google ML and Systems Junior Faculty Award](https://datasc
 
 
 {{< newsEntry date="2025/06" >}}
-Hao was norminated [2024 MIT Technology Review Innovators Under 35 (TR35), China List](https://www.innovatorsunder35.com/the-list/hao-zhang/)
+Hao was nominated for the [2024 MIT Technology Review Innovators Under 35 (TR35), China List](https://www.innovatorsunder35.com/the-list/hao-zhang/)
 {{< /newsEntry >}}
 
 
@@ -67,7 +93,7 @@ NVIDIA gifted us a DGX B200! See [our recent post](https://x.com/haoailab/status
 
 
 {{< newsEntry date="2025/03" >}}
-Our research paper [DistServe](blogs/distserve) is adopted by [NVIDIA Dynamo](https://nvidianews.nvidia.com/news/nvidia-dynamo-open-source-library-accelerates-and-scales-ai-reasoning-models) and highlighted in [GTC'25](https://www.youtube.com/live/_waPvOwL9Z8?t=3246&si=g2KdQwVv40Olc8gU)!
+Our research paper [DistServe](/blogs/distserve/) is adopted by [NVIDIA Dynamo](https://nvidianews.nvidia.com/news/nvidia-dynamo-open-source-library-accelerates-and-scales-ai-reasoning-models) and highlighted in [GTC'25](https://www.youtube.com/live/_waPvOwL9Z8?t=3246&si=g2KdQwVv40Olc8gU)!
 {{< /newsEntry >}}
 
 
@@ -82,7 +108,7 @@ We released the [FastVideo project](https://github.com/hao-ai-lab/FastVideo) wit
 {{< /newsEntry >}}
 
 {{< newsEntry date="2024/07" >}}
-Our lab members [Lanxiang Hu](https://snyhlxde1.github.io/), [Yichao Fu](https://github.com/Viol2000), [Runyu Lu](https://lry89757.github.io/) will be attending ICML'24 to present their work: [OSD](https://arxiv.org/abs/2310.07177), [MuxServe](https://arxiv.org/abs/2404.02015), [Lookahead Decoding](https://arxiv.org/pdf/2402.02057), and [CLLMs](https://arxiv.org/abs/2403.00835).
+Our lab members [Lanxiang Hu](https://snyhlx.github.io/), [Yichao Fu](https://github.com/Viol2000), [Runyu Lu](https://lry89757.github.io/) will be attending ICML'24 to present their work: [OSD](https://arxiv.org/abs/2310.07177), [MuxServe](https://arxiv.org/abs/2404.02015), [Lookahead Decoding](https://arxiv.org/pdf/2402.02057), and [CLLMs](https://arxiv.org/abs/2403.00835).
 {{< /newsEntry >}}
 
 {{< newsEntry date="2024/05" >}}
@@ -90,7 +116,7 @@ Six papers are accepted to ICML 24! Check out: [OSD](https://arxiv.org/abs/2310.
 {{< /newsEntry >}}
 
 {{< newsEntry date="2024/03" >}}
-[DistServe](blogs/distserve) accepted to OSDI 24! 🎉
+[DistServe](/blogs/distserve/) accepted to OSDI 24! 🎉
 {{< /newsEntry >}}
 
 {{< newsEntry date="2023/07" >}}

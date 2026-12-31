@@ -2,7 +2,7 @@
 title = "FastKandinsky 6 QAD"
 date = 2026-11-24T00:00:00-08:00
 url = "/blogs/fastkandinsky-6-qad/"
-description = "30× faster. 39% lighter."
+description = "Quantization-aware distillation and NVFP4 inference for Kandinsky 6 Pro, with quality and runtime comparisons."
 authors = ["Kirill Kozlov", "Lev Novitskiy", "Aryan Kumar", "Will Lin", "Hao Zhang"]
 author = "Kirill Kozlov, Lev Novitskiy, Aryan Kumar, Will Lin, Hao Zhang"
 ShowReadingTime = true
