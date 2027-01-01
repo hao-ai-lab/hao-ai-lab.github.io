@@ -37,7 +37,7 @@ The FastVideo team released [FastPAN2](/blogs/fastpan2/), an eight-step distille
 {{< /newsEntry >}}
 
 {{< newsEntry date="2026/11" >}}
-We open-sourced [Dreamverse Harness](/blogs/dreamverse-harness/), a local-first AI filmmaking workspace built on FastVideo, and introduced [RSIPod](/blogs/rsipod/) for live-editable LLM infrastructure.
+We open-sourced [Dreamverse Harness](/blogs/dreamverse-harness/), a local-first AI filmmaking workspace built on FastVideo.
 {{< /newsEntry >}}
 
 {{< newsEntry date="2026/07" >}}
