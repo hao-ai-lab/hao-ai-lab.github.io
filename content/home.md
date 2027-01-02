@@ -76,42 +76,42 @@ We released [Dreamverse](https://haoailab.com/blogs/dreamverse/): vibe direct 10
 Hao was named a [Sloan Research Fellow](https://sloan.org/fellowships/2026-Fellows) in 2026.
 {{< /newsEntry >}}
 
-{{< newsEntry date="2025/12" >}}
+<!-- {{< newsEntry date="2025/12" >}}
 🎉🎉 In 2025, we had 3 ICLR, 1 ICML, 1 ACL, 1 TPAMI, and 3 NeurIPS papers. Kudos to our lab members for another productive year!
-{{< /newsEntry >}}
+{{< /newsEntry >}} -->
 
 
-{{< newsEntry date="2025/12" >}}
+<!-- {{< newsEntry date="2025/12" >}}
 AMD gifted our lab an MI350X node! See our [recent post](https://x.com/haoailab/status/1999559320007283063) here.
-{{< /newsEntry >}}
+{{< /newsEntry >}} -->
 
 
 
-{{< newsEntry date="2025/06" >}}
+<!-- {{< newsEntry date="2025/06" >}}
 Hao was awarded with [Google ML and Systems Junior Faculty Award](https://datascience.ucsd.edu/hdsi-assistant-professor-hao-zhang-receives-google-junior-faculty-award/)!
-{{< /newsEntry >}}
+{{< /newsEntry >}} -->
 
 
-{{< newsEntry date="2025/06" >}}
+<!-- {{< newsEntry date="2025/06" >}}
 Hao was nominated for the [2024 MIT Technology Review Innovators Under 35 (TR35), China List](https://www.innovatorsunder35.com/the-list/hao-zhang/)
-{{< /newsEntry >}}
+{{< /newsEntry >}} -->
 
 
-{{< newsEntry date="2025/04" >}}
+<!-- {{< newsEntry date="2025/04" >}}
 NVIDIA gifted us a DGX B200! See [our recent post](https://x.com/haoailab/status/1914402516420440072) here.
-{{< /newsEntry >}}
+{{< /newsEntry >}} -->
 
 
-{{< newsEntry date="2025/03" >}}
+<!-- {{< newsEntry date="2025/03" >}}
 Our research paper [DistServe](/blogs/distserve/) is adopted by [NVIDIA Dynamo](https://nvidianews.nvidia.com/news/nvidia-dynamo-open-source-library-accelerates-and-scales-ai-reasoning-models) and highlighted in [GTC'25](https://www.youtube.com/live/_waPvOwL9Z8?t=3246&si=g2KdQwVv40Olc8gU)!
-{{< /newsEntry >}}
+{{< /newsEntry >}} -->
 
 
 <!-- <div class="news-year">2024</div> -->
 
-{{< newsEntry date="2025/01" >}}
+<!-- {{< newsEntry date="2025/01" >}}
 We released the [FastVideo project](https://github.com/hao-ai-lab/FastVideo) with [FastHunyuan](https://huggingface.co/FastVideo/FastHunyuan) and [FastMochi](https://huggingface.co/FastVideo/FastMochi) models to accelerate video DiTs.
-{{< /newsEntry >}}
+{{< /newsEntry >}} -->
 
 <!-- {{< newsEntry date="2024/12" >}}
 🎉🎉 In 2024, We have 1 ICLR, 1 OSDI, 6 ICML, 1 ACL, 1 COLM papers, 1 EMNLP, and 2 NeurIPS papers. Kudos to our lab members for a productive year!
