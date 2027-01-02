@@ -1,0 +1,16 @@
+<div class="news-entry news-entry-expandable">
+    <div class="news-date">{{ .Get "date" }}</div>
+    <div class="news-text">
+        <details class="news-expand">
+            <summary>
+                <span class="news-summary-text">{{ .Get "summary" | markdownify }}</span>
+                <span class="news-expand-control">
+                    <span class="news-expand-label-closed">Read more</span>
+                    <span class="news-expand-label-open">Show less</span>
+                    <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+                </span>
+            </summary>
+            <div class="news-expand-detail">{{ .Inner | markdownify }}</div>
+        </details>
+    </div>
+</div>

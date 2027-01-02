@@ -32,6 +32,18 @@ We also develop and maintain open-source models, evaluations, and systems to dem
 
 <!-- <div class="news-year">2025</div> -->
 
+{{< newsExpandable date="2026/12" summary="🎉🎉 In 2026, we published 18 conference papers: 4 ICLR, 5 ICML (1 oral), 1 MLSys, 1 ECCV, 1 ACL Findings, 2 COLM, and 4 NeurIPS (1 oral)." >}}
+**2026 Year in Review**
+
+[FastVideo](https://haoailab.com/FastVideo/) grew into a full open-source ecosystem for video generation, reaching [6.7 million+ cumulative Hugging Face model downloads and 36 downstream projects and research papers](https://haoailab.com/FastVideo/impact/) as of December 22, 2026. We achieved [faster-than-real-time 1080p video generation with audio on one NVIDIA B200 (5 seconds of video in approximately 4.5 seconds)](/blogs/fastvideo_realtime_1080p/), launched [UniServe](/blogs/uniserve-fasth3/) which was serving production traffic at Reactor and Nuva Lab at launch, and open-sourced [Dreamverse Harness](/blogs/dreamverse-harness/) to bring AI filmmaking to local hardware.
+
+We also launched [JetSpec](/blogs/parallel-tree-decoding/) and [FastAFD](/blogs/fastafd/) to push the performance limits of LLM inference, introduced [vstack and VeriServe](/blogs/verifiable-llm-infra/) to make AI infrastructure more verifiable, and expanded our research into real-time and embodied AI with [MCJev](/blogs/mcjev/) and [ORA](/blogs/ora/).
+
+Our community was also recognized: GeePS received the [EuroSys Test-of-Time Award](https://2026.eurosys.org/eurosys-awards.html); Hao received the [Sloan Research Fellowship](https://sloan.org/fellowships/2026-Fellows), the [NSF CAREER Award](https://haozhang.ai/bio/); and Will Lin received the [LMSYS PhD Fellowship](https://www.lmsys.org/blog/2026-06-08-lmsys-phd-fellowship/).
+
+Kudos to our lab members and collaborators for an exciting and impactful year. Looking forward to building more in 2027!
+{{< /newsExpandable >}}
+
 {{< newsEntry date="2026/12" >}}
 The FastVideo team released [FastPAN2](/blogs/fastpan2/), an eight-step distilled world model with VSA2 sparse attention.
 {{< /newsEntry >}}
